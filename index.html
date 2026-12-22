@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>মাস — রিডাইরেক্ট হচ্ছে</title>
+  <!--
+    এই ফাইলটি GitHub Pages (dawah-x.github.io/Month/) থেকে সরাসরি অ্যাপে নিয়ে যায়।
+    নিচের URL-এ তোমার Cloudflare Worker-এর সাবডোমেইন বসাও:
+    YOUR_SUBDOMAIN-এর জায়গায় তোমার আসল সাবডোমেইন দাও
+    (Cloudflare Dashboard → Workers & Pages → month → Triggers-এ পাবে,
+     আকারে: https://month.<তোমার-সাবডোমেইন>.workers.dev)
+  -->
+  <meta http-equiv="refresh" content="0; url=https://month.YOUR_SUBDOMAIN.workers.dev" />
+  <style>
+    body { font-family: system-ui, sans-serif; text-align: center; padding-top: 18%; color: #334; }
+    a { color: #4f46e5; }
+  </style>
+</head>
+<body>
+  <h2>মাস</h2>
+  <p>রিডাইরেক্ট করা হচ্ছে…</p>
+  <p>যদি না যায়, তবে এখানে ক্লিক করো:
+     <a href="https://month.YOUR_SUBDOMAIN.workers.dev">অ্যাপ খুলুন</a>
+  </p>
+  <script>
+    location.replace("https://month.YOUR_SUBDOMAIN.workers.dev");
+  </script>
+</body>
+</html>
