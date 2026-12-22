@@ -7,7 +7,7 @@ const TOKEN_KEY = "month_token";
 // পরিবারের সব ইনকাম ও এক্সপেন্স সেকশন + ক্যাটাগরি
 const TAXONOMY = {
   income: {
-    "আয়ের উৎস": ["বেতন", "ব্যবসা", "ফ্রিল্যান্স", "বোনাস", "ভাড়া থেকে আয়", "সুদ/বিনিয়োগ", "অনুদান/উপহার", "অন্যান্য আয়"],
+    "আয়ের উৎস": ["বেতন", "ব্যবসা", "ফ্রিল্যান্স", "বোনাস", "ভাড়া থেকে আয়", "সুদ/বিনিয়োগ", "ঘরোয়া বিক্রয়", "অনুদান/উপহার", "অন্যান্য আয়"],
   },
   expense: {
     "খাদ্য": ["বাজার/কাঁচামাল", "রান্না", "বাইরে খাওয়া", "চা/নাস্তা", "দুধ/ডিম/মাংস", "ফলমূল"],
@@ -37,6 +37,7 @@ const state = {
   lastSummary: null,
   budget: { total: 0, sections: {} },
 };
+let diaryDate = todayStr();
 
 function toMonthKey(d) { return d.toISOString().slice(0, 7); }
 function todayStr() { return new Date().toISOString().slice(0, 10); }
@@ -195,7 +196,10 @@ function fillCategories(type, section, selected) {
 
 // ---------- data ----------
 async function loadAll() {
-  await Promise.all([loadSummary(), loadTrend(), loadTransactions(), loadToday(), loadSettings()]);
+  await Promise.all([
+    loadSummary(), loadTrend(), loadTransactions(),
+    loadToday(), loadTodayMenu(), loadSettings(), loadSales(),
+  ]);
   renderBudget();
   if (state.lastSummary) renderDonut(state.lastSummary.bySection || []);
 }
@@ -224,6 +228,24 @@ async function loadToday() {
     const net = s.balance;
     netEl.textContent = (net >= 0 ? "+" : "-") + fmt(Math.abs(net)).slice(1);
     netEl.className = net >= 0 ? "amt-income" : "amt-expense";
+  } catch (e) { console.error(e); }
+}
+
+async function loadTodayMenu() {
+  try {
+    const t = todayStr();
+    const m = await (await apiFetch(`/api/meals?date=${t}`)).json();
+    const el = $("#todayMenu");
+    const lines = [["🌅 সকাল", m.breakfast], ["☀️ দুপুর", m.lunch], ["🌙 রাত", m.dinner]]
+      .filter(([, v]) => v && String(v).trim());
+    const extras = (m.extras || []).length;
+    if (!lines.length && !extras) {
+      el.innerHTML = '<p class="empty">আজকের মেনু লেখা হয়নি — ডায়েরি থেকে লিখুন</p>';
+      return;
+    }
+    el.innerHTML =
+      lines.map(([k, v]) => `<div class="menu-line"><span>${k}</span><span>${esc(v)}</span></div>`).join("") +
+      (extras ? `<div class="menu-line"><span>🍳 অতিরিক্ত</span><span>${extras}টি রান্না</span></div>` : "");
   } catch (e) { console.error(e); }
 }
 
@@ -257,6 +279,85 @@ async function loadTransactions() {
         (r.note || "").toLowerCase().includes(q));
     }
     renderGrouped(rows);
+  } catch (e) { console.error(e); }
+}
+
+// ---------- diary data ----------
+async function loadDiaryDay() {
+  try {
+    const m = await (await apiFetch(`/api/meals?date=${diaryDate}`)).json();
+    $("#mealBreakfast").value = m.breakfast || "";
+    $("#mealLunch").value = m.lunch || "";
+    $("#mealDinner").value = m.dinner || "";
+    renderExtras(m.extras || []);
+  } catch (e) { console.error(e); }
+  await loadBazarDay();
+}
+
+function renderExtras(extras) {
+  const el = $("#extraList");
+  if (!extras.length) { el.innerHTML = '<p class="empty">কোনো অতিরিক্ত রান্না নেই</p>'; return; }
+  el.innerHTML = extras.map((x) =>
+    `<div class="mini-row"><span>🍳 ${esc(x.title)}${x.note ? ` <span class="row-sec">${esc(x.note)}</span>` : ""}</span><button class="del-btn" data-extra-del="${x.id}" title="মুছুন">✕</button></div>`).join("");
+}
+
+async function loadBazarDay() {
+  try {
+    const b = await (await apiFetch(`/api/bazar?date=${diaryDate}`)).json();
+    renderBazar(b);
+  } catch (e) { console.error(e); }
+}
+
+function renderBazar(b) {
+  const list = $("#bazarList");
+  const items = b.items || [];
+  $("#bazarTotal").textContent = fmt(b.total || 0);
+  if (!items.length) list.innerHTML = '<p class="empty">এই দিনে কোনো বাজার করা হয়নি</p>';
+  else list.innerHTML = items.map((i) =>
+    `<div class="mini-row"><span>${esc(i.item)}${i.qty ? ` <span class="row-sec">× ${esc(i.qty)}</span>` : ""}</span><span><b>${fmt(i.price)}</b> <button class="del-btn" data-bazar-del="${i.id}" title="মুছুন">✕</button></span></div>`).join("");
+  const btn = $("#bazarLinkBtn");
+  if (b.linked_txn_id) {
+    btn.textContent = "খরচের হিসাবে যোগ করা হয়েছে ✓";
+    btn.disabled = true;
+  } else {
+    btn.textContent = `মোট ${fmt(b.total || 0)} টাকা খরচের হিসাবে যোগ করুন`;
+    btn.disabled = !items.length;
+  }
+}
+
+async function loadSales() {
+  try {
+    const rows = await (await apiFetch(`/api/sales?${rangeParams()}`)).json();
+    renderSales(rows);
+  } catch (e) { console.error(e); }
+}
+
+function renderSales(rows) {
+  const el = $("#salesList");
+  const total = rows.reduce((s, r) => s + Number(r.amount || 0), 0);
+  $("#salesTotal").textContent = fmt(total);
+  if (!rows.length) { el.innerHTML = '<p class="empty">এই সময়কালে কোনো বিক্রয় নেই</p>'; return; }
+  el.innerHTML = rows.map((r) =>
+    `<div class="mini-row"><span>${esc(r.item)}${r.buyer ? ` <span class="row-sec">→ ${esc(r.buyer)}</span>` : ""}<br><span class="row-sec">${esc(fmtDateBn(r.date))}</span></span><span><b class="amt-income">${fmt(r.amount)}</b> <button class="del-btn" data-sale-del="${r.id}" title="মুছুন">✕</button></span></div>`).join("");
+}
+
+async function loadRecentMeals() {
+  try {
+    const to = todayStr();
+    const d = new Date();
+    d.setDate(d.getDate() - 6);
+    const from = d.toISOString().slice(0, 10);
+    const rows = await (await apiFetch(`/api/meals?from=${from}&to=${to}`)).json();
+    const el = $("#recentMeals");
+    const filled = rows.filter((r) => r.breakfast || r.lunch || r.dinner);
+    if (!filled.length) { el.innerHTML = '<p class="empty">গত ৭ দিনে কোনো মেনু লেখা হয়নি</p>'; return; }
+    el.innerHTML = filled.map((r) => {
+      const parts = [];
+      if (r.breakfast) parts.push("সকাল: " + r.breakfast);
+      if (r.lunch) parts.push("দুপুর: " + r.lunch);
+      if (r.dinner) parts.push("রাত: " + r.dinner);
+      return `<button class="recent-row" data-meal-date="${esc(r.date)}"><span class="recent-date">${esc(fmtDateBn(r.date))}</span><span class="recent-text">${esc(parts.join(" · "))}</span></button>`;
+    }).join("");
   } catch (e) { console.error(e); }
 }
 
@@ -424,6 +525,7 @@ document.querySelectorAll(".navbtn").forEach((b) =>
     b.classList.add("active");
     $("#tab-" + b.dataset.tab).classList.add("active");
     buzz(5);
+    if (b.dataset.tab === "diary") { loadDiaryDay(); loadRecentMeals(); }
   }));
 
 $('input[name="type"]').addEventListener("change", (e) => fillSections(e.target.value));
@@ -634,6 +736,161 @@ $("#logoutBtn").addEventListener("click", async () => {
   location.replace("./login.html");
 });
 
+// ---------- diary events ----------
+$("#diaryDate").addEventListener("change", (e) => {
+  if (e.target.value) { diaryDate = e.target.value; loadDiaryDay(); }
+});
+
+$("#mealSaveBtn").addEventListener("click", async () => {
+  const btn = $("#mealSaveBtn");
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = "সেভ হচ্ছে…";
+  try {
+    const res = await apiFetch("/api/meals", {
+      method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        date: diaryDate,
+        breakfast: $("#mealBreakfast").value,
+        lunch: $("#mealLunch").value,
+        dinner: $("#mealDinner").value,
+      }),
+    });
+    if (!res.ok) throw new Error("save failed");
+    $("#mealMsg").textContent = "মেনু সেভ হয়েছে ✓";
+    $("#mealMsg").className = "form-msg ok";
+    toast("মেনু সেভ হয়েছে ✓");
+    buzz(15);
+    loadTodayMenu(); loadRecentMeals();
+  } catch {
+    $("#mealMsg").textContent = "সেভ করা যায়নি";
+    $("#mealMsg").className = "form-msg err";
+  } finally { btn.disabled = false; btn.textContent = old; }
+});
+
+$("#extraAddBtn").addEventListener("click", async () => {
+  const title = $("#extraTitle").value.trim();
+  if (!title) { toast("রান্নার নাম লিখুন", "err"); return; }
+  try {
+    const res = await apiFetch("/api/extras", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: diaryDate, title }),
+    });
+    if (!res.ok) throw new Error("add failed");
+    $("#extraTitle").value = "";
+    loadDiaryDay(); loadTodayMenu(); loadRecentMeals();
+  } catch { toast("যোগ করা যায়নি", "err"); }
+});
+
+$("#extraList").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-extra-del]");
+  if (!b) return;
+  try {
+    await apiFetch(`/api/extras/${b.dataset.extraDel}`, { method: "DELETE" });
+    loadDiaryDay(); loadTodayMenu();
+  } catch { /* 401 handled by apiFetch redirect */ }
+});
+
+$("#bazarAddBtn").addEventListener("click", async () => {
+  const item = $("#bazarItem").value.trim();
+  const price = Number($("#bazarPrice").value || 0);
+  if (!item) { $("#bazarMsg").textContent = "আইটেমের নাম লিখুন"; $("#bazarMsg").className = "form-msg err"; return; }
+  if (!(price > 0)) { $("#bazarMsg").textContent = "দাম লিখুন"; $("#bazarMsg").className = "form-msg err"; return; }
+  try {
+    const res = await apiFetch("/api/bazar", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: diaryDate, item, qty: $("#bazarQty").value, price }),
+    });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "add failed");
+    $("#bazarItem").value = ""; $("#bazarQty").value = ""; $("#bazarPrice").value = "";
+    $("#bazarMsg").textContent = "যোগ হয়েছে ✓"; $("#bazarMsg").className = "form-msg ok";
+    await loadBazarDay();
+    await loadAll();
+  } catch (err) {
+    $("#bazarMsg").textContent = err.message === "unauthorized" ? "" : "যোগ করা যায়নি";
+    $("#bazarMsg").className = "form-msg err";
+  }
+});
+
+$("#bazarList").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-bazar-del]");
+  if (!b) return;
+  try {
+    await apiFetch(`/api/bazar/${b.dataset.bazarDel}`, { method: "DELETE" });
+    await loadBazarDay();
+    await loadAll();
+  } catch { /* 401 handled by apiFetch redirect */ }
+});
+
+$("#bazarLinkBtn").addEventListener("click", async () => {
+  try {
+    const res = await apiFetch("/api/bazar/link", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: diaryDate }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.error || "link failed");
+    $("#bazarMsg").textContent = "বাজারের মোট খরচ হিসাবে যোগ হয়েছে ✓";
+    $("#bazarMsg").className = "form-msg ok";
+    toast("বাজারের টাকা খরচে যোগ হয়েছে ✓");
+    buzz(15);
+    await loadBazarDay();
+    await loadAll();
+  } catch (err) {
+    $("#bazarMsg").textContent = err.message === "unauthorized" ? "" : err.message;
+    $("#bazarMsg").className = "form-msg err";
+  }
+});
+
+$("#saleAddBtn").addEventListener("click", async () => {
+  const item = $("#saleItem").value.trim();
+  const amount = Number($("#saleAmount").value || 0);
+  if (!item) { $("#saleMsg").textContent = "বিক্রির জিনিসের নাম লিখুন"; $("#saleMsg").className = "form-msg err"; return; }
+  if (!(amount > 0)) { $("#saleMsg").textContent = "কত টাকা পেয়েছেন লিখুন"; $("#saleMsg").className = "form-msg err"; return; }
+  try {
+    const res = await apiFetch("/api/sales", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: diaryDate, item, buyer: $("#saleBuyer").value, amount }),
+    });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "add failed");
+    $("#saleItem").value = ""; $("#saleBuyer").value = ""; $("#saleAmount").value = "";
+    $("#saleMsg").textContent = "বিক্রয় যোগ হয়েছে — আয়ের হিসাবে যোগ হয়েছে ✓";
+    $("#saleMsg").className = "form-msg ok";
+    toast("বিক্রয়ের টাকা আয়ে যোগ হয়েছে ✓");
+    buzz(15);
+    await loadSales();
+    await loadAll();
+  } catch (err) {
+    $("#saleMsg").textContent = err.message === "unauthorized" ? "" : "যোগ করা যায়নি";
+    $("#saleMsg").className = "form-msg err";
+  }
+});
+
+$("#salesList").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-sale-del]");
+  if (!b) return;
+  if (!(await askConfirm("বিক্রয়ের রেকর্ড ও আয়ের এন্ট্রি দুটোই মুছে যাবে।"))) return;
+  try {
+    await apiFetch(`/api/sales/${b.dataset.saleDel}`, { method: "DELETE" });
+    await loadSales();
+    await loadAll();
+    toast("মুছে ফেলা হয়েছে ✓");
+  } catch { /* 401 handled by apiFetch redirect */ }
+});
+
+$("#recentMeals").addEventListener("click", (e) => {
+  const row = e.target.closest("[data-meal-date]");
+  if (!row) return;
+  diaryDate = row.dataset.mealDate;
+  $("#diaryDate").value = diaryDate;
+  loadDiaryDay();
+});
+
+$("#menuEditBtn").addEventListener("click", () => {
+  diaryDate = todayStr();
+  $("#diaryDate").value = diaryDate;
+  document.querySelector('.navbtn[data-tab="diary"]').click();
+});
+
 // first-run tip
 if (!localStorage.getItem("month_tip_seen")) $("#tipCard").hidden = false;
 $("#tipClose").addEventListener("click", () => {
@@ -652,6 +909,7 @@ syncOffline();
 applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 resetForm();
 { const r = monthRangeOf(currentMonthKey(0)); setRange(r.from, r.to, "month"); }
+$("#diaryDate").value = diaryDate;
 if (!getToken()) {
   // পাসওয়ার্ড গেট: টোকেন না থাকলে লগইন পেজে পাঠাও
   location.replace("./login.html");
@@ -659,6 +917,7 @@ if (!getToken()) {
   loadAll();
   if (location.hash === "#add") document.querySelector('.navbtn[data-tab="add"]').click();
   else if (location.hash === "#list") document.querySelector('.navbtn[data-tab="list"]').click();
+  else if (location.hash === "#diary") document.querySelector('.navbtn[data-tab="diary"]').click();
   if (location.hash) history.replaceState(null, "", location.pathname);
 }
 
