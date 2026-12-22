@@ -9,6 +9,7 @@ database_name = "monthly"
 database_id = "a45b1ea2-d0a1-4ade-bc02-362daa408520"
 migrations_dir = "migrations"
 
-# Static frontend (public/) served by the same Worker
-[assets]
-directory = "public"
+# NOTE: The frontend is hosted on GitHub Pages (repo root files:
+# index.html, app.js, ...) at https://dawah-x.github.io/Month/
+# This Worker is API-only: it serves /api/* (with CORS for the
+# GitHub Pages origin + Bearer-token auth) backed by D1 above.

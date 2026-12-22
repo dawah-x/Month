@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>মাস — লগইন</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      font-family: system-ui, "Hind Siliguri", "SolaimanLipi", sans-serif;
+      background: linear-gradient(160deg, #4f46e5, #0f172a); padding: 20px;
+    }
+    .box {
+      background: #fff; border-radius: 18px; padding: 30px 24px; width: 100%; max-width: 360px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35); text-align: center;
+    }
+    .logo { font-size: 48px; font-weight: 800; color: #4f46e5; }
+    h1 { margin: 6px 0 2px; font-size: 26px; color: #0f172a; }
+    p.sub { margin: 0 0 22px; color: #64748b; font-size: 14px; }
+    input {
+      width: 100%; padding: 13px 14px; border: 1px solid #e2e8f0; border-radius: 11px;
+      font-size: 16px; margin-bottom: 14px; background: #f8fafc;
+    }
+    input:focus { outline: none; border-color: #4f46e5; background: #fff; }
+    button {
+      width: 100%; padding: 13px; border: none; border-radius: 11px; background: #4f46e5;
+      color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    button:disabled { opacity: .6; }
+    .msg { min-height: 18px; color: #dc2626; font-size: 13px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="logo">৳</div>
+    <h1>মাস</h1>
+    <p class="sub">টাকা পয়সার হিসাব — লগইন করুন</p>
+    <form id="loginForm">
+      <input type="password" id="password" placeholder="পাসওয়ার্ড লিখুন" autofocus />
+      <button type="submit" id="btn">ঢুকুন</button>
+      <p class="msg" id="msg"></p>
+    </form>
+  </div>
+  <script>
+    // Cloudflare Worker API-র ঠিকানা (app.js-এর API_BASE-এর সাথে মিল রাখতে হবে)
+    const API_BASE = "https://month.ead123628.workers.dev";
+    const TOKEN_KEY = "month_token";
+
+    if (localStorage.getItem(TOKEN_KEY)) location.replace("./index.html");
+
+    const form = document.getElementById('loginForm');
+    const msg = document.getElementById('msg');
+    const btn = document.getElementById('btn');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pw = document.getElementById('password').value;
+      if (!pw) { msg.textContent = 'পাসওয়ার্ড লিখুন'; return; }
+      btn.disabled = true; msg.textContent = '';
+      try {
+        const res = await fetch(API_BASE + '/api/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pw }),
+        });
+        const d = await res.json().catch(() => ({}));
+        if (res.ok && d.token) {
+          localStorage.setItem(TOKEN_KEY, d.token);
+          location.replace('./index.html');
+          return;
+        }
+        msg.textContent = d.error || 'ভুল পাসওয়ার্ড';
+      } catch { msg.textContent = 'সার্ভারের সাথে যোগাযোগ ব্যর্থ'; }
+      finally { btn.disabled = false; }
+    });
+  </script>
+</body>
+</html>

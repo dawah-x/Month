@@ -1,84 +1,108 @@
 # মাস — বাসার টাকা পয়সার হিসাব
 
-Cloudflare **Worker + D1 (SQLite)** দিয়ে তৈরি একটি সহজ হাউসহোল্ড ফাইন্যান্স ট্র্যাকার।
-প্রতিদিন কত টাকা আয় হয়েছে আর কত খরচ হয়েছে — সব এখানে থাকবে। Pages Functions-এর
-দরকার নেই; একটি Worker-ই ফ্রন্টএন্ড + ডাটাবেস API সামলায়।
+পারিবারিক আয়-ব্যয় ট্র্যাকার। **ওয়েবসাইট ঠিকানা একটাই:**
+**https://dawah-x.github.io/Month/** — এই লিঙ্ক দিয়েই সব কাজ হবে।
 
-A simple household money tracker built on **Cloudflare Worker + D1**. One Worker
-serves the static frontend and the JSON API backed by a real SQLite database on
-Cloudflare. No Pages Functions required.
+## কীভাবে কাজ করে (আর্কিটেকচার)
+
+```
+তোমার ফোনের ব্রাউজার
+   │
+   ├── https://dawah-x.github.io/Month/   ← ওয়েবসাইটের পেজ (GitHub Pages)
+   │        │
+   │        └─ পাসওয়ার্ড দিয়ে লগইন করলে ভেতরে ভেতরে কথা হয় ─┐
+   │                                                            ▼
+   └── Cloudflare Worker API (workers.dev) ──► D1 ডাটাবেস (monthly)
+```
+
+- **ফ্রন্টএন্ড (GitHub Pages):** রিপোর রুটের `index.html`, `app.js`, `styles.css` ইত্যাদি।
+  তুমি শুধু এই পেজই ব্যবহার করবে — এখান থেকে সরাসরি ঢুকবে, পাসওয়ার্ড স্ক্রিন আসবে।
+- **ব্যাকএন্ড (Cloudflare Worker):** `src/index.js` — শুধু API (`/api/*`) সামলায়,
+  ডাটাবেস `monthly` (D1)-এ হিসাব জমা থাকে। এই ঠিকানা কোডের ভেতরে `API_BASE`
+  হিসেবে দেওয়া আছে (`app.js` ও `login.html`-এ) — তোমাকে এটা ব্যবহার করতে হবে না।
+- **পাসওয়ার্ড:** Cloudflare secret `SITE_PASSWORD`। লগইন পেজে পাসওয়ার্ড দিলে
+  সার্ভার যাচাই করে একটা টোকেন দেয়, যা ফোনের localStorage-এ থাকে এবং প্রতিটা
+  অনুরোধের সাথে পাঠানো হয়। লগআউট বাটনে চাপ দিলে টোকেন মুছে যায়।
+  পাসওয়ার্ড বদলালে পুরনো টোকেন অচল হয়ে যায়।
+
+> ⚠️ `SITE_PASSWORD` সেট না করা থাকলে ডিফল্ট পাসওয়ার্ড `family` কাজ করে —
+> নিজের পাসওয়ার্ড অবশ্যই সেট করো (Cloudflare → month → Settings →
+> Variables and Secrets → Secret, নাম `SITE_PASSWORD`)।
 
 ---
 
 ## বৈশিষ্ট্য / Features
-- ✅ নতুন আয়/খরচ যোগ করুন (date, type, amount, category, note)
-- 📊 মাস অনুযায়ী সামারি: মোট আয়, মোট খরচ, বর্তমান ব্যালেন্স
-- 📅 দৈনিক ব্রেকডাউন (প্রতিদিন কত আয় ও খরচ)
-- 🔍 টাইপ ও ক্যাটাগরি/নোট দিয়ে খোঁজা
-- 🗑 যেকোনো এন্ট্রি ডিলিট করুন
+
+- 🔒 **পাসওয়ার্ড গেট** — সঠিক পাসওয়ার্ড ছাড়া ডেটা অ্যাক্সেস করা যায় না
+- 🗂 **সেকশন ওয়াইজ হিসাব** — আয় ও খরচ আলাদা আলাদা সেকশনে, প্রতিটি সেকশনে একাধিক ক্যাটাগরি
+  - **আয়:** বেতন, ব্যবসা, ফ্রিল্যান্স, বোনাস, ভাড়া থেকে আয়, সুদ/বিনিয়োগ, অনুদান/উপহার…
+  - **খরচ:** খাদ্য, বাসা/আবাসন, যাতায়াত, স্বাস্থ্য, শিক্ষা, পরিবার/শিশু, পোশাক,
+    বিনোদন, যোগাযোগ, ধর্ম/দান, ঋণ, বিশেষ অনুষ্ঠান, ব্যক্তিগত, অন্যান্য
+- 📊 ড্যাশবোর্ড: মোট আয়, মোট খরচ, ব্যালেন্স, সঞ্চয়ের হার, সেকশন ওয়াইজ বার চার্ট,
+  আয়ের উৎস, মাসিক ট্রেন্ড (শেষ ৬ মাস), দৈনিক ব্রেকডাউন
+- ➕ নতুন এন্ট্রি যোগ, ✎ এডিট, 🗑 ডিলিট
+- 🔍 টাইপ/সেকশন দিয়ে ফিল্টার ও সার্চ
+- ⬇ CSV এক্সপোর্ট (মাস অনুযায়ী)
+- 📱 **মোবাইল-ফার্স্ট UI + PWA** — ফোনের হোম স্ক্রিনে অ্যাপ আকারে ইনস্টল করা যায়
 
 ---
 
-## সেটআপ / Setup
+## ডিপ্লয় / Deploy
 
-### 1. ডিপেন্ডেন্সি ইনস্টল
+`main`-এ মার্জ/পুশ করলেই দুটো জিনিস অটো-আপডেট হয়:
+
+1. **GitHub Pages** — রুটের ফাইলগুলো https://dawah-x.github.io/Month/ -এ লাইভ হয় (~১ মিনিট)।
+2. **Cloudflare Worker** — নতুন API কোড ডিপ্লয় হয় (D1 বাইন্ডিং `DB` → `monthly`,
+   id `a45b1ea2-d0a1-4ade-bc02-362daa408520`)।
+
+এককালীন প্রয়োজন (একবার করলেই হবে):
+- ✅ Cloudflare secret `SITE_PASSWORD` সেট করা (পাসওয়ার্ড)
+- ✅ D1 Console-এ `ALTER TABLE transactions ADD COLUMN section TEXT;` চালানো
+- ✅ কোডে `API_BASE` (app.js + login.html) আসল workers.dev ঠিকানায় সেট করা
+
+## লোকালে চালানো / Local dev
+
 ```bash
 npm install
+npx wrangler d1 migrations apply monthly --local   # লোকাল DB
 ```
-
-### 2. ডাটাবেস (ইতিমধ্যে তৈরি)
-ডাটাবেস নাম `monthly`, id `a45b1ea2-d0a1-4ade-bc02-362daa408520` —
-`wrangler.toml`-এ সেট করা আছে।
-
-### 3. টেবিল তৈরি (মাইগ্রেশন)
-```bash
-# লোকাল টেস্টের জন্য
-npx wrangler d1 migrations apply monthly --local
-
-# প্রোডাকশন (Cloudflare-এ রিয়েল ডাটাবেস)
-npx wrangler d1 migrations apply monthly
-```
-রিমোটে চালাতে `CLOUDFLARE_API_TOKEN` লাগবে (বা লোকালে `wrangler login` করা থাকতে হবে)।
-অথবা Cloudflare ড্যাশবোর্ডের D1 কনসোলে `migrations/0001_init.sql` ফাইলের SQL পেস্ট করেও
-চালাতে পারো।
-
-### 4. লোকালে চালান
-```bash
-npm run dev
-```
-তারপর ব্রাউজারে যান: http://localhost:8787
-
----
-
-## Cloudflare-এ ডিপ্লয় / Deploy to Cloudflare
-
-রিপোটি Cloudflare-এর সাথে কানেক্ট করা আছে (Worker প্রজেক্ট)। নিচের স্টেপগুলো করো:
-
-1. **D1 বাইন্ডিং যোগ করো** — Cloudflare ড্যাশবোর্ড → Worker প্রজেক্ট →
-   **Settings → Bindings (বা Resources)** → Add → D1 database:
-   - Variable name: `DB`
-   - D1 database: `monthly`
-2. **প্রোডাকশন ডাটাবেসে টেবিল তৈরি** করো (উপরের স্টেপ ৩ বা D1 কনসোল)।
-3. **ডিপ্লয়**: `wrangler.toml` ও কোড পুশ করলে Cloudflare অটো-ডিপ্লয় করবে:
-   ```bash
-   git add -A && git commit -m "Month app (Worker + D1)" && git push
-   ```
-   অথবা ম্যানুয়ালি: `npx wrangler deploy`
+- API সার্ভার: `npm run dev` → http://localhost:8787 (`.dev.vars`-এ টেস্ট পাসওয়ার্ড)
+- ফ্রন্টএন্ড: অন্য টার্মিনালে `python3 -m http.server 8080` → http://localhost:8080
+  (টেস্টের জন্য `app.js` ও `login.html`-এ `API_BASE = "http://localhost:8787"` করে নাও;
+  CORS localhost:8080 আগেই অনুমোদিত আছে)
 
 ---
 
 ## প্রজেক্ট স্ট্রাকচার / Structure
 ```
-public/index.html, styles.css, app.js   # স্ট্যাটিক ফ্রন্টএন্ড
-src/index.js                            # Worker: API + স্ট্যাটিক সার্ভ
-migrations/0001_init.sql                # D1 স্কিমা
-wrangler.toml                           # Worker + D1 + Assets কনফিগ
+index.html                  # অ্যাপ UI (GitHub Pages) — মোবাইল-ফার্স্ট, বটম ন্যাভ
+login.html                  # পাসওয়ার্ড লগইন পেজ
+app.js                      # ফ্রন্টএন্ড লজিক + সেকশন/ক্যাটাগরি + API_BASE + টোকেন
+styles.css
+manifest.json               # PWA ম্যানিফেস্ট
+sw.js                       # সার্ভিস ওয়ার্কার (অফলাইন ক্যাশ)
+icon*.png / icon.svg        # অ্যাপ আইকন (৳)
+src/index.js                # Cloudflare Worker: CORS + টোকেন অথ + API + D1
+migrations/0001_init.sql    # transactions টেবিল
+migrations/0002_add_section.sql
+wrangler.toml               # Worker + D1 কনফিগ (ফ্রন্টএন্ড Pages-এ)
 ```
 
-## API
+## API (সব `/api/*`-এ `Authorization: Bearer <token>` লাগে, লগইন ছাড়া)
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET    | `/api/transactions?month=YYYY-MM&type=income\|expense` | লিস্ট/ফিল্টার |
-| POST   | `/api/transactions` | নতুন এন্ট্রি (JSON: `type, amount, category?, note?, txn_date`) |
+| POST   | `/api/login` | পাসওয়ার্ড → টোকেন |
+| GET    | `/api/me` | টোকেন বৈধ কিনা |
+| POST   | `/api/logout` | (ক্লায়েন্ট টোকেন মুছে ফেলে) |
+| GET    | `/api/transactions?month=YYYY-MM&type=&section=` | লিস্ট/ফিল্টার |
+| POST   | `/api/transactions` | নতুন এন্ট্রি: `type, amount, section?, category?, note?, txn_date` |
+| PUT    | `/api/transactions/:id` | এন্ট্রি আপডেট |
 | DELETE | `/api/transactions/:id` | এন্ট্রি মুছুন |
-| GET    | `/api/summary?month=YYYY-MM` | সামারি + দৈনিক ব্রেকডাউন |
+| GET    | `/api/summary?month=YYYY-MM` | সামারি + সেকশন/ক্যাটাগরি ব্রেকডাউন + দৈনিক |
+| GET    | `/api/trend?months=6` | মাসিক ট্রেন্ড |
+
+CORS: শুধু `https://dawah-x.github.io` origin অনুমোদিত।
+
+## মোবাইলে ইনস্টল (PWA)
+- **Android (Chrome):** অ্যাপের উপরে "⬇ অ্যাপ নামান" বাটন, অথবা ব্রাউজার মেনু → "Install app"
+- **iPhone (Safari):** Share ⬆ → "Add to Home Screen"
