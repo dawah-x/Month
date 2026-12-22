@@ -68,7 +68,7 @@ function validateTransaction(body) {
     amount <= 0
   )
     errors.push("amount অবৈধ");
-  if (!txn_date || !/^\d{4}-\d{2}-\d{2}$/.test(txn_date)) errors.push("txn_date অবৈধ");
+  if (!isValidDateStr(txn_date)) errors.push("txn_date অবৈধ");
 
   return {
     errors,
@@ -261,7 +261,7 @@ async function handleSummary(request, env, url) {
 
 async function handleTrend(request, env, url) {
   const db = env.DB;
-  const months = Math.min(Number(url.searchParams.get("months")) || 6, 12);
+  const months = Math.max(1, Math.min(Number(url.searchParams.get("months")) || 6, 12));
   const rows = await db
     .prepare(
       `SELECT substr(txn_date,1,7) AS month,
@@ -297,7 +297,13 @@ async function ensureDiaryTables(db) {
 }
 
 function isValidDateStr(s) {
-  return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  if (typeof s !== "string") return false;
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return false;
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
 }
 
 async function syncBazarLink(db, date) {
@@ -860,7 +866,7 @@ export default {
     if (path === "/api/login" && method === "POST") {
       let password = "";
       try { ({ password } = await request.json()); } catch {}
-      const ok = (await sha256hex(password ?? "")) === (await sha256hex(expectedPassword(env)));
+      const ok = ctEqual(await sha256hex(password ?? ""), await sha256hex(expectedPassword(env)));
       if (ok) {
         return json(request, { ok: true, token: await expectedToken(env) });
       }

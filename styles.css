@@ -290,6 +290,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .budget-bar.sm { height: 8px; }
 .budget-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #8b5cf6); border-radius: 999px; transition: width 0.5s ease; }
 .budget-fill.over { background: linear-gradient(90deg, #ef4444, #f97316); }
+.budget-fill.warn { background: linear-gradient(90deg, #f59e0b, #f97316); }
+.legend-pct.warn { color: #d97706; font-weight: 800; }
+.hint-warn { color: #d97706 !important; font-weight: 700; }
 .budget-sec-list { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
 .budget-sec-row { display: grid; grid-template-columns: 110px 1fr auto; gap: 8px; align-items: center; font-size: 12px; }
 
@@ -377,6 +380,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 [data-theme="dark"] .shop-price { background: #0d1526; color: var(--ink); }
 .shop-price:disabled { opacity: .55; }
+
+/* ডায়েরির দিন বদল */
+.diary-nav { display: flex; gap: 8px; margin-top: 8px; }
+.diary-nav .ghost { flex: 1; margin-top: 0; }
 
 /* ===== Dark mode ===== */
 [data-theme="dark"] {
@@ -484,7 +491,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 @media print {
   body { background: #fff; padding-bottom: 0; }
   .topbar, .period-bar, .bottomnav, .offline-bar, .toast, .sheet-backdrop,
-  #tipCard, .filters, .list-head .ghost { display: none !important; }
+  #tipCard, .filters, .list-head .ghost, .txn-actions, .del-btn, .edit-btn { display: none !important; }
   .tab { padding: 8px; }
   .panel, .hero, .today-strip, .compare-strip { box-shadow: none; border: 1px solid #ccc; }
 }

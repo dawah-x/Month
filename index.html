@@ -148,6 +148,7 @@
           <button id="backupBtn" class="ghost">⬇ ব্যাকআপ নিন</button>
           <button id="restoreBtn" class="ghost">⬆ রিস্টোর করুন</button>
         </div>
+        <p id="backupHint" class="sheet-sub"></p>
         <input type="file" id="restoreFile" accept="application/json,.json" hidden />
       </div>
     </section>
@@ -178,7 +179,7 @@
           </div>
           <div class="field">
             <label for="amount">পরিমাণ (৳)</label>
-            <input type="number" id="amount" step="0.01" min="0.01" placeholder="0.00" inputmode="decimal" required />
+            <input type="text" id="amount" placeholder="0.00" inputmode="decimal" required />
             <div id="amountChips" class="amount-chips">
               <button type="button" data-addamt="100">+৳100</button>
               <button type="button" data-addamt="500">+৳500</button>
@@ -243,6 +244,11 @@
         <div class="field">
           <label for="diaryDate">তারিখ</label>
           <input type="date" id="diaryDate" />
+          <div class="diary-nav">
+            <button type="button" id="diaryPrevBtn" class="ghost sm">◀ আগের দিন</button>
+            <button type="button" id="diaryTodayBtn" class="ghost sm">আজ</button>
+            <button type="button" id="diaryNextBtn" class="ghost sm">পরের দিন ▶</button>
+          </div>
         </div>
         <div class="field">
           <label for="mealBreakfast">🌅 সকালের খাবার</label>
@@ -279,7 +285,7 @@
         <div class="bazar-add">
           <input type="text" id="shopItem" placeholder="জিনিসের নাম (যেমন: চাল)" list="bazarSuggest" />
           <input type="text" id="shopQty" placeholder="পরিমাণ (ঐচ্ছিক)" />
-          <input type="number" id="shopPrice" inputmode="decimal" placeholder="দাম ৳ (ঐচ্ছিক)" />
+          <input type="text" id="shopPrice" inputmode="decimal" placeholder="দাম ৳ (ঐচ্ছিক)" />
           <button id="shopAddBtn" class="primary-btn sm">যোগ</button>
         </div>
         <button id="shopExpenseBtn" class="primary-btn full" style="margin-top:12px" disabled>☑ কেনা জিনিস খরচে যুক্ত করুন</button>
@@ -297,7 +303,7 @@
         <div class="bazar-add">
           <input type="text" id="bazarItem" list="bazarSuggest" placeholder="আইটেম (যেমন: চাল)" />
           <input type="text" id="bazarQty" placeholder="পরিমাণ (ঐচ্ছিক)" />
-          <input type="number" id="bazarPrice" inputmode="decimal" placeholder="দাম ৳" />
+          <input type="text" id="bazarPrice" inputmode="decimal" placeholder="দাম ৳" />
           <button id="bazarAddBtn" class="primary-btn sm">যোগ</button>
         </div>
         <button id="bazarLinkBtn" class="ghost" disabled>মোট টাকা খরচের হিসাবে যোগ করুন</button>
@@ -316,7 +322,7 @@
         <div class="bazar-add sales-add">
           <input type="text" id="saleItem" placeholder="কী বিক্রি করলেন?" />
           <input type="text" id="saleBuyer" placeholder="কার কাছে (ঐচ্ছিক)" />
-          <input type="number" id="saleAmount" inputmode="decimal" placeholder="পেয়েছেন ৳" />
+          <input type="text" id="saleAmount" inputmode="decimal" placeholder="পেয়েছেন ৳" />
         </div>
         <button id="saleAddBtn" class="primary-btn full" style="margin-top:10px">বিক্রয় যোগ করুন</button>
         <p class="form-msg" id="saleMsg"></p>
@@ -362,11 +368,11 @@
         <p>মোট বাজেট দিলে ড্যাশবোর্ডে অগ্রগতি দেখাবে। সেকশন বাজেট দিলে ওই সেকশনের খরচ বাজেট ছাড়ালে সতর্ক দেখাবে।</p>
         <div class="field">
           <label for="budgetTotal">মোট মাসিক বাজেট (৳)</label>
-          <input type="number" id="budgetTotal" inputmode="decimal" min="0" placeholder="যেমন 25000" />
+          <input type="text" id="budgetTotal" inputmode="decimal" min="0" placeholder="যেমন 25000" />
         </div>
         <div class="field">
           <label for="goalInput">🎯 মাসের সঞ্চয় লক্ষ্য (৳)</label>
-          <input type="number" id="goalInput" inputmode="decimal" min="0" placeholder="যেমন 5000" />
+          <input type="text" id="goalInput" inputmode="decimal" min="0" placeholder="যেমন 5000" />
         </div>
         <p class="sheet-sub">সেকশন অনুযায়ী বাজেট (ঐচ্ছিক)</p>
         <div id="budgetSections"></div>
