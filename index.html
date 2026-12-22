@@ -19,15 +19,29 @@
         <span class="logo">৳</span>
         <div>
           <h1>মাস</h1>
-          <p id="monthLabel">—</p>
+          <p>টাকা পয়সার হিসাব</p>
         </div>
       </div>
       <div class="topbar-actions">
         <button id="installBtn" class="install-btn" hidden>⬇ অ্যাপ নামান</button>
-        <input type="month" id="month" aria-label="মাস" />
         <button id="logoutBtn" class="icon-btn" title="লগআউট">⎋</button>
       </div>
     </header>
+
+    <!-- PERIOD BAR: দিন / মাস / সব হিসাব -->
+    <div class="period-bar">
+      <div class="period-chips">
+        <button class="pchip active" data-preset="month">এই মাস</button>
+        <button class="pchip" data-preset="today">আজ</button>
+        <button class="pchip" data-preset="prevmonth">গত মাস</button>
+        <button class="pchip" data-preset="all">সব হিসাব</button>
+      </div>
+      <div class="period-dates">
+        <label>এক দিনের হিসাব<input type="date" id="dayPicker" /></label>
+        <label>মাস বেছে নিন<input type="month" id="monthPicker" /></label>
+      </div>
+      <p class="period-label" id="periodLabel">—</p>
+    </div>
 
     <!-- DASHBOARD -->
     <section id="tab-dashboard" class="tab active">
@@ -105,7 +119,7 @@
     <section id="tab-list" class="tab">
       <div class="panel">
         <div class="list-head">
-          <h2>সব লেনদেন</h2>
+          <h2>দিন অনুযায়ী হিসাব</h2>
           <button id="exportBtn" class="ghost sm">CSV নামাও</button>
         </div>
         <div class="filters">
@@ -117,15 +131,8 @@
           <select id="filterSection"><option value="">সব সেকশন</option></select>
           <input type="search" id="search" placeholder="খুঁজুন..." />
         </div>
-        <div class="table-wrap">
-          <table id="txnTable">
-            <thead>
-              <tr><th>তারিখ</th><th>সেকশন</th><th>ক্যাটাগরি</th><th class="num">পরিমাণ</th><th></th></tr>
-            </thead>
-            <tbody id="txnBody">
-              <tr><td colspan="5" class="empty">কোনো রেকর্ড নেই</td></tr>
-            </tbody>
-          </table>
+        <div id="txnList">
+          <p class="empty">কোনো রেকর্ড নেই</p>
         </div>
         <p class="count-line" id="countLine"></p>
       </div>

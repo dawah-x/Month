@@ -34,6 +34,8 @@
 ## বৈশিষ্ট্য / Features
 
 - 🔒 **পাসওয়ার্ড গেট** — সঠিক পাসওয়ার্ড ছাড়া ডেটা অ্যাক্সেস করা যায় না
+- 📅 **সময়কাল অনুযায়ী হিসাব** — আজ / নির্দিষ্ট এক দিন / পুরো মাস / সব হিসাব;
+  লিস্টে প্রতিদিন আলাদা আলাদা গ্রুপে (দিনের মোট আয়, খরচ ও নেটসহ)
 - 🗂 **সেকশন ওয়াইজ হিসাব** — আয় ও খরচ আলাদা আলাদা সেকশনে, প্রতিটি সেকশনে একাধিক ক্যাটাগরি
   - **আয়:** বেতন, ব্যবসা, ফ্রিল্যান্স, বোনাস, ভাড়া থেকে আয়, সুদ/বিনিয়োগ, অনুদান/উপহার…
   - **খরচ:** খাদ্য, বাসা/আবাসন, যাতায়াত, স্বাস্থ্য, শিক্ষা, পরিবার/শিশু, পোশাক,
@@ -42,7 +44,7 @@
   আয়ের উৎস, মাসিক ট্রেন্ড (শেষ ৬ মাস), দৈনিক ব্রেকডাউন
 - ➕ নতুন এন্ট্রি যোগ, ✎ এডিট, 🗑 ডিলিট
 - 🔍 টাইপ/সেকশন দিয়ে ফিল্টার ও সার্চ
-- ⬇ CSV এক্সপোর্ট (মাস অনুযায়ী)
+- ⬇ CSV এক্সপোর্ট (নির্বাচিত সময়কাল অনুযায়ী)
 - 📱 **মোবাইল-ফার্স্ট UI + PWA** — ফোনের হোম স্ক্রিনে অ্যাপ আকারে ইনস্টল করা যায়
 
 ---
@@ -75,14 +77,14 @@ npx wrangler d1 migrations apply monthly --local   # লোকাল DB
 
 ## প্রজেক্ট স্ট্রাকচার / Structure
 ```
-index.html                  # অ্যাপ UI (GitHub Pages) — মোবাইল-ফার্স্ট, বটম ন্যাভ
+index.html                  # অ্যাপ UI (GitHub Pages) — মোবাইল-ফার্স্ট, বটম ন্যাভ, period bar
 login.html                  # পাসওয়ার্ড লগইন পেজ
-app.js                      # ফ্রন্টএন্ড লজিক + সেকশন/ক্যাটাগরি + API_BASE + টোকেন
+app.js                      # ফ্রন্টএন্ড লজিক + সেকশন/ক্যাটাগরি + API_BASE + টোকেন + রেঞ্জ ভিউ
 styles.css
 manifest.json               # PWA ম্যানিফেস্ট
 sw.js                       # সার্ভিস ওয়ার্কার (অফলাইন ক্যাশ)
 icon*.png / icon.svg        # অ্যাপ আইকন (৳)
-src/index.js                # Cloudflare Worker: CORS + টোকেন অথ + API + D1
+src/index.js                # Cloudflare Worker: CORS + টোকেন অথ + API (from/to রেঞ্জ) + D1
 migrations/0001_init.sql    # transactions টেবিল
 migrations/0002_add_section.sql
 wrangler.toml               # Worker + D1 কনফিগ (ফ্রন্টএন্ড Pages-এ)
@@ -94,11 +96,11 @@ wrangler.toml               # Worker + D1 কনফিগ (ফ্রন্টএ
 | POST   | `/api/login` | পাসওয়ার্ড → টোকেন |
 | GET    | `/api/me` | টোকেন বৈধ কিনা |
 | POST   | `/api/logout` | (ক্লায়েন্ট টোকেন মুছে ফেলে) |
-| GET    | `/api/transactions?month=YYYY-MM&type=&section=` | লিস্ট/ফিল্টার |
+| GET    | `/api/transactions?from=YYYY-MM-DD&to=YYYY-MM-DD&type=&section=` | লিস্ট/ফিল্টার (তারিখ অনুযায়ী) |
 | POST   | `/api/transactions` | নতুন এন্ট্রি: `type, amount, section?, category?, note?, txn_date` |
 | PUT    | `/api/transactions/:id` | এন্ট্রি আপডেট |
 | DELETE | `/api/transactions/:id` | এন্ট্রি মুছুন |
-| GET    | `/api/summary?month=YYYY-MM` | সামারি + সেকশন/ক্যাটাগরি ব্রেকডাউন + দৈনিক |
+| GET    | `/api/summary?from=&to=` (বা পুরনো `?month=YYYY-MM`) | সামারি + সেকশন/ক্যাটাগরি + দৈনিক ব্রেকডাউন |
 | GET    | `/api/trend?months=6` | মাসিক ট্রেন্ড |
 
 CORS: শুধু `https://dawah-x.github.io` origin অনুমোদিত।

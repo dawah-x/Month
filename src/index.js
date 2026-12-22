@@ -157,9 +157,19 @@ async function handleTransactionById(request, env, id) {
 
 async function handleSummary(request, env, url) {
   const db = env.DB;
+  // Date-range filtering: from/to (YYYY-MM-DD) take precedence;
+  // month=YYYY-MM is kept for backward compatibility.
+  let from = url.searchParams.get("from") || "";
+  let to = url.searchParams.get("to") || "";
   const month = url.searchParams.get("month");
-  const dateFilter = month ? "WHERE txn_date LIKE ?" : "";
-  const mp = month ? [month + "%"] : [];
+  if (month && !from && !to) { from = month + "-01"; to = month + "-31"; }
+
+  const conds = [];
+  const params = [];
+  if (from) { conds.push("txn_date >= ?"); params.push(from); }
+  if (to) { conds.push("txn_date <= ?"); params.push(to); }
+  const where = conds.length ? "WHERE " + conds.join(" AND ") : "";
+  const andWhere = conds.length ? " AND " + conds.join(" AND ") : "";
 
   const totals = await db
     .prepare(
@@ -167,9 +177,9 @@ async function handleSummary(request, env, url) {
          COALESCE(SUM(CASE WHEN type='income'  THEN amount ELSE 0 END), 0) AS income,
          COALESCE(SUM(CASE WHEN type='expense' THEN amount ELSE 0 END), 0) AS expense,
          COUNT(*) AS count
-       FROM transactions ${dateFilter}`
+       FROM transactions ${where}`
     )
-    .bind(...mp)
+    .bind(...params)
     .first();
 
   const days = await db
@@ -177,28 +187,28 @@ async function handleSummary(request, env, url) {
       `SELECT txn_date,
               COALESCE(SUM(CASE WHEN type='income'  THEN amount ELSE 0 END), 0) AS income,
               COALESCE(SUM(CASE WHEN type='expense' THEN amount ELSE 0 END), 0) AS expense
-       FROM transactions ${dateFilter}
+       FROM transactions ${where}
        GROUP BY txn_date ORDER BY txn_date DESC`
     )
-    .bind(...mp)
+    .bind(...params)
     .all();
 
   const bySection = await db
     .prepare(
       `SELECT COALESCE(section,'অন্যান্য') AS section, SUM(amount) AS total
-       FROM transactions WHERE type='expense' ${month ? "AND txn_date LIKE ?" : ""}
+       FROM transactions WHERE type='expense'${andWhere}
        GROUP BY section ORDER BY total DESC`
     )
-    .bind(...mp)
+    .bind(...params)
     .all();
 
   const incomeByCat = await db
     .prepare(
       `SELECT COALESCE(category,'অন্যান্য') AS category, SUM(amount) AS total
-       FROM transactions WHERE type='income' ${month ? "AND txn_date LIKE ?" : ""}
+       FROM transactions WHERE type='income'${andWhere}
        GROUP BY category ORDER BY total DESC`
     )
-    .bind(...mp)
+    .bind(...params)
     .all();
 
   const income = Number(totals.income || 0);
