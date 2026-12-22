@@ -211,6 +211,15 @@ async function handleSummary(request, env, url) {
     .bind(...params)
     .all();
 
+  const expenseByCat = await db
+    .prepare(
+      `SELECT COALESCE(category,'অন্যান্য') AS category, COALESCE(section,'অন্যান্য') AS section, SUM(amount) AS total
+       FROM transactions WHERE type='expense'${andWhere}
+       GROUP BY category, section ORDER BY total DESC LIMIT 8`
+    )
+    .bind(...params)
+    .all();
+
   const income = Number(totals.income || 0);
   const expense = Number(totals.expense || 0);
 
@@ -231,6 +240,11 @@ async function handleSummary(request, env, url) {
     })),
     incomeByCategory: (incomeByCat.results || []).map((d) => ({
       category: d.category,
+      total: Number(d.total || 0),
+    })),
+    expenseByCategory: (expenseByCat.results || []).map((d) => ({
+      category: d.category,
+      section: d.section,
       total: Number(d.total || 0),
     })),
   });
@@ -487,6 +501,145 @@ async function handleDiaryDelete(request, env, kind, id) {
   return json(request, { error: "Not found" }, { status: 404 });
 }
 
+async function ensureSettingsTable(db) {
+  await db
+    .prepare("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+    .run();
+}
+
+async function handleBackup(request, env) {
+  const db = env.DB;
+  await ensureDiaryTables(db);
+  await ensureSettingsTable(db);
+  if (request.method !== "GET") return json(request, { error: "Method not allowed" }, { status: 405 });
+  const q = async (sql) => (await db.prepare(sql).all()).results || [];
+  const [transactions, meals, extraCooking, bazarItems, bazarLinks, homeSales, settingsRows] =
+    await Promise.all([
+      q("SELECT * FROM transactions ORDER BY id ASC"),
+      q("SELECT * FROM meals ORDER BY date ASC"),
+      q("SELECT * FROM extra_cooking ORDER BY id ASC"),
+      q("SELECT * FROM bazar_items ORDER BY id ASC"),
+      q("SELECT * FROM bazar_links ORDER BY date ASC"),
+      q("SELECT * FROM home_sales ORDER BY id ASC"),
+      q("SELECT key, value FROM settings"),
+    ]);
+  const settings = {};
+  settingsRows.forEach((r) => { settings[r.key] = r.value; });
+  return json(request, {
+    app: "month-backup",
+    version: 1,
+    exported_at: new Date().toISOString(),
+    transactions,
+    meals,
+    extra_cooking: extraCooking,
+    bazar_items: bazarItems,
+    bazar_links: bazarLinks,
+    home_sales: homeSales,
+    settings,
+  });
+}
+
+async function handleImport(request, env) {
+  const db = env.DB;
+  await ensureDiaryTables(db);
+  await ensureSettingsTable(db);
+  if (request.method !== "POST") return json(request, { error: "Method not allowed" }, { status: 405 });
+  let body;
+  try { body = await request.json(); }
+  catch { return json(request, { error: "অবৈধ JSON" }, { status: 400 }); }
+  const data = body?.data;
+  const mode = body?.mode || "replace";
+  if (mode !== "replace") return json(request, { error: "শুধু replace মোড সমর্থিত" }, { status: 400 });
+  if (!data || !Array.isArray(data.transactions)) {
+    return json(request, { error: "ব্যাকআপ ফাইলটি ঠিক নেই" }, { status: 400 });
+  }
+
+  const stmts = [];
+  const counts = { transactions: 0, meals: 0, extra_cooking: 0, bazar_items: 0, bazar_links: 0, home_sales: 0, settings: 0 };
+  let skipped = 0;
+  const numOrNull = (v) => { const n = Number(v); return v === null || v === undefined || isNaN(n) ? null : n; };
+
+  stmts.push(
+    db.prepare("DELETE FROM bazar_links"),
+    db.prepare("DELETE FROM home_sales"),
+    db.prepare("DELETE FROM bazar_items"),
+    db.prepare("DELETE FROM extra_cooking"),
+    db.prepare("DELETE FROM meals"),
+    db.prepare("DELETE FROM transactions"),
+    db.prepare("DELETE FROM settings"),
+  );
+
+  for (const r of data.transactions || []) {
+    const { errors, value } = validateTransaction(r);
+    if (errors.length) { skipped++; continue; }
+    stmts.push(
+      db.prepare("INSERT INTO transactions (id, type, amount, section, category, note, txn_date) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .bind(numOrNull(r.id), value.type, value.amount, value.section, value.category, value.note, value.txn_date)
+    );
+    counts.transactions++;
+  }
+  for (const r of data.meals || []) {
+    if (!isValidDateStr(r?.date)) { skipped++; continue; }
+    stmts.push(
+      db.prepare("INSERT INTO meals (date, breakfast, lunch, dinner) VALUES (?, ?, ?, ?)")
+        .bind(r.date, r.breakfast || null, r.lunch || null, r.dinner || null)
+    );
+    counts.meals++;
+  }
+  for (const r of data.extra_cooking || []) {
+    const title = (r?.title || "").trim();
+    if (!isValidDateStr(r?.date) || !title) { skipped++; continue; }
+    stmts.push(
+      db.prepare("INSERT INTO extra_cooking (id, date, title, note) VALUES (?, ?, ?, ?)")
+        .bind(numOrNull(r.id), r.date, title, r.note || null)
+    );
+    counts.extra_cooking++;
+  }
+  for (const r of data.bazar_items || []) {
+    const item = (r?.item || "").trim();
+    const price = Number(r?.price);
+    if (!isValidDateStr(r?.date) || !item || isNaN(price) || price <= 0) { skipped++; continue; }
+    stmts.push(
+      db.prepare("INSERT INTO bazar_items (id, date, item, qty, price) VALUES (?, ?, ?, ?, ?)")
+        .bind(numOrNull(r.id), r.date, item, r.qty || null, price)
+    );
+    counts.bazar_items++;
+  }
+  for (const r of data.bazar_links || []) {
+    if (!isValidDateStr(r?.date)) { skipped++; continue; }
+    stmts.push(
+      db.prepare("INSERT INTO bazar_links (date, txn_id) VALUES (?, ?)")
+        .bind(r.date, numOrNull(r.txn_id))
+    );
+    counts.bazar_links++;
+  }
+  for (const r of data.home_sales || []) {
+    const item = (r?.item || "").trim();
+    const amount = Number(r?.amount);
+    if (!isValidDateStr(r?.date) || !item || isNaN(amount) || amount <= 0) { skipped++; continue; }
+    stmts.push(
+      db.prepare("INSERT INTO home_sales (id, date, item, buyer, amount, note, txn_id) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .bind(numOrNull(r.id), r.date, item, r.buyer || null, amount, r.note || null, numOrNull(r.txn_id))
+    );
+    counts.home_sales++;
+  }
+  if (data.settings && typeof data.settings === "object") {
+    const stmt = db.prepare(
+      "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+    );
+    for (const [k, v] of Object.entries(data.settings)) {
+      stmts.push(stmt.bind(k, String(v)));
+      counts.settings++;
+    }
+  }
+
+  // D1 batch: chunk to stay within statement limits on large backups.
+  for (let i = 0; i < stmts.length; i += 100) {
+    await db.batch(stmts.slice(i, i + 100));
+  }
+  return json(request, { ok: true, counts, skipped });
+}
+
 async function handleSettings(request, env) {
   const db = env.DB;
   // Lazy-create so no manual migration is required in production.
@@ -574,6 +727,8 @@ export default {
       if (path === "/api/extras") return handleExtras(request, env);
       if (path === "/api/bazar/link") return handleBazarLink(request, env);
       if (path === "/api/bazar" || path === "/api/bazar/") return handleBazar(request, env, url);
+      if (path === "/api/backup" || path === "/api/backup/") return handleBackup(request, env);
+      if (path === "/api/import" || path === "/api/import/") return handleImport(request, env);
       if (path === "/api/sales" || path === "/api/sales/") return handleSales(request, env, url);
       const dm = path.match(/^\/api\/(extras|bazar|sales)\/(\d+)\/?$/);
       if (dm) return handleDiaryDelete(request, env, dm[1], dm[2]);

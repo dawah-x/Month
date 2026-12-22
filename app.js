@@ -30,21 +30,41 @@ const TAXONOMY = {
 const BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
 const PALETTE = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#14b8a6", "#f97316", "#64748b", "#84cc16", "#06b6d4", "#eab308", "#f43f5e"];
 
+const SECTION_ICONS = {
+  "আয়ের উৎস": "💰", "খাদ্য": "🍚", "বাসা/আবাসন": "🏠", "যাতায়াত": "🚌",
+  "স্বাস্থ্য": "💊", "শিক্ষা": "📚", "পরিবার/শিশু": "👨‍👩‍👧", "পোশাক": "👕",
+  "বিনোদন": "🎬", "যোগাযোগ": "📱", "ধর্ম/দান": "🕌", "ঋণ": "💳",
+  "বিশেষ অনুষ্ঠান": "🎉", "ব্যক্তিগত": "🧴", "অন্যান্য": "📦",
+};
+function secIcon(s) { return SECTION_ICONS[s] || "•"; }
+
 const $ = (s) => document.querySelector(s);
 const state = {
   rangeFrom: "", rangeTo: "", preset: "month",
   filterType: "", filterSection: "", search: "", editing: null,
   lastSummary: null,
-  budget: { total: 0, sections: {} },
+  budget: { total: 0, sections: {}, goal: 0 },
 };
 let diaryDate = todayStr();
 
 function toMonthKey(d) { return d.toISOString().slice(0, 7); }
 function todayStr() { return new Date().toISOString().slice(0, 10); }
-function fmt(n) { return "৳" + (Number(n) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 }); }
+// বাংলা সংখ্যা (০১২৩...) টগল — localStorage-এ মনে থাকে
+let bnOn = false;
+try { bnOn = localStorage.getItem("month_bn_num") === "1"; } catch {}
+const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+function bnNum(v) {
+  const s = String(v);
+  return bnOn ? s.replace(/[0-9]/g, (c) => BN_DIGITS[Number(c)]) : s;
+}
+function fmt(n) { return "৳" + bnNum((Number(n) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })); }
 function fmtDateBn(iso) {
   const [y, m, d] = iso.split("-").map(Number);
-  return `${d} ${BN_MONTHS[m - 1]} ${y}`;
+  return `${bnNum(d)} ${BN_MONTHS[m - 1]} ${bnNum(y)}`;
+}
+function addDays(dateStr, delta) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + delta)).toISOString().slice(0, 10);
 }
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) =>
@@ -141,7 +161,7 @@ function periodLabelText() {
   if (!f && !t) return "সব হিসাব";
   if (f && f === t) return fmtDateBn(f) + " এর হিসাব";
   if (f && t && f.slice(0, 7) === t.slice(0, 7))
-    return `${BN_MONTHS[Number(f.slice(5, 7)) - 1]} ${f.slice(0, 4)} এর হিসাব`;
+    return `${BN_MONTHS[Number(f.slice(5, 7)) - 1]} ${bnNum(f.slice(0, 4))} এর হিসাব`;
   if (f && t) return `${fmtDateBn(f)} থেকে ${fmtDateBn(t)}`;
   return fmtDateBn(f || t);
 }
@@ -181,7 +201,7 @@ function categoriesFor(type, section) { return TAXONOMY[type][section] || []; }
 function fillSections(type, selected) {
   const sel = $("#section"); sel.innerHTML = "";
   sectionsFor(type).forEach((s) => {
-    const o = document.createElement("option"); o.value = s; o.textContent = s;
+    const o = document.createElement("option"); o.value = s; o.textContent = `${secIcon(s)} ${s}`;
     if (s === selected) o.selected = true; sel.appendChild(o);
   });
   fillCategories(type, sel.value);
@@ -198,9 +218,10 @@ function fillCategories(type, section, selected) {
 async function loadAll() {
   await Promise.all([
     loadSummary(), loadTrend(), loadTransactions(),
-    loadToday(), loadTodayMenu(), loadSettings(), loadSales(),
+    loadToday(), loadTodayMenu(), loadSettings(), loadSales(), loadPeriodBazar(),
   ]);
   renderBudget();
+  await loadCompare();
   if (state.lastSummary) renderDonut(state.lastSummary.bySection || []);
 }
 
@@ -211,9 +232,10 @@ async function loadSummary() {
     animateNum($("#sumBalance"), s.balance);
     animateNum($("#sumIncome"), s.income);
     animateNum($("#sumExpense"), s.expense);
-    animateNum($("#sumRate"), s.savingsRate, (v) => Math.round(v) + "%");
+    animateNum($("#sumRate"), s.savingsRate, (v) => bnNum(Math.round(v)) + "%");
     renderDonut(s.bySection || []);
     renderIncomeCats(s.incomeByCategory || []);
+    renderExpenseCats(s.expenseByCategory || []);
     renderDaily((s.byDay || []).slice(0, 31));
   } catch (e) { console.error(e); }
 }
@@ -228,6 +250,10 @@ async function loadToday() {
     const net = s.balance;
     netEl.textContent = (net >= 0 ? "+" : "-") + fmt(Math.abs(net)).slice(1);
     netEl.className = net >= 0 ? "amt-income" : "amt-expense";
+    try {
+      const b = await (await apiFetch(`/api/bazar?date=${t}`)).json();
+      $("#todayBazar").textContent = fmt(b.total || 0);
+    } catch {}
   } catch (e) { console.error(e); }
 }
 
@@ -249,10 +275,44 @@ async function loadTodayMenu() {
   } catch (e) { console.error(e); }
 }
 
+// আগের সমান সময়কালের রেঞ্জ (পূর্ণ মাস হলে আগের ক্যালেন্ডার মাস)
+function prevRangeFor(from, to) {
+  if (from.slice(8) === "01" && monthRangeOf(from.slice(0, 7)).to === to) {
+    const [y, m] = from.slice(0, 7).split("-").map(Number);
+    const pm = new Date(Date.UTC(y, m - 2, 1));
+    return monthRangeOf(pm.toISOString().slice(0, 7));
+  }
+  const len = Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1;
+  const pTo = addDays(from, -1);
+  return { from: addDays(pTo, -(len - 1)), to: pTo };
+}
+
+async function loadCompare() {
+  const el = $("#compareStrip");
+  if (!el) return;
+  if (!state.rangeFrom || !state.rangeTo || !state.lastSummary) { el.hidden = true; return; }
+  try {
+    const pr = prevRangeFor(state.rangeFrom, state.rangeTo);
+    const prev = await (await apiFetch(`/api/summary?from=${pr.from}&to=${pr.to}`)).json();
+    const cur = state.lastSummary;
+    const arrow = (v) => (v > 0 ? "▲" : v < 0 ? "▼" : "—");
+    const chip = (label, v, goodWhenUp) => {
+      const cls = v === 0 ? "" : (v > 0) === goodWhenUp ? "cmp-good" : "cmp-bad";
+      return `<span class="cmp-chip ${cls}">${label} ${arrow(v)} ${fmt(Math.abs(v))}</span>`;
+    };
+    el.innerHTML = `<span class="cmp-title">আগের সমান সময়ের তুলনায়</span>` +
+      chip("আয়", cur.income - prev.income, true) +
+      chip("খরচ", cur.expense - prev.expense, false) +
+      chip("নেট", cur.balance - prev.balance, true);
+    el.hidden = false;
+  } catch (e) { el.hidden = true; }
+}
+
 async function loadSettings() {
   try {
     const d = await (await apiFetch("/api/settings")).json();
     state.budget.total = Number(d.monthly_budget || 0) || 0;
+    state.budget.goal = Number(d.savings_goal || 0) || 0;
     try { state.budget.sections = JSON.parse(d.section_budgets || "{}") || {}; }
     catch { state.budget.sections = {}; }
   } catch (e) { console.error(e); }
@@ -276,7 +336,8 @@ async function loadTransactions() {
       rows = rows.filter((r) =>
         (r.section || "").toLowerCase().includes(q) ||
         (r.category || "").toLowerCase().includes(q) ||
-        (r.note || "").toLowerCase().includes(q));
+        (r.note || "").toLowerCase().includes(q) ||
+        String(r.amount).includes(q));
     }
     renderGrouped(rows);
   } catch (e) { console.error(e); }
@@ -341,6 +402,16 @@ function renderSales(rows) {
     `<div class="mini-row"><span>${esc(r.item)}${r.buyer ? ` <span class="row-sec">→ ${esc(r.buyer)}</span>` : ""}<br><span class="row-sec">${esc(fmtDateBn(r.date))}</span></span><span><b class="amt-income">${fmt(r.amount)}</b> <button class="del-btn" data-sale-del="${r.id}" title="মুছুন">✕</button></span></div>`).join("");
 }
 
+async function loadPeriodBazar() {
+  try {
+    const rows = await (await apiFetch(`/api/bazar?${rangeParams()}`)).json();
+    const el = $("#periodBazar");
+    if (!el || !Array.isArray(rows)) return;
+    const total = rows.reduce((s, r) => s + Number(r.price || 0), 0);
+    el.textContent = `নির্বাচিত সময়ের বাজার: ${fmt(total)} (${bnNum(rows.length)}টি আইটেম)`;
+  } catch (e) { console.error(e); }
+}
+
 async function loadRecentMeals() {
   try {
     const to = todayStr();
@@ -381,8 +452,8 @@ function renderDonut(rows) {
     const over = b > 0 && Number(r.total) > b;
     return `<div class="legend-row">
       <span class="dot" style="background:${PALETTE[i % PALETTE.length]}"></span>
-      <span class="legend-name">${esc(r.section)}</span>
-      <span class="legend-pct ${over ? "over" : ""}">${pct}%</span>
+      <span class="legend-name">${secIcon(r.section)} ${esc(r.section)}</span>
+      <span class="legend-pct ${over ? "over" : ""}">${bnNum(pct)}%</span>
       <span class="legend-amt">${fmt(r.total)}${b > 0 ? ` <span class="legend-budget">/ ${fmt(b)}</span>` : ""}</span>
     </div>`;
   }).join("");
@@ -401,7 +472,7 @@ function renderBudget() {
   const total = state.budget.total || 0;
   const secs = state.budget.sections || {};
   const keys = Object.keys(secs).filter((k) => Number(secs[k]) > 0);
-  if (!total && !keys.length) {
+  if (!total && !keys.length && !state.budget.goal) {
     body.innerHTML = '<p class="empty">বাজেট সেট করা নেই — "সেট করুন"-এ চাপ দিয়ে মাসের বাজেট ঠিক করুন।</p>';
     return;
   }
@@ -414,9 +485,20 @@ function renderBudget() {
     const over = spend > total;
     html += `<div class="budget-total-row">
         <span>খরচ <b>${fmt(spend)}</b> / বাজেট ${fmt(total)}</span>
-        <span class="${over ? "amt-expense" : "amt-income"}"><b>${Math.round((spend / total) * 100)}%</b>${over ? " · বেশি খরচ!" : ""}</span>
+        <span class="${over ? "amt-expense" : "amt-income"}"><b>${bnNum(Math.round((spend / total) * 100))}%</b>${over ? " · বেশি খরচ!" : ""}</span>
       </div>
       <div class="budget-bar"><div class="budget-fill ${over ? "over" : ""}" style="width:${pct}%"></div></div>`;
+  }
+  const goal = Number(state.budget.goal || 0);
+  if (goal > 0 && state.lastSummary) {
+    const saved = Number(state.lastSummary.balance || 0);
+    const gpct = Math.max(Math.min((saved / goal) * 100, 100), 0);
+    const done = saved >= goal;
+    html += `<div class="budget-total-row" style="margin-top:12px">
+        <span>🎯 সঞ্চয় <b>${fmt(saved)}</b> / লক্ষ্য ${fmt(goal)}</span>
+        <span class="${done ? "amt-income" : ""}"><b>${bnNum(Math.round((saved / goal) * 100))}%</b>${done ? " · লক্ষ্য পূরণ! 🎉" : ` · আরও ${fmt(goal - saved)} বাকি`}</span>
+      </div>
+      <div class="budget-bar"><div class="budget-fill ${done ? "goal-done" : ""}" style="width:${gpct}%"></div></div>`;
   }
   if (keys.length) {
     html += '<div class="budget-sec-list">' + keys.map((k) => {
@@ -424,7 +506,7 @@ function renderBudget() {
       const p = Math.min((s / b) * 100, 100);
       const over = s > b;
       return `<div class="budget-sec-row">
-        <span class="legend-name">${esc(k)}</span>
+        <span class="legend-name">${secIcon(k)} ${esc(k)}</span>
         <div class="budget-bar sm"><div class="budget-fill ${over ? "over" : ""}" style="width:${p}%"></div></div>
         <span class="legend-amt">${fmt(s)} / ${fmt(b)}</span>
       </div>`;
@@ -440,6 +522,20 @@ function renderIncomeCats(rows) {
     `<span class="chip">${esc(r.category)}<span class="c-amt">${fmt(r.total)}</span></span>`).join("");
 }
 
+function renderExpenseCats(rows) {
+  const el = $("#expenseCats");
+  if (!el) return;
+  if (!rows.length) { el.innerHTML = '<p class="empty">কোনো খরচ নেই</p>'; return; }
+  const top = rows.slice(0, 5);
+  const max = Number(top[0].total) || 1;
+  el.innerHTML = top.map((r) => `
+    <div class="topcat-row">
+      <span class="legend-name">${secIcon(r.section)} ${esc(r.category)}</span>
+      <div class="budget-bar sm"><div class="budget-fill over" style="width:${(Number(r.total) / max) * 100}%"></div></div>
+      <span class="legend-amt">${fmt(r.total)}</span>
+    </div>`).join("");
+}
+
 function renderTrend(data) {
   const el = $("#trend");
   if (!data.length) { el.innerHTML = '<p class="empty">কোনো ডেটা নেই</p>'; return; }
@@ -450,7 +546,7 @@ function renderTrend(data) {
         <div class="trend-bar inc" style="height:${(d.income / max) * 80}px" title="আয় ${fmt(d.income)}"></div>
         <div class="trend-bar exp" style="height:${(d.expense / max) * 80}px" title="খরচ ${fmt(d.expense)}"></div>
       </div>
-      <div class="trend-m">${d.month.slice(2)}</div>
+      <div class="trend-m">${bnNum(d.month.slice(2))}</div>
     </div>`).join("");
 }
 
@@ -460,7 +556,7 @@ function renderDaily(days) {
   const max = Math.max(...days.flatMap((d) => [d.income, d.expense]), 1);
   el.innerHTML = days.map((d) => `
     <div class="day-row">
-      <div class="day-label">${esc(d.txn_date.slice(5))}</div>
+      <div class="day-label">${bnNum(d.txn_date.slice(5))}</div>
       <div class="bars2">
         <div class="bar-track2"><div class="bar-fill inc" style="width:${(d.income / max) * 100}%"></div></div>
         <div class="bar-track2"><div class="bar-fill exp" style="width:${(d.expense / max) * 100}%"></div></div>
@@ -473,7 +569,7 @@ function rowHtml(r) {
   const inc = r.type === "income";
   const sign = inc ? "+" : "-";
   return `<tr data-id="${r.id}">
-    <td class="row-sec">${esc(r.section) || "—"}</td>
+    <td class="row-sec">${r.section ? `${secIcon(r.section)} ${esc(r.section)}` : "—"}</td>
     <td>${esc(r.category) || "—"}<br><span class="row-sec">${esc(r.note) || ""}</span></td>
     <td class="num ${inc ? "amt-income" : "amt-expense"}">${sign}${fmt(r.amount).slice(1)}</td>
     <td class="num">
@@ -514,7 +610,7 @@ function renderGrouped(rows) {
     </div>`;
   });
   wrap.innerHTML = html;
-  $("#countLine").textContent = `মোট ${rows.length} টি লেনদেন · ${groups.size} দিন`;
+  $("#countLine").textContent = `মোট ${bnNum(rows.length)} টি লেনদেন · ${bnNum(groups.size)} দিন`;
 }
 
 // ---------- events ----------
@@ -653,7 +749,7 @@ $("#search").addEventListener("input", debounce((e) => { state.search = e.target
 (function fillSectionFilter() {
   const sel = $("#filterSection");
   Object.keys(TAXONOMY.expense).forEach((s) => {
-    const o = document.createElement("option"); o.value = s; o.textContent = s; sel.appendChild(o);
+    const o = document.createElement("option"); o.value = s; o.textContent = `${secIcon(s)} ${s}`; sel.appendChild(o);
   });
 })();
 
@@ -662,11 +758,12 @@ $("#search").addEventListener("input", debounce((e) => { state.search = e.target
   const wrap = $("#budgetSections");
   if (!wrap) return;
   wrap.innerHTML = Object.keys(TAXONOMY.expense).map((s) =>
-    `<div class="field budget-sec-field"><label>${esc(s)}</label><input type="number" inputmode="decimal" min="0" placeholder="৳0" data-budget-sec="${esc(s)}"></div>`).join("");
+    `<div class="field budget-sec-field"><label>${secIcon(s)} ${esc(s)}</label><input type="number" inputmode="decimal" min="0" placeholder="৳0" data-budget-sec="${esc(s)}"></div>`).join("");
 })();
 
 $("#budgetEditBtn").addEventListener("click", () => {
   $("#budgetTotal").value = state.budget.total || "";
+  $("#goalInput").value = state.budget.goal || "";
   document.querySelectorAll("[data-budget-sec]").forEach((inp) => {
     inp.value = state.budget.sections[inp.dataset.budgetSec] || "";
   });
@@ -675,6 +772,7 @@ $("#budgetEditBtn").addEventListener("click", () => {
 
 $("#budgetSave").addEventListener("click", async () => {
   const total = Number($("#budgetTotal").value || 0);
+  const goal = Number($("#goalInput").value || 0);
   const secs = {};
   document.querySelectorAll("[data-budget-sec]").forEach((inp) => {
     const v = Number(inp.value || 0);
@@ -703,7 +801,7 @@ $("#budgetSave").addEventListener("click", async () => {
 // share summary
 $("#shareBtn").addEventListener("click", async () => {
   const s = state.lastSummary || {};
-  const text = `মাস — ${periodLabelText()}\nআয়: ${fmt(s.income || 0)}\nখরচ: ${fmt(s.expense || 0)}\nব্যালেন্স: ${fmt(s.balance || 0)}`;
+  const text = `মাস — ${periodLabelText()}\nআয়: ${fmt(s.income || 0)}\nখরচ: ${fmt(s.expense || 0)}\nব্যালেন্স: ${fmt(s.balance || 0)}\nসঞ্চয়ের হার: ${bnNum(Math.round(s.savingsRate || 0))}%`;
   if (navigator.share) {
     try { await navigator.share({ title: "মাসের হিসাব", text }); } catch {}
   } else {
@@ -905,8 +1003,111 @@ window.addEventListener("online", syncOffline);
 window.addEventListener("offline", syncOffline);
 syncOffline();
 
+// ---------- quick add (দ্রুত যোগ) ----------
+const QUICK = [
+  { label: "🛒 বাজার", type: "expense", section: "খাদ্য", category: "বাজার/কাঁচামাল" },
+  { label: "☕ চা/নাস্তা", type: "expense", section: "খাদ্য", category: "চা/নাস্তা" },
+  { label: "🚌 যাতায়াত", type: "expense", section: "যাতায়াত", category: "সিএনজি/রিক্সা/উবার" },
+  { label: "💊 ওষুধ", type: "expense", section: "স্বাস্থ্য", category: "ওষুধ" },
+  { label: "📱 রিচার্জ", type: "expense", section: "যোগাযোগ", category: "মোবাইল রিচার্জ" },
+  { label: "💼 বেতন", type: "income", section: "আয়ের উৎস", category: "বেতন" },
+];
+(function buildQuickRow() {
+  const wrap = $("#quickRow");
+  if (!wrap) return;
+  wrap.innerHTML = QUICK.map((q, i) => `<button class="quick-chip" data-quick="${i}">${q.label}</button>`).join("");
+})();
+$("#quickRow").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-quick]");
+  if (!b) return;
+  const q = QUICK[Number(b.dataset.quick)];
+  resetForm();
+  $(`input[name="type"][value="${q.type}"]`).checked = true;
+  fillSections(q.type, q.section);
+  if (categoriesFor(q.type, q.section).includes(q.category)) $("#category").value = q.category;
+  document.querySelector('.navbtn[data-tab="add"]').click();
+  setTimeout(() => $("#amount").focus(), 60);
+});
+
+// ---------- বাংলা সংখ্যা টগল ----------
+function syncBnBtn() {
+  const b = $("#bnBtn");
+  if (!b) return;
+  b.textContent = bnOn ? "০১২" : "123";
+  b.classList.toggle("active", bnOn);
+}
+$("#bnBtn").addEventListener("click", async () => {
+  bnOn = !bnOn;
+  try { localStorage.setItem("month_bn_num", bnOn ? "1" : "0"); } catch {}
+  syncBnBtn();
+  buzz(8);
+  toast(bnOn ? "বাংলা সংখ্যা চালু হয়েছে" : "English সংখ্যা চালু হয়েছে");
+  await loadAll();
+  loadDiaryDay(); loadRecentMeals();
+});
+
+// ---------- backup / restore ----------
+$("#backupBtn").addEventListener("click", async () => {
+  try {
+    const data = await (await apiFetch("/api/backup")).json();
+    const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `month-backup-${todayStr()}.json`;
+    a.click();
+    toast("ব্যাকআপ ডাউনলোড হয়েছে ✓");
+  } catch { toast("ব্যাকআপ নেওয়া যায়নি", "err"); }
+});
+$("#restoreBtn").addEventListener("click", () => $("#restoreFile").click());
+$("#restoreFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  let data;
+  try { data = JSON.parse(await file.text()); }
+  catch { toast("ফাইলটি ঠিক নেই", "err"); return; }
+  if (!data || !Array.isArray(data.transactions)) { toast("এটি মাস অ্যাপের ব্যাকআপ নয়", "err"); return; }
+  if (!(await askConfirm(`রিস্টোর করলে এখনকার সব হিসাব মুছে ব্যাকআপের ${bnNum(data.transactions.length)}টি লেনদেন বসবে। নিশ্চিত?`))) return;
+  try {
+    const res = await apiFetch("/api/import", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data, mode: "replace" }),
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || "import failed");
+    toast("রিস্টোর সম্পন্ন হয়েছে ✓");
+    buzz(20);
+    await loadAll();
+    loadDiaryDay(); loadRecentMeals();
+  } catch { toast("রিস্টোর করা যায়নি", "err"); }
+});
+
+// ---------- print ----------
+$("#printBtn").addEventListener("click", () => window.print());
+
+// ---------- diary: গতকালের মেনু কপি + Enter সাবমিট ----------
+$("#copyYdayBtn").addEventListener("click", async () => {
+  try {
+    const y = addDays(diaryDate, -1);
+    const m = await (await apiFetch(`/api/meals?date=${y}`)).json();
+    if (!m.breakfast && !m.lunch && !m.dinner) { toast("গতকালের মেনু পাওয়া যায়নি", "err"); return; }
+    $("#mealBreakfast").value = m.breakfast || "";
+    $("#mealLunch").value = m.lunch || "";
+    $("#mealDinner").value = m.dinner || "";
+    toast("গতকালের মেনু বসানো হয়েছে — চাইলে এডিট করে সেভ করুন ✓");
+  } catch { toast("কপি করা যায়নি", "err"); }
+});
+[["#extraTitle", "#extraAddBtn"], ["#bazarItem", "#bazarAddBtn"], ["#bazarQty", "#bazarAddBtn"],
+ ["#bazarPrice", "#bazarAddBtn"], ["#saleItem", "#saleAddBtn"], ["#saleBuyer", "#saleAddBtn"], ["#saleAmount", "#saleAddBtn"]]
+  .forEach(([inp, btn]) => {
+    $(inp).addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); $(btn).click(); }
+    });
+  });
+
 // ---------- init ----------
 applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+syncBnBtn();
 resetForm();
 { const r = monthRangeOf(currentMonthKey(0)); setRange(r.from, r.to, "month"); }
 $("#diaryDate").value = diaryDate;

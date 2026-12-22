@@ -25,6 +25,7 @@
       </div>
       <div class="topbar-actions">
         <button id="installBtn" class="install-btn" hidden>⬇ অ্যাপ নামান</button>
+        <button id="bnBtn" class="icon-btn bn-btn" title="বাংলা সংখ্যা চালু/বন্ধ">123</button>
         <button id="themeBtn" class="icon-btn" title="ডার্ক মোড">🌙</button>
         <button id="logoutBtn" class="icon-btn" title="লগআউট">⎋</button>
       </div>
@@ -66,13 +67,21 @@
         </div>
       </div>
 
+      <div id="compareStrip" class="compare-strip" hidden></div>
+
       <div class="today-strip">
         <span class="today-title">আজকের হিসাব</span>
         <div class="today-nums">
           <span>আয় <b class="amt-income" id="todayIncome">৳0</b></span>
           <span>খরচ <b class="amt-expense" id="todayExpense">৳0</b></span>
           <span>নেট <b id="todayNet">৳0</b></span>
+          <span>🛒 বাজার <b id="todayBazar">৳0</b></span>
         </div>
+      </div>
+
+      <div class="panel">
+        <h2>⚡ দ্রুত যোগ</h2>
+        <div id="quickRow" class="quick-row"></div>
       </div>
 
       <div class="panel">
@@ -106,6 +115,11 @@
       </div>
 
       <div class="panel">
+        <h2>🔥 সবচেয়ে বেশি খরচের ক্যাটাগরি</h2>
+        <div id="expenseCats"><p class="empty">কোনো খরচ নেই</p></div>
+      </div>
+
+      <div class="panel">
         <h2>মাসিক ট্রেন্ড (শেষ ৬ মাস)</h2>
         <div id="trend" class="trend"></div>
       </div>
@@ -113,6 +127,16 @@
       <div class="panel">
         <h2>দৈনিক ব্রেকডাউন</h2>
         <div id="dailyChart" class="chart"><p class="empty">কোনো রেকর্ড নেই</p></div>
+      </div>
+
+      <div class="panel">
+        <h2>💾 ব্যাকআপ ও রিস্টোর</h2>
+        <p class="sheet-sub" style="margin-top:0">সব হিসাব (লেনদেন, মেনু, বাজার, বিক্রয়) এক ফাইলে ডাউনলোড করে রাখুন। ফোন বদলালে বা ডেটা হারালে সেই ফাইল দিয়ে আগের অবস্থায় ফিরিয়ে আনতে পারবেন।</p>
+        <div class="backup-row">
+          <button id="backupBtn" class="ghost">⬇ ব্যাকআপ নিন</button>
+          <button id="restoreBtn" class="ghost">⬆ রিস্টোর করুন</button>
+        </div>
+        <input type="file" id="restoreFile" accept="application/json,.json" hidden />
       </div>
     </section>
 
@@ -163,7 +187,10 @@
       <div class="panel">
         <div class="list-head">
           <h2>দিন অনুযায়ী হিসাব</h2>
-          <button id="exportBtn" class="ghost sm">CSV নামাও</button>
+          <span>
+            <button id="printBtn" class="ghost sm">🖨 প্রিন্ট</button>
+            <button id="exportBtn" class="ghost sm">CSV নামাও</button>
+          </span>
         </div>
         <div class="filters">
           <select id="filterType">
@@ -202,6 +229,7 @@
           <input type="text" id="mealDinner" placeholder="যেমন: ভাত, মাছ ভাজি" />
         </div>
         <button id="mealSaveBtn" class="primary-btn full">মেনু সেভ করুন</button>
+        <button id="copyYdayBtn" class="ghost full-btn">📋 গতকালের মেনু কপি করুন</button>
         <p class="form-msg" id="mealMsg"></p>
         <div class="diary-sub-head">অতিরিক্ত রান্না (৩ বেলার বাইরে)</div>
         <div class="inline-add">
@@ -228,6 +256,7 @@
           <button id="bazarAddBtn" class="primary-btn sm">যোগ</button>
         </div>
         <button id="bazarLinkBtn" class="ghost" disabled>মোট টাকা খরচের হিসাবে যোগ করুন</button>
+        <p class="sheet-sub" id="periodBazar" style="margin:10px 0 0"></p>
         <p class="form-msg" id="bazarMsg"></p>
       </div>
 
@@ -286,6 +315,10 @@
         <div class="field">
           <label for="budgetTotal">মোট মাসিক বাজেট (৳)</label>
           <input type="number" id="budgetTotal" inputmode="decimal" min="0" placeholder="যেমন 25000" />
+        </div>
+        <div class="field">
+          <label for="goalInput">🎯 মাসের সঞ্চয় লক্ষ্য (৳)</label>
+          <input type="number" id="goalInput" inputmode="decimal" min="0" placeholder="যেমন 5000" />
         </div>
         <p class="sheet-sub">সেকশন অনুযায়ী বাজেট (ঐচ্ছিক)</p>
         <div id="budgetSections"></div>
