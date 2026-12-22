@@ -57,7 +57,10 @@ function bnNum(v) {
   const s = String(v);
   return bnOn ? s.replace(/[0-9]/g, (c) => BN_DIGITS[Number(c)]) : s;
 }
-function fmt(n) { return "৳" + bnNum((Number(n) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })); }
+function fmt(n) {
+  const s = (Number(n) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  return bnNum(s.startsWith("-") ? "-৳" + s.slice(1) : "৳" + s);
+}
 function fmtDateBn(iso) {
   const [y, m, d] = iso.split("-").map(Number);
   return `${bnNum(d)} ${BN_MONTHS[m - 1]} ${bnNum(y)}`;
@@ -131,7 +134,7 @@ let confirmResolver = null;
 function askConfirm(text) {
   return new Promise((resolve) => {
     confirmResolver = resolve;
-    $("#confirmText").textContent = text || "এই এন্ট্রিটি চিরতরে মুছে যাবে।";
+    $("#confirmText").textContent = text || "এটি চিরতরে মুছে যাবে।";
     openSheet("#confirmSheet");
   });
 }
@@ -345,11 +348,12 @@ async function loadTransactions() {
     let rows = await (await apiFetch(`/api/transactions?${p}`)).json();
     if (state.search) {
       const q = state.search.toLowerCase();
+      const qn = q.replace(/[০-৯]/g, (c) => String(BN_DIGITS.indexOf(c)));
       rows = rows.filter((r) =>
         (r.section || "").toLowerCase().includes(q) ||
         (r.category || "").toLowerCase().includes(q) ||
         (r.note || "").toLowerCase().includes(q) ||
-        String(r.amount).includes(q));
+        String(r.amount).includes(q) || String(r.amount).includes(qn));
     }
     renderGrouped(rows);
   } catch (e) { console.error(e); }
@@ -658,7 +662,7 @@ document.querySelectorAll(".navbtn").forEach((b) =>
     if (b.dataset.tab === "diary") { loadDiaryDay(); loadRecentMeals(); loadBazarHistory(); loadPeriodBazar(); }
   }));
 
-$('input[name="type"]').addEventListener("change", (e) => fillSections(e.target.value));
+document.querySelectorAll('input[name="type"]').forEach((r) => r.addEventListener("change", (e) => fillSections(e.target.value)));
 $("#section").addEventListener("change", (e) => fillCategories($('input[name="type"]:checked').value, e.target.value));
 
 $("#txnForm").addEventListener("submit", async (e) => {
@@ -696,7 +700,7 @@ $("#txnForm").addEventListener("submit", async (e) => {
     await loadAll();
     document.querySelector('.navbtn[data-tab="dashboard"]').click();
   } catch (err) {
-    msg.textContent = err.message === "unauthorized" ? "" : err.message;
+    msg.textContent = err.message === "unauthorized" ? "" : (err instanceof TypeError ? "ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করুন" : err.message);
     msg.className = "form-msg err";
   } finally { btn.disabled = false; btn.textContent = origLabel; }
 });
@@ -851,7 +855,7 @@ $("#exportBtn").addEventListener("click", async () => {
     const head = "তারিখ,ধরন,সেকশন,ক্যাটাগরি,পরিমাণ,নোট\n";
     const body = rows.map((r) =>
       [r.txn_date, r.type, r.section || "", r.category || "", r.amount, (r.note || "").replace(/,/g, " ")]
-        .map((v) => `"${v}"`).join(",")).join("\n");
+        .map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
     const blob = new Blob([head + body], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);

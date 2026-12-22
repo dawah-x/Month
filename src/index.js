@@ -97,7 +97,8 @@ async function handleTransactions(request, env, url) {
     if (from) { sql += " AND txn_date >= ?"; params.push(from); }
     if (to) { sql += " AND txn_date <= ?"; params.push(to); }
     if (type) { sql += " AND type = ?"; params.push(type); }
-    if (section) { sql += " AND section = ?"; params.push(section); }
+    if (section === "অন্যান্য") { sql += " AND (section = 'অন্যান্য' OR section IS NULL OR section = '')"; }
+    else if (section) { sql += " AND section = ?"; params.push(section); }
     sql += " ORDER BY txn_date DESC, id DESC";
 
     const { results } = await db.prepare(sql).bind(...params).all();
@@ -130,8 +131,14 @@ async function handleTransactionById(request, env, id) {
   if (isNaN(nid)) return json(request, { error: "অবৈধ id" }, { status: 400 });
 
   if (request.method === "DELETE") {
+    await ensureDiaryTables(db);
     const info = await db.prepare("DELETE FROM transactions WHERE id = ?").bind(nid).run();
     if (info.meta.changes === 0) return json(request, { error: "রেকর্ড পাওয়া যায়নি" }, { status: 404 });
+    // ডায়েরির লিংক পরিষ্কার রাখুন: বাজারের লিংক মুছে দিন, বিক্রয়ের txn_id আলগা করুন
+    await db.batch([
+      db.prepare("DELETE FROM bazar_links WHERE txn_id = ?").bind(nid),
+      db.prepare("UPDATE home_sales SET txn_id = NULL WHERE txn_id = ?").bind(nid),
+    ]);
     return json(request, { success: true });
   }
 
@@ -197,7 +204,7 @@ async function handleSummary(request, env, url) {
     .prepare(
       `SELECT COALESCE(section,'অন্যান্য') AS section, SUM(amount) AS total
        FROM transactions WHERE type='expense'${andWhere}
-       GROUP BY section ORDER BY total DESC`
+       GROUP BY COALESCE(section,'অন্যান্য') ORDER BY total DESC`
     )
     .bind(...params)
     .all();
@@ -206,7 +213,7 @@ async function handleSummary(request, env, url) {
     .prepare(
       `SELECT COALESCE(category,'অন্যান্য') AS category, SUM(amount) AS total
        FROM transactions WHERE type='income'${andWhere}
-       GROUP BY category ORDER BY total DESC`
+       GROUP BY COALESCE(category,'অন্যান্য') ORDER BY total DESC`
     )
     .bind(...params)
     .all();
@@ -215,7 +222,7 @@ async function handleSummary(request, env, url) {
     .prepare(
       `SELECT COALESCE(category,'অন্যান্য') AS category, COALESCE(section,'অন্যান্য') AS section, SUM(amount) AS total
        FROM transactions WHERE type='expense'${andWhere}
-       GROUP BY category, section ORDER BY total DESC LIMIT 8`
+       GROUP BY COALESCE(category,'অন্যান্য'), COALESCE(section,'অন্যান্য') ORDER BY total DESC LIMIT 8`
     )
     .bind(...params)
     .all();
@@ -554,6 +561,31 @@ async function handleImport(request, env) {
     return json(request, { error: "ব্যাকআপ ফাইলটি ঠিক নেই" }, { status: 400 });
   }
 
+  const dupId = (rows) => {
+    const seen = new Set();
+    for (const r of rows || []) {
+      const id = Number(r?.id);
+      if (!isNaN(id)) {
+        if (seen.has(id)) return true;
+        seen.add(id);
+      }
+    }
+    return false;
+  };
+  const dupDate = (rows) => {
+    const seen = new Set();
+    for (const r of rows || []) {
+      if (r?.date) {
+        if (seen.has(r.date)) return true;
+        seen.add(r.date);
+      }
+    }
+    return false;
+  };
+  if (dupId(data.transactions) || dupId(data.extra_cooking) || dupId(data.bazar_items) || dupId(data.home_sales) || dupDate(data.meals) || dupDate(data.bazar_links)) {
+    return json(request, { error: "ব্যাকআপ ফাইলে ডুপ্লিকেট রেকর্ড আছে — রিস্টোর বাতিল করা হয়েছে" }, { status: 400 });
+  }
+
   const stmts = [];
   const counts = { transactions: 0, meals: 0, extra_cooking: 0, bazar_items: 0, bazar_links: 0, home_sales: 0, settings: 0 };
   let skipped = 0;
@@ -633,9 +665,12 @@ async function handleImport(request, env) {
     }
   }
 
-  // D1 batch: chunk to stay within statement limits on large backups.
-  for (let i = 0; i < stmts.length; i += 100) {
-    await db.batch(stmts.slice(i, i + 100));
+  try {
+    for (let i = 0; i < stmts.length; i += 100) {
+      await db.batch(stmts.slice(i, i + 100));
+    }
+  } catch (e) {
+    return json(request, { error: "রিস্টোর ব্যর্থ হয়েছে: " + (e.message || "unknown") }, { status: 400 });
   }
   return json(request, { ok: true, counts, skipped });
 }
