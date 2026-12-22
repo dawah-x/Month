@@ -385,6 +385,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .diary-nav { display: flex; gap: 8px; margin-top: 8px; }
 .diary-nav .ghost { flex: 1; margin-top: 0; }
 
+/* বাজারের লিস্ট ট্যাব */
+.bazar-date-row { display: flex; gap: 8px; align-items: center; }
+.bazar-date-row input[type="date"] { flex: 1; min-width: 0; }
+.bazar-date-label { font-weight: 800; font-size: 15px; }
+.shop-progress { margin: 2px 0 10px; }
+.shop-progress-bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.shop-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #6366f1, #8b5cf6); border-radius: 999px; transition: width .4s ease; }
+.shop-progress-text { display: block; margin-top: 6px; font-size: 12.5px; color: var(--muted); font-weight: 700; }
+.navbtn { font-size: 11px; white-space: nowrap; }
+
 /* ===== Dark mode ===== */
 [data-theme="dark"] {
   color-scheme: dark;
@@ -415,7 +425,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 [data-theme="dark"] .tip-card { background: #2a2113; color: #fcd34d; border-color: #57431c; }
 
 /* ===== Diary tab (খাবার / বাজার / বিক্রয়) ===== */
-.bottomnav { grid-template-columns: repeat(4, 1fr); }
+.bottomnav { grid-template-columns: repeat(5, 1fr); }
 .diary-sub-head { font-weight: 800; font-size: 14px; margin: 16px 0 8px; }
 .mini-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .mini-row {

@@ -236,7 +236,7 @@
     <section id="tab-diary" class="tab">
       <div class="tab-head">
         <h2>🍽 ডায়েরি</h2>
-        <p>প্রতিদিনের খাবার, বাজার ও ঘরোয়া বিক্রয়ের পূর্ণ তালিকা</p>
+        <p>প্রতিদিনের খাবার ও ঘরোয়া বিক্রয়ের পূর্ণ তালিকা — 🛒 বাজারের জন্য নিচে "বাজারের লিস্ট" ট্যাব দেখুন</p>
       </div>
       <div class="panel">
         <div class="list-head"><h2>🍽 খাবার ডায়েরি</h2></div>
@@ -275,12 +275,64 @@
         </div>
       </div>
 
+
+
+
+
+      <div class="panel">
+        <div class="list-head">
+          <h2>💰 ঘরোয়া বিক্রয়</h2>
+          <span class="bazar-total" id="salesTotal">৳0</span>
+        </div>
+        <p class="sheet-sub" style="margin-top:0">বাসা থেকে কিছু বিক্রি করলে এখানে যোগ করুন — টাকাটা অটো আয়ের হিসাবে যোগ হয়ে যাবে। তালিকা নির্বাচিত সময়কাল (উপরে) অনুযায়ী।</p>
+        <div class="bazar-add sales-add">
+          <input type="text" id="saleItem" placeholder="কী বিক্রি করলেন?" />
+          <input type="text" id="saleBuyer" placeholder="কার কাছে (ঐচ্ছিক)" />
+          <input type="text" id="saleAmount" inputmode="decimal" placeholder="পেয়েছেন ৳" />
+        </div>
+        <button id="saleAddBtn" class="primary-btn full" style="margin-top:10px">বিক্রয় যোগ করুন</button>
+        <p class="form-msg" id="saleMsg"></p>
+        <div id="salesList" class="mini-list" style="margin-top:10px">
+          <p class="empty">কোনো বিক্রয় নেই</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>🗓 মেনুর পুরো তালিকা</h2>
+        <p class="panel-sub">উপরে নির্বাচিত সময়কালের সব দিনের মেনু — যেকোনো দিনে ক্লিক করলেই সেই দিনের ডায়েরি খুলবে</p>
+        <div id="recentMeals" class="mini-list">
+          <p class="empty">কোনো মেনু লেখা হয়নি</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAZAR LIST: বাজারের লিস্ট -->
+    <section id="tab-bazar" class="tab">
+      <div class="tab-head">
+        <h2>🧾 বাজারের লিস্ট</h2>
+        <p>কী কী আনবেন আগে লিখে রাখুন, কিনলে ☑ টিক দিন — এক বাটনে খরচে যোগ হয়ে যাবে</p>
+      </div>
+
+      <div class="panel">
+        <span class="bazar-date-label" id="bazarDateLabel">—</span>
+        <div class="bazar-date-row" style="margin-top:10px">
+          <button type="button" id="bazarPrevBtn" class="ghost sm">◀ আগের দিন</button>
+          <input type="date" id="bazarDate" />
+          <button type="button" id="bazarTodayBtn" class="ghost sm">আজ</button>
+          <button type="button" id="bazarNextBtn" class="ghost sm">পরের দিন ▶</button>
+        </div>
+      </div>
+
       <div class="panel">
         <div class="budget-head">
-          <h2 style="margin:0">🧾 বাজারের কেনাকাটার লিস্ট</h2>
+          <h2 style="margin:0">🧾 কেনাকাটার লিস্ট</h2>
           <span class="bazar-total" id="shopTotal">৳0</span>
         </div>
         <p class="panel-sub">বাজারে যাওয়ার আগে কী কী আনবেন লিখে রাখুন। কিনে ফেললে ☑ টিক দিন ও দাম লিখুন — শেষে নিচের বাটনে চাপ দিলেই কেনা জিনিসের টাকা খরচে যোগ হয়ে যাবে ও নিচের বাজারের রেকর্ডে চলে আসবে।</p>
+        <div id="shopProgress" class="shop-progress" hidden>
+          <div class="shop-progress-bar"><div id="shopProgressBar" class="shop-progress-fill"></div></div>
+          <span id="shopProgressText" class="shop-progress-text"></span>
+        </div>
         <div id="shopList" class="mini-list"></div>
         <div class="bazar-add">
           <input type="text" id="shopItem" placeholder="জিনিসের নাম (যেমন: চাল)" list="bazarSuggest" />
@@ -312,32 +364,6 @@
         <div id="bazarHistory" class="mini-list"></div>
         <p class="form-msg" id="bazarMsg"></p>
       </div>
-
-      <div class="panel">
-        <div class="list-head">
-          <h2>💰 ঘরোয়া বিক্রয়</h2>
-          <span class="bazar-total" id="salesTotal">৳0</span>
-        </div>
-        <p class="sheet-sub" style="margin-top:0">বাসা থেকে কিছু বিক্রি করলে এখানে যোগ করুন — টাকাটা অটো আয়ের হিসাবে যোগ হয়ে যাবে। তালিকা নির্বাচিত সময়কাল (উপরে) অনুযায়ী।</p>
-        <div class="bazar-add sales-add">
-          <input type="text" id="saleItem" placeholder="কী বিক্রি করলেন?" />
-          <input type="text" id="saleBuyer" placeholder="কার কাছে (ঐচ্ছিক)" />
-          <input type="text" id="saleAmount" inputmode="decimal" placeholder="পেয়েছেন ৳" />
-        </div>
-        <button id="saleAddBtn" class="primary-btn full" style="margin-top:10px">বিক্রয় যোগ করুন</button>
-        <p class="form-msg" id="saleMsg"></p>
-        <div id="salesList" class="mini-list" style="margin-top:10px">
-          <p class="empty">কোনো বিক্রয় নেই</p>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>🗓 মেনুর পুরো তালিকা</h2>
-        <p class="panel-sub">উপরে নির্বাচিত সময়কালের সব দিনের মেনু — যেকোনো দিনে ক্লিক করলেই সেই দিনের ডায়েরি খুলবে</p>
-        <div id="recentMeals" class="mini-list">
-          <p class="empty">কোনো মেনু লেখা হয়নি</p>
-        </div>
-      </div>
     </section>
 
     <!-- BOTTOM NAV -->
@@ -346,6 +372,7 @@
       <button class="navbtn" data-tab="add"><span>➕</span>যোগ</button>
       <button class="navbtn" data-tab="list"><span>📋</span>লিস্ট</button>
       <button class="navbtn" data-tab="diary"><span>🍽</span>ডায়েরি</button>
+      <button class="navbtn" data-tab="bazar"><span>🧾</span>বাজারের লিস্ট</button>
     </nav>
 
     <!-- CONFIRM SHEET -->
