@@ -1,7 +1,7 @@
 // মাস — frontend logic (vanilla JS)
 // এই ফ্রন্টএন্ড GitHub Pages (https://dawah-x.github.io/Month/) থেকে সার্ভ হয়;
 // ডেটা/API থাকে Cloudflare Worker-এ (D1 সহ) — নিচের API_BASE ঠিকানায়।
-const API_BASE = "https://month.YOUR_SUBDOMAIN.workers.dev";
+const API_BASE = "https://month.ead123628.workers.dev";
 const TOKEN_KEY = "month_token";
 
 // পরিবারের সব ইনকাম ও এক্সপেন্স সেকশন + ক্যাটাগরি
