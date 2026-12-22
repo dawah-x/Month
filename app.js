@@ -28,11 +28,14 @@ const TAXONOMY = {
 };
 
 const BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+const PALETTE = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#14b8a6", "#f97316", "#64748b", "#84cc16", "#06b6d4", "#eab308", "#f43f5e"];
 
 const $ = (s) => document.querySelector(s);
 const state = {
   rangeFrom: "", rangeTo: "", preset: "month",
   filterType: "", filterSection: "", search: "", editing: null,
+  lastSummary: null,
+  budget: { total: 0, sections: {} },
 };
 
 function toMonthKey(d) { return d.toISOString().slice(0, 7); }
@@ -47,10 +50,69 @@ function esc(s) {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 function debounce(fn, ms = 250) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
-function toast(msg) {
-  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+function buzz(ms = 8) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch {} }
+function toast(msg, type) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = "toast" + (type === "err" ? " err" : "") + " show";
   setTimeout(() => t.classList.remove("show"), 2200);
 }
+function animateNum(el, to, format) {
+  if (!el) return;
+  const f = format || fmt;
+  const dur = 550, t0 = performance.now();
+  function step(t) {
+    const p = Math.min((t - t0) / dur, 1);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = f(to * e);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// ---------- theme (dark mode) ----------
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("month_theme", t); } catch {}
+  const b = $("#themeBtn");
+  if (b) b.textContent = t === "dark" ? "☀️" : "🌙";
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = t === "dark" ? "#0b1220" : "#4f46e5";
+}
+$("#themeBtn").addEventListener("click", () => {
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  buzz(8);
+});
+
+// ---------- bottom sheets (confirm / budget) ----------
+function openSheet(sel) {
+  const el = $(sel);
+  el.hidden = false;
+  requestAnimationFrame(() => el.classList.add("show"));
+}
+function closeSheet(sel) {
+  const el = $(sel);
+  el.classList.remove("show");
+  setTimeout(() => { el.hidden = true; }, 180);
+}
+
+let confirmResolver = null;
+function askConfirm(text) {
+  return new Promise((resolve) => {
+    confirmResolver = resolve;
+    $("#confirmText").textContent = text || "এই এন্ট্রিটি চিরতরে মুছে যাবে।";
+    openSheet("#confirmSheet");
+  });
+}
+function resolveConfirm(v) {
+  closeSheet("#confirmSheet");
+  if (confirmResolver) { confirmResolver(v); confirmResolver = null; }
+}
+$("#confirmOk").addEventListener("click", () => resolveConfirm(true));
+$("#confirmCancel").addEventListener("click", () => resolveConfirm(false));
+$("#confirmSheet").addEventListener("click", (e) => { if (e.target.id === "confirmSheet") resolveConfirm(false); });
+$("#budgetSheet").addEventListener("click", (e) => { if (e.target.id === "budgetSheet") closeSheet("#budgetSheet"); });
+$("#budgetCancel").addEventListener("click", () => closeSheet("#budgetSheet"));
 
 // ---------- period (দিন / মাস / রেঞ্জ) ----------
 function monthRangeOf(ym) {
@@ -132,18 +194,45 @@ function fillCategories(type, section, selected) {
 }
 
 // ---------- data ----------
-async function loadAll() { await Promise.all([loadSummary(), loadTrend(), loadTransactions()]); }
+async function loadAll() {
+  await Promise.all([loadSummary(), loadTrend(), loadTransactions(), loadToday(), loadSettings()]);
+  renderBudget();
+  if (state.lastSummary) renderDonut(state.lastSummary.bySection || []);
+}
 
 async function loadSummary() {
   try {
     const s = await (await apiFetch(`/api/summary?${rangeParams()}`)).json();
-    $("#sumIncome").textContent = fmt(s.income);
-    $("#sumExpense").textContent = fmt(s.expense);
-    $("#sumBalance").textContent = fmt(s.balance);
-    $("#sumRate").textContent = s.savingsRate + "%";
-    renderBySection(s.bySection || []);
+    state.lastSummary = s;
+    animateNum($("#sumBalance"), s.balance);
+    animateNum($("#sumIncome"), s.income);
+    animateNum($("#sumExpense"), s.expense);
+    animateNum($("#sumRate"), s.savingsRate, (v) => Math.round(v) + "%");
+    renderDonut(s.bySection || []);
     renderIncomeCats(s.incomeByCategory || []);
     renderDaily((s.byDay || []).slice(0, 31));
+  } catch (e) { console.error(e); }
+}
+
+async function loadToday() {
+  try {
+    const t = todayStr();
+    const s = await (await apiFetch(`/api/summary?from=${t}&to=${t}`)).json();
+    $("#todayIncome").textContent = fmt(s.income);
+    $("#todayExpense").textContent = fmt(s.expense);
+    const netEl = $("#todayNet");
+    const net = s.balance;
+    netEl.textContent = (net >= 0 ? "+" : "-") + fmt(Math.abs(net)).slice(1);
+    netEl.className = net >= 0 ? "amt-income" : "amt-expense";
+  } catch (e) { console.error(e); }
+}
+
+async function loadSettings() {
+  try {
+    const d = await (await apiFetch("/api/settings")).json();
+    state.budget.total = Number(d.monthly_budget || 0) || 0;
+    try { state.budget.sections = JSON.parse(d.section_budgets || "{}") || {}; }
+    catch { state.budget.sections = {}; }
   } catch (e) { console.error(e); }
 }
 
@@ -172,16 +261,75 @@ async function loadTransactions() {
 }
 
 // ---------- render ----------
-function renderBySection(rows) {
-  const el = $("#bySection");
+function renderDonut(rows) {
+  const el = $("#donutWrap");
+  if (!el) return;
   if (!rows.length) { el.innerHTML = '<p class="empty">কোনো খরচ নেই</p>'; return; }
-  const max = Math.max(...rows.map((r) => r.total), 1);
-  el.innerHTML = rows.map((r) => `
-    <div class="bar-row">
-      <span>${esc(r.section)}</span>
-      <div class="bar-track"><div class="bar-fill" style="width:${(r.total / max) * 100}%"></div></div>
-      <span class="bar-amt">${fmt(r.total)}</span>
-    </div>`).join("");
+  const total = rows.reduce((s, r) => s + Number(r.total), 0) || 1;
+  const R = 70, C = 2 * Math.PI * R, cx = 90, cy = 90;
+  let off = 0, seg = "";
+  rows.forEach((r, i) => {
+    const len = (Number(r.total) / total) * C;
+    const color = PALETTE[i % PALETTE.length];
+    seg += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${color}" stroke-width="22" stroke-dasharray="${Math.max(len - 1.5, 0)} ${C - len + 1.5}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    off += len;
+  });
+  const legend = rows.map((r, i) => {
+    const pct = Math.round((Number(r.total) / total) * 100);
+    const b = Number(state.budget.sections[r.section] || 0);
+    const over = b > 0 && Number(r.total) > b;
+    return `<div class="legend-row">
+      <span class="dot" style="background:${PALETTE[i % PALETTE.length]}"></span>
+      <span class="legend-name">${esc(r.section)}</span>
+      <span class="legend-pct ${over ? "over" : ""}">${pct}%</span>
+      <span class="legend-amt">${fmt(r.total)}${b > 0 ? ` <span class="legend-budget">/ ${fmt(b)}</span>` : ""}</span>
+    </div>`;
+  }).join("");
+  el.innerHTML = `
+    <svg viewBox="0 0 180 180" class="donut" role="img" aria-label="সেকশন ওয়াইজ খরচের চার্ট">
+      ${seg}
+      <text x="50%" y="47%" text-anchor="middle" class="donut-num">${fmt(total)}</text>
+      <text x="50%" y="58%" text-anchor="middle" class="donut-lbl">মোট খরচ</text>
+    </svg>
+    <div class="donut-legend">${legend}</div>`;
+}
+
+function renderBudget() {
+  const body = $("#budgetBody");
+  if (!body) return;
+  const total = state.budget.total || 0;
+  const secs = state.budget.sections || {};
+  const keys = Object.keys(secs).filter((k) => Number(secs[k]) > 0);
+  if (!total && !keys.length) {
+    body.innerHTML = '<p class="empty">বাজেট সেট করা নেই — "সেট করুন"-এ চাপ দিয়ে মাসের বাজেট ঠিক করুন।</p>';
+    return;
+  }
+  const spend = state.lastSummary ? Number(state.lastSummary.expense || 0) : 0;
+  const bySec = {};
+  (state.lastSummary?.bySection || []).forEach((r) => { bySec[r.section] = Number(r.total); });
+  let html = "";
+  if (total > 0) {
+    const pct = Math.min((spend / total) * 100, 100);
+    const over = spend > total;
+    html += `<div class="budget-total-row">
+        <span>খরচ <b>${fmt(spend)}</b> / বাজেট ${fmt(total)}</span>
+        <span class="${over ? "amt-expense" : "amt-income"}"><b>${Math.round((spend / total) * 100)}%</b>${over ? " · বেশি খরচ!" : ""}</span>
+      </div>
+      <div class="budget-bar"><div class="budget-fill ${over ? "over" : ""}" style="width:${pct}%"></div></div>`;
+  }
+  if (keys.length) {
+    html += '<div class="budget-sec-list">' + keys.map((k) => {
+      const s = bySec[k] || 0, b = Number(secs[k]);
+      const p = Math.min((s / b) * 100, 100);
+      const over = s > b;
+      return `<div class="budget-sec-row">
+        <span class="legend-name">${esc(k)}</span>
+        <div class="budget-bar sm"><div class="budget-fill ${over ? "over" : ""}" style="width:${p}%"></div></div>
+        <span class="legend-amt">${fmt(s)} / ${fmt(b)}</span>
+      </div>`;
+    }).join("") + "</div>";
+  }
+  body.innerHTML = html;
 }
 
 function renderIncomeCats(rows) {
@@ -275,6 +423,7 @@ document.querySelectorAll(".navbtn").forEach((b) =>
     document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
     b.classList.add("active");
     $("#tab-" + b.dataset.tab).classList.add("active");
+    buzz(5);
   }));
 
 $('input[name="type"]').addEventListener("change", (e) => fillSections(e.target.value));
@@ -291,7 +440,9 @@ $("#txnForm").addEventListener("submit", async (e) => {
     note: $("#note").value,
     txn_date: $("#txn_date").value,
   };
-  const btn = $("#submitBtn"); btn.disabled = true;
+  const btn = $("#submitBtn");
+  const origLabel = state.editing ? "আপডেট করুন" : "সেভ করুন";
+  btn.disabled = true; btn.textContent = "সেভ হচ্ছে…";
   try {
     const url = state.editing ? `/api/transactions/${state.editing}` : "/api/transactions";
     const method = state.editing ? "PUT" : "POST";
@@ -301,11 +452,21 @@ $("#txnForm").addEventListener("submit", async (e) => {
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "সেভ ব্যর্থ");
     msg.textContent = state.editing ? "আপডেট হয়েছে ✓" : "সফলভাবে সেভ হয়েছে ✓";
     msg.className = "form-msg ok";
+    buzz(15);
+    if (!state.editing) {
+      try {
+        localStorage.setItem("month_last_entry", JSON.stringify({
+          type: payload.type, section: payload.section, category: payload.category,
+        }));
+      } catch {}
+    }
     resetForm();
     await loadAll();
     document.querySelector('.navbtn[data-tab="dashboard"]').click();
-  } catch (err) { msg.textContent = err.message; msg.className = "form-msg err"; }
-  finally { btn.disabled = false; }
+  } catch (err) {
+    msg.textContent = err.message === "unauthorized" ? "" : err.message;
+    msg.className = "form-msg err";
+  } finally { btn.disabled = false; btn.textContent = origLabel; }
 });
 
 $("#cancelEdit").addEventListener("click", resetForm);
@@ -317,8 +478,17 @@ function resetForm() {
   $("#submitBtn").textContent = "সেভ করুন";
   $("#cancelEdit").hidden = true;
   $("#txnForm").reset();
-  $('input[name="type"][value="income"]').checked = true;
-  fillSections("income");
+  let last = null;
+  try { last = JSON.parse(localStorage.getItem("month_last_entry") || "null"); } catch {}
+  if (last && TAXONOMY[last.type]) {
+    $(`input[name="type"][value="${last.type}"]`).checked = true;
+    fillSections(last.type, last.section);
+    if (last.category && categoriesFor(last.type, last.section).includes(last.category))
+      $("#category").value = last.category;
+  } else {
+    $('input[name="type"][value="income"]').checked = true;
+    fillSections("income");
+  }
   $("#txn_date").value = todayStr();
 }
 
@@ -326,11 +496,11 @@ $("#txnList").addEventListener("click", async (e) => {
   const del = e.target.closest(".del-btn");
   const edit = e.target.closest(".edit-btn");
   if (del) {
-    if (!confirm("এই এন্ট্রিটি মুছে দিতে চান?")) return;
+    if (!(await askConfirm())) return;
     try {
       const r = await apiFetch(`/api/transactions/${del.dataset.del}`, { method: "DELETE" });
-      if (r.ok) { toast("মুছে ফেলা হয়েছে"); await loadAll(); }
-      else alert("মুছতে সমস্যা");
+      if (r.ok) { toast("মুছে ফেলা হয়েছে ✓"); buzz(25); await loadAll(); }
+      else toast("মুছতে সমস্যা হয়েছে", "err");
     } catch { /* 401 handled by apiFetch redirect */ }
   }
   if (edit) {
@@ -385,10 +555,65 @@ $("#search").addEventListener("input", debounce((e) => { state.search = e.target
   });
 })();
 
+// budget modal: section inputs
+(function buildBudgetInputs() {
+  const wrap = $("#budgetSections");
+  if (!wrap) return;
+  wrap.innerHTML = Object.keys(TAXONOMY.expense).map((s) =>
+    `<div class="field budget-sec-field"><label>${esc(s)}</label><input type="number" inputmode="decimal" min="0" placeholder="৳0" data-budget-sec="${esc(s)}"></div>`).join("");
+})();
+
+$("#budgetEditBtn").addEventListener("click", () => {
+  $("#budgetTotal").value = state.budget.total || "";
+  document.querySelectorAll("[data-budget-sec]").forEach((inp) => {
+    inp.value = state.budget.sections[inp.dataset.budgetSec] || "";
+  });
+  openSheet("#budgetSheet");
+});
+
+$("#budgetSave").addEventListener("click", async () => {
+  const total = Number($("#budgetTotal").value || 0);
+  const secs = {};
+  document.querySelectorAll("[data-budget-sec]").forEach((inp) => {
+    const v = Number(inp.value || 0);
+    if (v > 0) secs[inp.dataset.budgetSec] = v;
+  });
+  const btn = $("#budgetSave");
+  btn.disabled = true; btn.textContent = "সেভ হচ্ছে…";
+  try {
+    const res = await apiFetch("/api/settings", {
+      method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ monthly_budget: String(total || ""), section_budgets: JSON.stringify(secs) }),
+    });
+    if (!res.ok) throw new Error("save failed");
+    state.budget.total = total;
+    state.budget.sections = secs;
+    closeSheet("#budgetSheet");
+    renderBudget();
+    if (state.lastSummary) renderDonut(state.lastSummary.bySection || []);
+    toast("বাজেট সেভ হয়েছে ✓");
+    buzz(15);
+  } catch {
+    toast("বাজেট সেভ করা যায়নি", "err");
+  } finally { btn.disabled = false; btn.textContent = "সেভ করুন"; }
+});
+
+// share summary
+$("#shareBtn").addEventListener("click", async () => {
+  const s = state.lastSummary || {};
+  const text = `মাস — ${periodLabelText()}\nআয়: ${fmt(s.income || 0)}\nখরচ: ${fmt(s.expense || 0)}\nব্যালেন্স: ${fmt(s.balance || 0)}`;
+  if (navigator.share) {
+    try { await navigator.share({ title: "মাসের হিসাব", text }); } catch {}
+  } else {
+    try { await navigator.clipboard.writeText(text); toast("হিসাব কপি হয়েছে ✓"); }
+    catch { toast("শেয়ার করা যায়নি", "err"); }
+  }
+});
+
 $("#exportBtn").addEventListener("click", async () => {
   try {
     const rows = await (await apiFetch(`/api/transactions?${rangeParams()}`)).json();
-    if (!rows.length) { toast("এক্সপোর্ট করার ডেটা নেই"); return; }
+    if (!rows.length) { toast("এক্সপোর্ট করার ডেটা নেই", "err"); return; }
     const head = "তারিখ,ধরন,সেকশন,ক্যাটাগরি,পরিমাণ,নোট\n";
     const body = rows.map((r) =>
       [r.txn_date, r.type, r.section || "", r.category || "", r.amount, (r.note || "").replace(/,/g, " ")]
@@ -399,7 +624,7 @@ $("#exportBtn").addEventListener("click", async () => {
     const f = state.rangeFrom, t = state.rangeTo;
     a.download = !f && !t ? "hisab-all.csv" : (f === t ? `hisab-${f}.csv` : `hisab-${f}-to-${t}.csv`);
     a.click();
-    toast("CSV ডাউনলোড হয়েছে");
+    toast("CSV ডাউনলোড হয়েছে ✓");
   } catch { /* 401 handled by apiFetch redirect */ }
 });
 
@@ -409,7 +634,22 @@ $("#logoutBtn").addEventListener("click", async () => {
   location.replace("./login.html");
 });
 
+// first-run tip
+if (!localStorage.getItem("month_tip_seen")) $("#tipCard").hidden = false;
+$("#tipClose").addEventListener("click", () => {
+  $("#tipCard").hidden = true;
+  try { localStorage.setItem("month_tip_seen", "1"); } catch {}
+});
+
+// offline indicator
+const offlineBar = $("#offlineBar");
+function syncOffline() { if (offlineBar) offlineBar.hidden = navigator.onLine; }
+window.addEventListener("online", syncOffline);
+window.addEventListener("offline", syncOffline);
+syncOffline();
+
 // ---------- init ----------
+applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 resetForm();
 { const r = monthRangeOf(currentMonthKey(0)); setRange(r.from, r.to, "month"); }
 if (!getToken()) {
@@ -417,6 +657,9 @@ if (!getToken()) {
   location.replace("./login.html");
 } else {
   loadAll();
+  if (location.hash === "#add") document.querySelector('.navbtn[data-tab="add"]').click();
+  else if (location.hash === "#list") document.querySelector('.navbtn[data-tab="list"]').click();
+  if (location.hash) history.replaceState(null, "", location.pathname);
 }
 
 // PWA: service worker register
