@@ -179,10 +179,48 @@ $("#budgetCancel").addEventListener("click", () => closeSheet("#budgetSheet"));
 // Escape কী চাপলে খোলা শিট বন্ধ হবে
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
-  const cs = $("#confirmSheet"), bs = $("#budgetSheet");
+  const cs = $("#confirmSheet"), bs = $("#budgetSheet"), dr = $("#sideDrawer");
   if (cs && !cs.hidden) resolveConfirm(false);
   else if (bs && !bs.hidden) closeSheet("#budgetSheet");
+  else if (dr && !dr.hidden) closeDrawer();
 });
+
+// ---------- সাইড মেনু (হ্যামবার্গার ☰) ----------
+function syncDrawerActive(tab) {
+  document.querySelectorAll(".drawer-item").forEach((it) =>
+    it.classList.toggle("active", it.dataset.tab === tab));
+}
+function openDrawer() {
+  const d = $("#sideDrawer"), b = $("#drawerBackdrop");
+  if (!d) return;
+  d.hidden = false;
+  if (b) b.hidden = false;
+  const mb = $("#menuBtn");
+  if (mb) { mb.classList.add("open"); mb.setAttribute("aria-expanded", "true"); }
+  requestAnimationFrame(() => { d.classList.add("show"); if (b) b.classList.add("show"); });
+}
+function closeDrawer() {
+  const d = $("#sideDrawer"), b = $("#drawerBackdrop");
+  if (!d || d.hidden) return;
+  d.classList.remove("show");
+  if (b) b.classList.remove("show");
+  const mb = $("#menuBtn");
+  if (mb) { mb.classList.remove("open"); mb.setAttribute("aria-expanded", "false"); }
+  setTimeout(() => { d.hidden = true; if (b) b.hidden = true; }, 230);
+}
+$("#menuBtn").addEventListener("click", () => {
+  const d = $("#sideDrawer");
+  if (d && d.hidden) openDrawer(); else closeDrawer();
+  buzz(8);
+});
+$("#drawerClose").addEventListener("click", closeDrawer);
+$("#drawerBackdrop").addEventListener("click", closeDrawer);
+document.querySelectorAll(".drawer-item").forEach((it) =>
+  it.addEventListener("click", () => {
+    closeDrawer();
+    const nb = document.querySelector(`.navbtn[data-tab="${it.dataset.tab}"]`);
+    if (nb) nb.click();
+  }));
 
 // ---------- period (দিন / মাস / রেঞ্জ) ----------
 function monthRangeOf(ym) {
@@ -472,8 +510,18 @@ function renderShopping(s) {
     if (bar) bar.style.width = items.length ? `${((bought + added) / items.length) * 100}%` : "0%";
     const pt = $("#shopProgressText");
     if (pt) pt.textContent = items.length
-      ? `☑ ${bnNum(bought)}টি কেনা হয়েছে · ${bnNum(added)}টি খরচে গেছে · ${bnNum(left)}টি বাকি`
+      ? `☑ ${bnNum(bought)}টি কেনা হয়েছে · ${bnNum(added)}টি খরচে গেছে · ${bnNum(left)}টি বাকি · ${bnNum(Math.round(((bought + added) / items.length) * 100))}% সম্পন্ন`
       : "";
+    const sc = $("#shopCount");
+    if (sc) sc.textContent = items.length ? `${bnNum(items.length)}টি জিনিসের লিস্ট · ${bnNum(left)}টি কেনা বাকি` : "";
+    const ad = $("#shopAllDone");
+    if (ad) {
+      const allDone = items.length > 0 && left === 0;
+      ad.hidden = !allDone;
+      if (allDone) ad.textContent = bought > 0
+        ? "🎉 সব কেনা শেষ! নিচের বাটনে চাপ দিয়ে খরচে যোগ করুন"
+        : "🎉 সব কেনা শেষ — খরচেও যোগ হয়ে গেছে ✓";
+    }
   }
   const btn = $("#shopExpenseBtn");
   if (btn) {
@@ -774,6 +822,7 @@ document.querySelectorAll(".navbtn").forEach((b) =>
     document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
     b.classList.add("active");
     $("#tab-" + b.dataset.tab).classList.add("active");
+    syncDrawerActive(b.dataset.tab);
     buzz(5);
     if (b.dataset.tab === "diary") { loadDiaryDay(); loadRecentMeals(); loadBazarHistory(); loadPeriodBazar(); }
     if (b.dataset.tab === "bazar") { syncDateUIs(); loadBazarDay(); loadShopping(); loadBazarHistory(); loadPeriodBazar(); }
@@ -1455,6 +1504,36 @@ $("#shopExpenseBtn").addEventListener("click", async () => {
   }
 });
 
+// ---------- বাজারের দ্রুত-জিনিস চিপস ----------
+(function buildShopQuickChips() {
+  const wrap = $("#shopQuickChips");
+  if (!wrap) return;
+  const quickItems = ["চাল", "ডাল", "তেল", "পেঁয়াজ", "মাছ", "মাংস", "সবজি", "ডিম", "দুধ", "মসুর ডাল", "লবণ", "চিনি"];
+  wrap.innerHTML = quickItems.map((i) => `<button type="button" class="shop-chip" data-shopchip="${esc(i)}">${esc(i)}</button>`).join("");
+})();
+$("#shopQuickChips").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-shopchip]");
+  if (!b) return;
+  $("#shopItem").value = b.dataset.shopchip;
+  $("#shopItem").focus();
+});
+
+// ---------- হিরো 3D টিল্ট (মাউস নড়ালে হালকা ঝুঁকি) ----------
+(function heroTilt() {
+  const hero = $(".hero");
+  if (!hero || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (hero.parentElement) hero.parentElement.style.perspective = "900px";
+  hero.addEventListener("pointermove", (e) => {
+    const r = hero.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    hero.style.transform = `rotateY(${(px * 5).toFixed(2)}deg) rotateX(${(-py * 5).toFixed(2)}deg)`;
+  });
+  hero.addEventListener("pointerleave", () => { hero.style.transform = ""; });
+})();
+
 // ---------- দিন বদলালে অটো-আপডেট (মধ্যরাত রোলওভার) ----------
 function onDateRollover() {
   const t = todayStr();
@@ -1491,6 +1570,7 @@ renderBackupHint();
 { const r = monthRangeOf(currentMonthKey(0)); setRange(r.from, r.to, "month"); }
 $("#diaryDate").value = diaryDate;
 syncDateUIs();
+syncDrawerActive("dashboard");
 if (!getToken()) {
   // পাসওয়ার্ড গেট: টোকেন না থাকলে লগইন পেজে পাঠাও
   location.replace("./login.html");
