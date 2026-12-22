@@ -26,6 +26,12 @@
       "short_name": "লিস্ট",
       "url": "./index.html#list",
       "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "খাবার ও বাজারের ডায়েরি",
+      "short_name": "ডায়েরি",
+      "url": "./index.html#diary",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

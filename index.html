@@ -76,6 +76,16 @@
       </div>
 
       <div class="panel">
+        <div class="budget-head">
+          <h2 style="margin:0">🍽 আজকের মেনু</h2>
+          <button id="menuEditBtn" class="ghost sm">ডায়েরি খুলুন</button>
+        </div>
+        <div id="todayMenu" class="menu-lines" style="margin-top:10px">
+          <p class="empty">আজকের মেনু লেখা হয়নি</p>
+        </div>
+      </div>
+
+      <div class="panel">
         <h2>সেকশন ওয়াইজ খরচ</h2>
         <div id="donutWrap"><p class="empty">কোনো খরচ নেই</p></div>
       </div>
@@ -171,11 +181,88 @@
       </div>
     </section>
 
+    <!-- DIARY: খাবার / বাজার / বিক্রয় -->
+    <section id="tab-diary" class="tab">
+      <div class="panel">
+        <div class="list-head"><h2>🍽 খাবার ডায়েরি</h2></div>
+        <div class="field">
+          <label for="diaryDate">তারিখ</label>
+          <input type="date" id="diaryDate" />
+        </div>
+        <div class="field">
+          <label for="mealBreakfast">🌅 সকালের খাবার</label>
+          <input type="text" id="mealBreakfast" placeholder="যেমন: রুটি, ডিম ভাজি, চা" />
+        </div>
+        <div class="field">
+          <label for="mealLunch">☀️ দুপুরের খাবার</label>
+          <input type="text" id="mealLunch" placeholder="যেমন: ভাত, ডাল, মুরগির তরকারি" />
+        </div>
+        <div class="field">
+          <label for="mealDinner">🌙 রাতের খাবার</label>
+          <input type="text" id="mealDinner" placeholder="যেমন: ভাত, মাছ ভাজি" />
+        </div>
+        <button id="mealSaveBtn" class="primary-btn full">মেনু সেভ করুন</button>
+        <p class="form-msg" id="mealMsg"></p>
+        <div class="diary-sub-head">অতিরিক্ত রান্না (৩ বেলার বাইরে)</div>
+        <div class="inline-add">
+          <input type="text" id="extraTitle" placeholder="যেমন: বিকেলে পিঠা বানানো" />
+          <button id="extraAddBtn" class="primary-btn sm">যোগ</button>
+        </div>
+        <div id="extraList" class="mini-list">
+          <p class="empty">কোনো অতিরিক্ত রান্না নেই</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="list-head">
+          <h2>🛒 বাজারের হিসাব</h2>
+          <span class="bazar-total" id="bazarTotal">৳0</span>
+        </div>
+        <div id="bazarList" class="mini-list">
+          <p class="empty">এই দিনে কোনো বাজার করা হয়নি</p>
+        </div>
+        <div class="bazar-add">
+          <input type="text" id="bazarItem" placeholder="আইটেম (যেমন: চাল)" />
+          <input type="text" id="bazarQty" placeholder="পরিমাণ (ঐচ্ছিক)" />
+          <input type="number" id="bazarPrice" inputmode="decimal" placeholder="দাম ৳" />
+          <button id="bazarAddBtn" class="primary-btn sm">যোগ</button>
+        </div>
+        <button id="bazarLinkBtn" class="ghost" disabled>মোট টাকা খরচের হিসাবে যোগ করুন</button>
+        <p class="form-msg" id="bazarMsg"></p>
+      </div>
+
+      <div class="panel">
+        <div class="list-head">
+          <h2>💰 ঘরোয়া বিক্রয়</h2>
+          <span class="bazar-total" id="salesTotal">৳0</span>
+        </div>
+        <p class="sheet-sub" style="margin-top:0">বাসা থেকে কিছু বিক্রি করলে এখানে যোগ করুন — টাকাটা অটো আয়ের হিসাবে যোগ হয়ে যাবে। তালিকা নির্বাচিত সময়কাল (উপরে) অনুযায়ী।</p>
+        <div class="bazar-add sales-add">
+          <input type="text" id="saleItem" placeholder="কী বিক্রি করলেন?" />
+          <input type="text" id="saleBuyer" placeholder="কার কাছে (ঐচ্ছিক)" />
+          <input type="number" id="saleAmount" inputmode="decimal" placeholder="পেয়েছেন ৳" />
+        </div>
+        <button id="saleAddBtn" class="primary-btn full" style="margin-top:10px">বিক্রয় যোগ করুন</button>
+        <p class="form-msg" id="saleMsg"></p>
+        <div id="salesList" class="mini-list" style="margin-top:10px">
+          <p class="empty">কোনো বিক্রয় নেই</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>🗓 সাম্প্রতিক মেনু (গত ৭ দিন)</h2>
+        <div id="recentMeals" class="mini-list">
+          <p class="empty">কোনো মেনু লেখা হয়নি</p>
+        </div>
+      </div>
+    </section>
+
     <!-- BOTTOM NAV -->
     <nav class="bottomnav">
       <button class="navbtn active" data-tab="dashboard"><span>📊</span>ড্যাশবোর্ড</button>
       <button class="navbtn" data-tab="add"><span>➕</span>যোগ</button>
       <button class="navbtn" data-tab="list"><span>📋</span>লিস্ট</button>
+      <button class="navbtn" data-tab="diary"><span>🍽</span>ডায়েরি</button>
     </nav>
 
     <!-- CONFIRM SHEET -->

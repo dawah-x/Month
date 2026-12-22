@@ -261,6 +261,232 @@ async function handleTrend(request, env, url) {
   );
 }
 
+async function ensureDiaryTables(db) {
+  // Lazy-create so no manual migration is required in production.
+  await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS meals (date TEXT PRIMARY KEY, breakfast TEXT, lunch TEXT, dinner TEXT, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS extra_cooking (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, title TEXT NOT NULL, note TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS bazar_items (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, item TEXT NOT NULL, qty TEXT, price REAL NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS bazar_links (date TEXT PRIMARY KEY, txn_id INTEGER)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS home_sales (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, item TEXT NOT NULL, buyer TEXT, amount REAL NOT NULL, note TEXT, txn_id INTEGER, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"),
+  ]);
+}
+
+function isValidDateStr(s) {
+  return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+}
+
+async function syncBazarLink(db, date) {
+  const link = await db.prepare("SELECT txn_id FROM bazar_links WHERE date = ?").bind(date).first();
+  if (!link) return;
+  const t = await db.prepare("SELECT COALESCE(SUM(price), 0) AS total FROM bazar_items WHERE date = ?").bind(date).first();
+  const total = Number(t.total || 0);
+  if (total > 0) {
+    await db.prepare("UPDATE transactions SET amount = ? WHERE id = ?").bind(total, link.txn_id).run();
+  } else {
+    await db.prepare("DELETE FROM transactions WHERE id = ?").bind(link.txn_id).run();
+    await db.prepare("DELETE FROM bazar_links WHERE date = ?").bind(date).run();
+  }
+}
+
+async function handleMeals(request, env, url) {
+  const db = env.DB;
+  await ensureDiaryTables(db);
+
+  if (request.method === "GET") {
+    const date = url.searchParams.get("date");
+    if (date) {
+      const row = await db.prepare("SELECT * FROM meals WHERE date = ?").bind(date).first();
+      const extras = await db.prepare("SELECT * FROM extra_cooking WHERE date = ? ORDER BY id ASC").bind(date).all();
+      return json(request, {
+        date,
+        breakfast: row?.breakfast || "",
+        lunch: row?.lunch || "",
+        dinner: row?.dinner || "",
+        extras: extras.results || [],
+      });
+    }
+    const from = url.searchParams.get("from") || "";
+    const to = url.searchParams.get("to") || "";
+    let sql = "SELECT * FROM meals WHERE 1=1";
+    const params = [];
+    if (from) { sql += " AND date >= ?"; params.push(from); }
+    if (to) { sql += " AND date <= ?"; params.push(to); }
+    sql += " ORDER BY date DESC LIMIT 60";
+    const { results } = await db.prepare(sql).bind(...params).all();
+    return json(request, results);
+  }
+
+  if (request.method === "PUT" || request.method === "POST") {
+    let body;
+    try { body = await request.json(); }
+    catch { return json(request, { error: "অবৈধ JSON" }, { status: 400 }); }
+    const date = body?.date;
+    if (!isValidDateStr(date)) return json(request, { error: "তারিখ অবৈধ" }, { status: 400 });
+    const breakfast = (body?.breakfast || "").trim() || null;
+    const lunch = (body?.lunch || "").trim() || null;
+    const dinner = (body?.dinner || "").trim() || null;
+    await db.prepare(
+      `INSERT INTO meals (date, breakfast, lunch, dinner, updated_at)
+       VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+       ON CONFLICT(date) DO UPDATE SET breakfast = excluded.breakfast, lunch = excluded.lunch, dinner = excluded.dinner, updated_at = CURRENT_TIMESTAMP`
+    ).bind(date, breakfast, lunch, dinner).run();
+    return json(request, { ok: true, date });
+  }
+
+  return json(request, { error: "Method not allowed" }, { status: 405 });
+}
+
+async function handleExtras(request, env) {
+  const db = env.DB;
+  await ensureDiaryTables(db);
+  if (request.method !== "POST") return json(request, { error: "Method not allowed" }, { status: 405 });
+  let body;
+  try { body = await request.json(); }
+  catch { return json(request, { error: "অবৈধ JSON" }, { status: 400 }); }
+  const date = body?.date;
+  const title = (body?.title || "").trim();
+  if (!isValidDateStr(date)) return json(request, { error: "তারিখ অবৈধ" }, { status: 400 });
+  if (!title) return json(request, { error: "রান্নার নাম লিখুন" }, { status: 400 });
+  const note = (body?.note || "").trim() || null;
+  const info = await db.prepare("INSERT INTO extra_cooking (date, title, note) VALUES (?, ?, ?)").bind(date, title, note).run();
+  return json(request, { id: info.meta.last_row_id, date, title, note }, { status: 201 });
+}
+
+async function handleBazar(request, env, url) {
+  const db = env.DB;
+  await ensureDiaryTables(db);
+
+  if (request.method === "GET") {
+    const date = url.searchParams.get("date");
+    const from = url.searchParams.get("from") || "";
+    const to = url.searchParams.get("to") || "";
+    if (date) {
+      const { results } = await db.prepare("SELECT * FROM bazar_items WHERE date = ? ORDER BY id ASC").bind(date).all();
+      const total = (results || []).reduce((s, i) => s + Number(i.price || 0), 0);
+      const link = await db.prepare("SELECT txn_id FROM bazar_links WHERE date = ?").bind(date).first();
+      return json(request, { date, items: results || [], total, linked_txn_id: link?.txn_id || null });
+    }
+    let sql = "SELECT * FROM bazar_items WHERE 1=1";
+    const params = [];
+    if (from) { sql += " AND date >= ?"; params.push(from); }
+    if (to) { sql += " AND date <= ?"; params.push(to); }
+    sql += " ORDER BY date DESC, id ASC";
+    const { results } = await db.prepare(sql).bind(...params).all();
+    return json(request, results);
+  }
+
+  if (request.method === "POST") {
+    let body;
+    try { body = await request.json(); }
+    catch { return json(request, { error: "অবৈধ JSON" }, { status: 400 }); }
+    const date = body?.date;
+    const item = (body?.item || "").trim();
+    const price = Number(body?.price);
+    if (!isValidDateStr(date)) return json(request, { error: "তারিখ অবৈধ" }, { status: 400 });
+    if (!item) return json(request, { error: "আইটেমের নাম লিখুন" }, { status: 400 });
+    if (isNaN(price) || price <= 0) return json(request, { error: "দাম অবৈধ" }, { status: 400 });
+    const qty = (body?.qty || "").trim() || null;
+    const info = await db.prepare("INSERT INTO bazar_items (date, item, qty, price) VALUES (?, ?, ?, ?)").bind(date, item, qty, price).run();
+    await syncBazarLink(db, date);
+    return json(request, { id: info.meta.last_row_id, date, item, qty, price }, { status: 201 });
+  }
+
+  return json(request, { error: "Method not allowed" }, { status: 405 });
+}
+
+async function handleBazarLink(request, env) {
+  const db = env.DB;
+  await ensureDiaryTables(db);
+  if (request.method !== "POST") return json(request, { error: "Method not allowed" }, { status: 405 });
+  let body;
+  try { body = await request.json(); }
+  catch { return json(request, { error: "অবৈধ JSON" }, { status: 400 }); }
+  const date = body?.date;
+  if (!isValidDateStr(date)) return json(request, { error: "তারিখ অবৈধ" }, { status: 400 });
+  const existing = await db.prepare("SELECT txn_id FROM bazar_links WHERE date = ?").bind(date).first();
+  if (existing) return json(request, { error: "এই দিনের বাজার আগেই খরচের হিসাবে যোগ করা হয়েছে" }, { status: 400 });
+  const t = await db.prepare("SELECT COALESCE(SUM(price), 0) AS total FROM bazar_items WHERE date = ?").bind(date).first();
+  const total = Number(t.total || 0);
+  if (total <= 0) return json(request, { error: "আগে বাজারের আইটেম যোগ করুন" }, { status: 400 });
+  const info = await db.prepare(
+    "INSERT INTO transactions (type, amount, section, category, note, txn_date) VALUES (?, ?, ?, ?, ?, ?)"
+  ).bind("expense", total, "খাদ্য", "বাজার/কাঁচামাল", `বাজার (${date})`, date).run();
+  const txnId = info.meta.last_row_id;
+  await db.prepare("INSERT INTO bazar_links (date, txn_id) VALUES (?, ?)").bind(date, txnId).run();
+  return json(request, { ok: true, txn_id: txnId, amount: total });
+}
+
+async function handleSales(request, env, url) {
+  const db = env.DB;
+  await ensureDiaryTables(db);
+
+  if (request.method === "GET") {
+    const from = url.searchParams.get("from") || "";
+    const to = url.searchParams.get("to") || "";
+    let sql = "SELECT * FROM home_sales WHERE 1=1";
+    const params = [];
+    if (from) { sql += " AND date >= ?"; params.push(from); }
+    if (to) { sql += " AND date <= ?"; params.push(to); }
+    sql += " ORDER BY date DESC, id DESC";
+    const { results } = await db.prepare(sql).bind(...params).all();
+    return json(request, results);
+  }
+
+  if (request.method === "POST") {
+    let body;
+    try { body = await request.json(); }
+    catch { return json(request, { error: "অবৈধ JSON" }, { status: 400 }); }
+    const date = body?.date;
+    const item = (body?.item || "").trim();
+    const amount = Number(body?.amount);
+    if (!isValidDateStr(date)) return json(request, { error: "তারিখ অবৈধ" }, { status: 400 });
+    if (!item) return json(request, { error: "বিক্রির জিনিসের নাম লিখুন" }, { status: 400 });
+    if (isNaN(amount) || amount <= 0) return json(request, { error: "টাকার পরিমাণ অবৈধ" }, { status: 400 });
+    const buyer = (body?.buyer || "").trim() || null;
+    const note = (body?.note || "").trim() || null;
+    const info = await db.prepare("INSERT INTO home_sales (date, item, buyer, amount, note) VALUES (?, ?, ?, ?, ?)").bind(date, item, buyer, amount, note).run();
+    const saleId = info.meta.last_row_id;
+    const txnNote = buyer ? `${item} — ${buyer}` : item;
+    const tinfo = await db.prepare(
+      "INSERT INTO transactions (type, amount, section, category, note, txn_date) VALUES (?, ?, ?, ?, ?, ?)"
+    ).bind("income", amount, "আয়ের উৎস", "ঘরোয়া বিক্রয়", txnNote, date).run();
+    const txnId = tinfo.meta.last_row_id;
+    await db.prepare("UPDATE home_sales SET txn_id = ? WHERE id = ?").bind(txnId, saleId).run();
+    return json(request, { id: saleId, txn_id: txnId, date, item, buyer, amount }, { status: 201 });
+  }
+
+  return json(request, { error: "Method not allowed" }, { status: 405 });
+}
+
+async function handleDiaryDelete(request, env, kind, id) {
+  const db = env.DB;
+  await ensureDiaryTables(db);
+  if (request.method !== "DELETE") return json(request, { error: "Method not allowed" }, { status: 405 });
+  const nid = Number(id);
+
+  if (kind === "extras") {
+    const info = await db.prepare("DELETE FROM extra_cooking WHERE id = ?").bind(nid).run();
+    if (info.meta.changes === 0) return json(request, { error: "রেকর্ড পাওয়া যায়নি" }, { status: 404 });
+    return json(request, { success: true });
+  }
+  if (kind === "bazar") {
+    const row = await db.prepare("SELECT date FROM bazar_items WHERE id = ?").bind(nid).first();
+    if (!row) return json(request, { error: "রেকর্ড পাওয়া যায়নি" }, { status: 404 });
+    await db.prepare("DELETE FROM bazar_items WHERE id = ?").bind(nid).run();
+    await syncBazarLink(db, row.date);
+    return json(request, { success: true });
+  }
+  if (kind === "sales") {
+    const row = await db.prepare("SELECT txn_id FROM home_sales WHERE id = ?").bind(nid).first();
+    if (!row) return json(request, { error: "রেকর্ড পাওয়া যায়নি" }, { status: 404 });
+    if (row.txn_id) await db.prepare("DELETE FROM transactions WHERE id = ?").bind(row.txn_id).run();
+    await db.prepare("DELETE FROM home_sales WHERE id = ?").bind(nid).run();
+    return json(request, { success: true });
+  }
+  return json(request, { error: "Not found" }, { status: 404 });
+}
+
 async function handleSettings(request, env) {
   const db = env.DB;
   // Lazy-create so no manual migration is required in production.
@@ -344,6 +570,13 @@ export default {
         return handleTrend(request, env, url);
       if (path === "/api/settings" || path === "/api/settings/")
         return handleSettings(request, env);
+      if (path === "/api/meals") return handleMeals(request, env, url);
+      if (path === "/api/extras") return handleExtras(request, env);
+      if (path === "/api/bazar/link") return handleBazarLink(request, env);
+      if (path === "/api/bazar" || path === "/api/bazar/") return handleBazar(request, env, url);
+      if (path === "/api/sales" || path === "/api/sales/") return handleSales(request, env, url);
+      const dm = path.match(/^\/api\/(extras|bazar|sales)\/(\d+)\/?$/);
+      if (dm) return handleDiaryDelete(request, env, dm[1], dm[2]);
       return json(request, { error: "Not found" }, { status: 404 });
     }
 
