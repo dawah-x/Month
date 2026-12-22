@@ -414,3 +414,43 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 [data-theme="dark"] .recent-row { background: #0d1526; }
 .recent-date { font-weight: 800; font-size: 13px; }
 .recent-text { font-size: 12px; color: var(--muted); }
+
+/* ===== v7 আপগ্রেড: বাংলা সংখ্যা, তুলনা, দ্রুত যোগ, top খরচ, ব্যাকআপ, প্রিন্ট ===== */
+.icon-btn.bn-btn { font-size: 13px; font-weight: 800; }
+.icon-btn.active { background: #fff; color: var(--accent); }
+.compare-strip {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  margin: 0 0 12px; background: var(--panel); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 10px 14px; font-size: 12px;
+}
+.compare-strip[hidden] { display: none; }
+.cmp-title { font-weight: 800; color: var(--muted); }
+.cmp-chip { background: #f1f5f9; border-radius: 999px; padding: 4px 10px; font-weight: 700; }
+[data-theme="dark"] .cmp-chip { background: #0d1526; }
+.cmp-chip.cmp-good { color: var(--income); }
+.cmp-chip.cmp-bad { color: var(--expense); }
+.quick-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.quick-chip {
+  border: 1px solid var(--line); background: #f8fafc; border-radius: 999px;
+  padding: 9px 14px; font: inherit; font-size: 13px; font-weight: 700;
+  cursor: pointer; color: var(--ink);
+}
+.quick-chip:active { transform: scale(0.96); }
+[data-theme="dark"] .quick-chip { background: #0d1526; }
+.topcat-row {
+  display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 10px;
+  align-items: center; font-size: 13px; margin-bottom: 10px;
+}
+.topcat-row:last-child { margin-bottom: 0; }
+.budget-fill.goal-done { background: linear-gradient(90deg, #16a34a, #22c55e); }
+.backup-row { display: flex; gap: 10px; }
+.backup-row .ghost { flex: 1; margin-top: 0; }
+.ghost.full-btn { width: 100%; }
+#periodBazar { font-weight: 700; }
+@media print {
+  body { background: #fff; padding-bottom: 0; }
+  .topbar, .period-bar, .bottomnav, .offline-bar, .toast, .sheet-backdrop,
+  #tipCard, .filters, .list-head .ghost { display: none !important; }
+  .tab { padding: 8px; }
+  .panel, .hero, .today-strip, .compare-strip { box-shadow: none; border: 1px solid #ccc; }
+}
