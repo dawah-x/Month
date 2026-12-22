@@ -1,4 +1,8 @@
 // মাস — frontend logic (vanilla JS)
+// এই ফ্রন্টএন্ড GitHub Pages (https://dawah-x.github.io/Month/) থেকে সার্ভ হয়;
+// ডেটা/API থাকে Cloudflare Worker-এ (D1 সহ) — নিচের API_BASE ঠিকানায়।
+const API_BASE = "https://month.YOUR_SUBDOMAIN.workers.dev";
+const TOKEN_KEY = "month_token";
 
 // পরিবারের সব ইনকাম ও এক্সপেন্স সেকশন + ক্যাটাগরি
 const TAXONOMY = {
@@ -8,7 +12,7 @@ const TAXONOMY = {
   expense: {
     "খাদ্য": ["বাজার/কাঁচামাল", "রান্না", "বাইরে খাওয়া", "চা/নাস্তা", "দুধ/ডিম/মাংস", "ফলমূল"],
     "বাসা/আবাসন": ["বাড়ি ভাড়া", "বিদ্যুৎ", "গ্যাস", "পানি", "ইন্টারনেট", "কেবল/টিভি", "বাসা রক্ষণাবেক্ষণ"],
-    "যাতায়াত": ["ফুয়েল/পেট্রোল", "সিএনজি/রিক্সা/উবার", "বাস/ট্রেন", "পার্কিং", "গাড়ি মেইনটেনেন্স"],
+    "যাতায়াত": ["ফুয়েল/পেট্রোল", "সিএনজি/রিক্সা/উবার", "বাস/ট্রেন", "পার্কিং", "গাড়ি মেইনটেন্যান্স"],
     "স্বাস্থ্য": ["ডাক্তার", "ওষুধ", "হাসপাতাল", "স্বাস্থ্য বীমা"],
     "শিক্ষা": ["স্কুল/কলেজ ফি", "টিউশন", "বই/খাতা", "কোচিং"],
     "পরিবার/শিশু": ["বাচ্চাদের জিনিস", "ডে-কেয়ার", "পার্টি/উপহার"],
@@ -39,6 +43,22 @@ function toast(msg) {
   setTimeout(() => t.classList.remove("show"), 2200);
 }
 
+// ---------- API (Cloudflare Worker, Bearer token) ----------
+function getToken() { return localStorage.getItem(TOKEN_KEY) || ""; }
+
+async function apiFetch(path, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  const t = getToken();
+  if (t) headers["Authorization"] = "Bearer " + t;
+  const res = await fetch(API_BASE + path, { ...options, headers });
+  if (res.status === 401) {
+    localStorage.removeItem(TOKEN_KEY);
+    location.replace("./login.html");
+    throw new Error("unauthorized");
+  }
+  return res;
+}
+
 // ---------- taxonomy helpers ----------
 function sectionsFor(type) { return Object.keys(TAXONOMY[type]); }
 function categoriesFor(type, section) { return TAXONOMY[type][section] || []; }
@@ -63,7 +83,7 @@ async function loadAll() { await Promise.all([loadSummary(), loadTrend(), loadTr
 
 async function loadSummary() {
   try {
-    const s = await (await fetch(`/api/summary?month=${state.month}`)).json();
+    const s = await (await apiFetch(`/api/summary?month=${state.month}`)).json();
     $("#sumIncome").textContent = fmt(s.income);
     $("#sumExpense").textContent = fmt(s.expense);
     $("#sumBalance").textContent = fmt(s.balance);
@@ -77,7 +97,7 @@ async function loadSummary() {
 
 async function loadTrend() {
   try {
-    const data = await (await fetch("/api/trend?months=6")).json();
+    const data = await (await apiFetch("/api/trend?months=6")).json();
     renderTrend(data);
   } catch (e) { console.error(e); }
 }
@@ -87,7 +107,7 @@ async function loadTransactions() {
   if (state.filterType) p.set("type", state.filterType);
   if (state.filterSection) p.set("section", state.filterSection);
   try {
-    let rows = await (await fetch(`/api/transactions?${p}`)).json();
+    let rows = await (await apiFetch(`/api/transactions?${p}`)).json();
     if (state.search) {
       const q = state.search.toLowerCase();
       rows = rows.filter((r) =>
@@ -197,11 +217,11 @@ $("#txnForm").addEventListener("submit", async (e) => {
   try {
     const url = state.editing ? `/api/transactions/${state.editing}` : "/api/transactions";
     const method = state.editing ? "PUT" : "POST";
-    const res = await fetch(url, {
+    const res = await apiFetch(url, {
       method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
     });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "সেভ ব্যর্থ");
-    msg.textContent = state.editing ? "আপডেট হয়েছে ✓" : "সফলভাবে সেভ হয়েছে ✓";
+    msg.textContent = state.editing ? "আপডেট হয়েছে ✓" : "সফলভাবে সেভ হয়েছে ✓";
     msg.className = "form-msg ok";
     resetForm();
     await loadAll();
@@ -229,25 +249,29 @@ $("#txnBody").addEventListener("click", async (e) => {
   const edit = e.target.closest(".edit-btn");
   if (del) {
     if (!confirm("এই এন্ট্রিটি মুছে দিতে চান?")) return;
-    const r = await fetch(`/api/transactions/${del.dataset.del}`, { method: "DELETE" });
-    if (r.ok) { toast("মুছে ফেলা হয়েছে"); await loadAll(); }
-    else alert("মুছতে সমস্যা");
+    try {
+      const r = await apiFetch(`/api/transactions/${del.dataset.del}`, { method: "DELETE" });
+      if (r.ok) { toast("মুছে ফেলা হয়েছে"); await loadAll(); }
+      else alert("মুছতে সমস্যা");
+    } catch { /* 401 handled by apiFetch redirect */ }
   }
   if (edit) {
-    const row = await (await fetch(`/api/transactions?month=${state.month}`)).json();
-    const item = row.find((x) => String(x.id) === edit.dataset.edit);
-    if (!item) return;
-    state.editing = item.id;
-    $("#formTitle").textContent = "এডিট করুন";
-    $("#submitBtn").textContent = "আপডেট করুন";
-    $("#cancelEdit").hidden = false;
-    $(`input[name="type"][value="${item.type}"]`).checked = true;
-    fillSections(item.type, item.section);
-    $("#category").value = item.category || "";
-    $("#amount").value = item.amount;
-    $("#note").value = item.note || "";
-    $("#txn_date").value = item.txn_date;
-    document.querySelector('.navbtn[data-tab="add"]').click();
+    try {
+      const row = await (await apiFetch(`/api/transactions?month=${state.month}`)).json();
+      const item = row.find((x) => String(x.id) === edit.dataset.edit);
+      if (!item) return;
+      state.editing = item.id;
+      $("#formTitle").textContent = "এডিট করুন";
+      $("#submitBtn").textContent = "আপডেট করুন";
+      $("#cancelEdit").hidden = false;
+      $(`input[name="type"][value="${item.type}"]`).checked = true;
+      fillSections(item.type, item.section);
+      $("#category").value = item.category || "";
+      $("#amount").value = item.amount;
+      $("#note").value = item.note || "";
+      $("#txn_date").value = item.txn_date;
+      document.querySelector('.navbtn[data-tab="add"]').click();
+    } catch { /* 401 handled by apiFetch redirect */ }
   }
 });
 
@@ -265,27 +289,36 @@ $("#search").addEventListener("input", debounce((e) => { state.search = e.target
 })();
 
 $("#exportBtn").addEventListener("click", async () => {
-  const rows = await (await fetch(`/api/transactions?month=${state.month}`)).json();
-  if (!rows.length) { toast("এক্সপোর্ট করার ডেটা নেই"); return; }
-  const head = "তারিখ,ধরন,সেকশন,ক্যাটাগরি,পরিমাণ,নোট\n";
-  const body = rows.map((r) =>
-    [r.txn_date, r.type, r.section || "", r.category || "", r.amount, (r.note || "").replace(/,/g, " ")]
-      .map((v) => `"${v}"`).join(",")).join("\n");
-  const blob = new Blob([head + body], { type: "text/csv;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `month-${state.month}.csv`; a.click();
-  toast("CSV ডাউনলোড হয়েছে");
+  try {
+    const rows = await (await apiFetch(`/api/transactions?month=${state.month}`)).json();
+    if (!rows.length) { toast("এক্সপোর্ট করার ডেটা নেই"); return; }
+    const head = "তারিখ,ধরন,সেকশন,ক্যাটাগরি,পরিমাণ,নোট\n";
+    const body = rows.map((r) =>
+      [r.txn_date, r.type, r.section || "", r.category || "", r.amount, (r.note || "").replace(/,/g, " ")]
+        .map((v) => `"${v}"`).join(",")).join("\n");
+    const blob = new Blob([head + body], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `month-${state.month}.csv`; a.click();
+    toast("CSV ডাউনলোড হয়েছে");
+  } catch { /* 401 handled by apiFetch redirect */ }
 });
 
 $("#logoutBtn").addEventListener("click", async () => {
-  await fetch("/api/logout", { method: "POST" }); location.replace("/");
+  try { await apiFetch("/api/logout", { method: "POST" }); } catch {}
+  localStorage.removeItem(TOKEN_KEY);
+  location.replace("./login.html");
 });
 
 // ---------- init ----------
 $("#month").value = state.month;
 resetForm();
-loadAll();
+if (!getToken()) {
+  // পাসওয়ার্ড গেট: টোকেন না থাকলে লগইন পেজে পাঠাও
+  location.replace("./login.html");
+} else {
+  loadAll();
+}
 
 // PWA: service worker register
 if ("serviceWorker" in navigator) {

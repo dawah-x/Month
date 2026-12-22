@@ -1,9 +1,10 @@
-const CACHE = "month-v2";
+const CACHE = "month-v3";
 const SHELL = [
-  "/", "/login", "/styles.css", "/app.js",
-  "/manifest.json", "/icon.svg", "/favicon.svg",
-  "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png",
+  "./", "./index.html", "./login.html", "./styles.css", "./app.js",
+  "./manifest.json", "./icon.svg", "./favicon.svg",
+  "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
 ];
+const LOGIN_URL = new URL("./login.html", self.location.href).href;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
@@ -23,18 +24,9 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   const url = new URL(req.url);
 
-  // API: network-only (always fresh data)
-  if (url.pathname.startsWith("/api/")) {
-    e.respondWith(
-      fetch(req).catch(() =>
-        new Response(JSON.stringify({ error: "offline" }), {
-          status: 503,
-          headers: { "Content-Type": "application/json" },
-        })
-      )
-    );
-    return;
-  }
+  // Cross-origin requests (the Cloudflare API on workers.dev) are NOT
+  // intercepted — they go straight to the network.
+  if (url.origin !== self.location.origin) return;
 
   // Page navigations: network-first, so the password gate always applies
   // (a cached app shell must never bypass login after logout).
@@ -46,7 +38,7 @@ self.addEventListener("fetch", (e) => {
           caches.open(CACHE).then((c) => c.put(req, copy));
           return res;
         })
-        .catch(() => caches.match(req).then((c) => c || caches.match("/login")))
+        .catch(() => caches.match(req).then((c) => c || caches.match(LOGIN_URL)))
     );
     return;
   }
