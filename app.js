@@ -408,6 +408,7 @@ async function loadDiaryDay() {
     renderExtras(m.extras || []);
   } catch (e) { console.error(e); }
   await loadBazarDay();
+  await loadShopping();
 }
 
 function renderExtras(extras) {
@@ -415,6 +416,40 @@ function renderExtras(extras) {
   if (!extras.length) { el.innerHTML = '<p class="empty">কোনো অতিরিক্ত রান্না নেই</p>'; return; }
   el.innerHTML = extras.map((x) =>
     `<div class="mini-row"><span>🍳 ${esc(x.title)}${x.note ? ` <span class="row-sec">${esc(x.note)}</span>` : ""}</span><button class="del-btn" data-extra-del="${x.id}" title="মুছুন">✕</button></div>`).join("");
+}
+
+async function loadShopping() {
+  try {
+    const s = await (await apiFetch(`/api/shopping?date=${diaryDate}`)).json();
+    renderShopping(s && typeof s === "object" ? s : {});
+  } catch (e) { console.error(e); }
+}
+
+function shopRowHtml(i) {
+  const done = Number(i.done) === 1;
+  const added = Number(i.transferred) === 1;
+  return `<div class="shop-row${done && !added ? " done" : ""}${added ? " added" : ""}">
+    <input type="checkbox" class="shop-check" data-shop-done="${i.id}" ${done ? "checked" : ""} ${added ? "disabled" : ""} aria-label="কেনা হয়েছে" />
+    <span class="shop-name">${esc(i.item)}${i.qty ? ` <span class="row-sec">× ${esc(i.qty)}</span>` : ""}${added ? ' <span class="shop-added">খরচে ✓</span>' : ""}</span>
+    <input type="number" class="shop-price" inputmode="decimal" placeholder="৳" value="${Number(i.price) > 0 ? i.price : ""}" data-shop-price="${i.id}" ${added ? "disabled" : ""} aria-label="দাম" />
+    <button class="del-btn" data-shop-del="${i.id}" title="মুছুন" aria-label="মুছুন">✕</button>
+  </div>`;
+}
+
+function renderShopping(s) {
+  const el = $("#shopList");
+  if (!el) return;
+  const items = Array.isArray(s.items) ? s.items : [];
+  $("#shopTotal").textContent = fmt(s.ready_total || 0);
+  if (!items.length) el.innerHTML = '<p class="empty">এখনো কোনো কেনাকাটার লিস্ট নেই — নিচে জিনিস যোগ করুন</p>';
+  else el.innerHTML = items.map(shopRowHtml).join("");
+  const btn = $("#shopExpenseBtn");
+  if (btn) {
+    btn.disabled = !(Number(s.ready_total) > 0);
+    btn.textContent = Number(s.ready_total) > 0
+      ? `☑ কেনা জিনিস (${fmt(s.ready_total)}) খরচে যুক্ত করুন`
+      : "☑ কেনা জিনিস খরচে যুক্ত করুন";
+  }
 }
 
 async function loadBazarDay() {
@@ -1230,7 +1265,7 @@ $("#copyYdayBtn").addEventListener("click", async () => {
   } catch { toast("কপি করা যায়নি", "err"); }
 });
 [["#extraTitle", "#extraAddBtn"], ["#bazarItem", "#bazarAddBtn"], ["#bazarQty", "#bazarAddBtn"],
- ["#bazarPrice", "#bazarAddBtn"], ["#saleItem", "#saleAddBtn"], ["#saleBuyer", "#saleAddBtn"], ["#saleAmount", "#saleAddBtn"]]
+ ["#bazarPrice", "#bazarAddBtn"], ["#saleItem", "#saleAddBtn"], ["#saleBuyer", "#saleAddBtn"], ["#saleAmount", "#saleAddBtn"], ["#shopItem", "#shopAddBtn"], ["#shopQty", "#shopAddBtn"], ["#shopPrice", "#shopAddBtn"]]
   .forEach(([inp, btn]) => {
     $(inp).addEventListener("keydown", (e) => {
       if (e.key === "Enter") { e.preventDefault(); $(btn).click(); }
@@ -1268,6 +1303,74 @@ $("#recentTxns").addEventListener("click", async (e) => {
   } catch { /* 401 handled by apiFetch redirect */ }
 });
 $("#recentAllBtn").addEventListener("click", () => document.querySelector('.navbtn[data-tab="list"]').click());
+
+$("#shopAddBtn").addEventListener("click", async () => {
+  const item = $("#shopItem").value.trim();
+  if (!item) { $("#shopMsg").textContent = "জিনিসের নাম লিখুন"; $("#shopMsg").className = "form-msg err"; return; }
+  try {
+    const res = await apiFetch("/api/shopping", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: diaryDate, item, qty: $("#shopQty").value, price: Number($("#shopPrice").value || 0) }),
+    });
+    if (!res.ok) throw new Error("add failed");
+    $("#shopItem").value = ""; $("#shopQty").value = ""; $("#shopPrice").value = "";
+    $("#shopMsg").textContent = "লিস্টে যোগ হয়েছে ✓"; $("#shopMsg").className = "form-msg ok";
+    await loadShopping();
+    $("#shopItem").focus();
+  } catch { $("#shopMsg").textContent = "যোগ করা যায়নি"; $("#shopMsg").className = "form-msg err"; }
+});
+
+$("#shopList").addEventListener("change", async (e) => {
+  const doneEl = e.target.closest("[data-shop-done]");
+  const priceEl = e.target.closest("[data-shop-price]");
+  let payload = null, id = null;
+  if (doneEl) { id = doneEl.dataset.shopDone; payload = { done: doneEl.checked ? 1 : 0 }; }
+  else if (priceEl) { id = priceEl.dataset.shopPrice; payload = { price: Math.max(Number(priceEl.value || 0) || 0, 0) }; }
+  if (!id || !payload) return;
+  try {
+    await apiFetch(`/api/shopping/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    await loadShopping();
+  } catch { /* 401 handled by apiFetch redirect */ }
+});
+
+$("#shopList").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-shop-del]");
+  if (!b) return;
+  const rowEl = b.closest(".shop-row");
+  const isAdded = rowEl && rowEl.classList && rowEl.classList.contains("added");
+  if (isAdded && !(await askConfirm("এই আইটেমটি লিস্ট থেকে মুছবে — তবে খরচের এন্ট্রি থেকে যাবে। মুছবেন?"))) return;
+  try {
+    await apiFetch(`/api/shopping/${b.dataset.shopDel}`, { method: "DELETE" });
+    await loadShopping();
+  } catch { /* 401 handled by apiFetch redirect */ }
+});
+
+$("#shopExpenseBtn").addEventListener("click", async () => {
+  const btn = $("#shopExpenseBtn");
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = "যোগ হচ্ছে…";
+  try {
+    const res = await apiFetch("/api/shopping/add-expense", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: diaryDate }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.error || "failed");
+    $("#shopMsg").textContent = `${bnNum(d.added || 0)}টি জিনিস (${fmt(d.amount || 0)}) খরচে যোগ হয়েছে ✓`;
+    $("#shopMsg").className = "form-msg ok";
+    toast("কেনা জিনিস খরচে যোগ হয়েছে ✓");
+    buzz(15);
+    await loadShopping();
+    await loadBazarDay();
+    await loadBazarHistory();
+    await loadPeriodBazar();
+    await loadAll();
+  } catch (err) {
+    $("#shopMsg").textContent = err.message === "unauthorized" ? "" : err.message;
+    $("#shopMsg").className = "form-msg err";
+    btn.disabled = false; btn.textContent = old;
+  }
+});
 
 // ---------- init ----------
 applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
