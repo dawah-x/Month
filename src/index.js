@@ -292,6 +292,7 @@ async function ensureDiaryTables(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS bazar_items (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, item TEXT NOT NULL, qty TEXT, price REAL NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"),
     db.prepare("CREATE TABLE IF NOT EXISTS bazar_links (date TEXT PRIMARY KEY, txn_id INTEGER)"),
     db.prepare("CREATE TABLE IF NOT EXISTS home_sales (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, item TEXT NOT NULL, buyer TEXT, amount REAL NOT NULL, note TEXT, txn_id INTEGER, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS shopping_items (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, item TEXT NOT NULL, qty TEXT, price REAL NOT NULL DEFAULT 0, done INTEGER NOT NULL DEFAULT 0, transferred INTEGER NOT NULL DEFAULT 0, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"),
   ]);
 }
 
@@ -522,7 +523,7 @@ async function handleBackup(request, env) {
   await ensureSettingsTable(db);
   if (request.method !== "GET") return json(request, { error: "Method not allowed" }, { status: 405 });
   const q = async (sql) => (await db.prepare(sql).all()).results || [];
-  const [transactions, meals, extraCooking, bazarItems, bazarLinks, homeSales, settingsRows] =
+  const [transactions, meals, extraCooking, bazarItems, bazarLinks, homeSales, shoppingItems, settingsRows] =
     await Promise.all([
       q("SELECT * FROM transactions ORDER BY id ASC"),
       q("SELECT * FROM meals ORDER BY date ASC"),
@@ -530,6 +531,7 @@ async function handleBackup(request, env) {
       q("SELECT * FROM bazar_items ORDER BY id ASC"),
       q("SELECT * FROM bazar_links ORDER BY date ASC"),
       q("SELECT * FROM home_sales ORDER BY id ASC"),
+      q("SELECT * FROM shopping_items ORDER BY id ASC"),
       q("SELECT key, value FROM settings"),
     ]);
   const settings = {};
@@ -544,6 +546,7 @@ async function handleBackup(request, env) {
     bazar_items: bazarItems,
     bazar_links: bazarLinks,
     home_sales: homeSales,
+    shopping_items: shoppingItems,
     settings,
   });
 }
@@ -584,17 +587,18 @@ async function handleImport(request, env) {
     }
     return false;
   };
-  if (dupId(data.transactions) || dupId(data.extra_cooking) || dupId(data.bazar_items) || dupId(data.home_sales) || dupDate(data.meals) || dupDate(data.bazar_links)) {
+  if (dupId(data.transactions) || dupId(data.extra_cooking) || dupId(data.bazar_items) || dupId(data.home_sales) || dupId(data.shopping_items) || dupDate(data.meals) || dupDate(data.bazar_links)) {
     return json(request, { error: "ব্যাকআপ ফাইলে ডুপ্লিকেট রেকর্ড আছে — রিস্টোর বাতিল করা হয়েছে" }, { status: 400 });
   }
 
   const stmts = [];
-  const counts = { transactions: 0, meals: 0, extra_cooking: 0, bazar_items: 0, bazar_links: 0, home_sales: 0, settings: 0 };
+  const counts = { transactions: 0, meals: 0, extra_cooking: 0, bazar_items: 0, bazar_links: 0, home_sales: 0, shopping_items: 0, settings: 0 };
   let skipped = 0;
   const numOrNull = (v) => { const n = Number(v); return v === null || v === undefined || isNaN(n) ? null : n; };
 
   stmts.push(
     db.prepare("DELETE FROM bazar_links"),
+    db.prepare("DELETE FROM shopping_items"),
     db.prepare("DELETE FROM home_sales"),
     db.prepare("DELETE FROM bazar_items"),
     db.prepare("DELETE FROM extra_cooking"),
@@ -657,6 +661,17 @@ async function handleImport(request, env) {
     );
     counts.home_sales++;
   }
+  for (const r of data.shopping_items || []) {
+    const item = (r?.item || "").trim();
+    if (!isValidDateStr(r?.date) || !item) { skipped++; continue; }
+    let price = Number(r?.price || 0);
+    if (isNaN(price) || price < 0) price = 0;
+    stmts.push(
+      db.prepare("INSERT INTO shopping_items (id, date, item, qty, price, done, transferred) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .bind(numOrNull(r.id), r.date, item, r.qty || null, price, Number(r.done) === 1 ? 1 : 0, Number(r.transferred) === 1 ? 1 : 0)
+    );
+    counts.shopping_items++;
+  }
   if (data.settings && typeof data.settings === "object") {
     const stmt = db.prepare(
       "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
@@ -675,6 +690,121 @@ async function handleImport(request, env) {
     return json(request, { error: "রিস্টোর ব্যর্থ হয়েছে: " + (e.message || "unknown") }, { status: 400 });
   }
   return json(request, { ok: true, counts, skipped });
+}
+
+async function handleShopping(request, env, url) {
+  const db = env.DB;
+  await ensureDiaryTables(db);
+
+  if (request.method === "GET") {
+    const date = url.searchParams.get("date") || "";
+    if (!isValidDateStr(date)) return json(request, { error: "তারিখ দিন" }, { status: 400 });
+    const { results } = await db.prepare(
+      "SELECT * FROM shopping_items WHERE date = ? ORDER BY transferred ASC, id ASC"
+    ).bind(date).all();
+    const items = results || [];
+    const ready_total = items
+      .filter((i) => Number(i.done) === 1 && Number(i.transferred) === 0 && Number(i.price) > 0)
+      .reduce((s, i) => s + Number(i.price || 0), 0);
+    return json(request, { date, items, ready_total });
+  }
+
+  if (request.method === "POST") {
+    let body;
+    try { body = await request.json(); }
+    catch { return json(request, { error: "অবৈধ JSON" }, { status: 400 }); }
+    const date = body?.date;
+    const item = (body?.item || "").trim();
+    if (!isValidDateStr(date)) return json(request, { error: "তারিখ অবৈধ" }, { status: 400 });
+    if (!item) return json(request, { error: "জিনিসের নাম লিখুন" }, { status: 400 });
+    let price = Number(body?.price || 0);
+    if (isNaN(price) || price < 0) price = 0;
+    const qty = (body?.qty || "").trim() || null;
+    const info = await db.prepare("INSERT INTO shopping_items (date, item, qty, price) VALUES (?, ?, ?, ?)")
+      .bind(date, item, qty, price).run();
+    return json(request, { id: info.meta.last_row_id, date, item, qty, price }, { status: 201 });
+  }
+
+  return json(request, { error: "Method not allowed" }, { status: 405 });
+}
+
+async function handleShoppingById(request, env, id) {
+  const db = env.DB;
+  await ensureDiaryTables(db);
+  const nid = Number(id);
+
+  if (request.method === "DELETE") {
+    const info = await db.prepare("DELETE FROM shopping_items WHERE id = ?").bind(nid).run();
+    if (info.meta.changes === 0) return json(request, { error: "রেকর্ড পাওয়া যায়নি" }, { status: 404 });
+    return json(request, { success: true });
+  }
+
+  if (request.method === "PUT" || request.method === "PATCH") {
+    let body;
+    try { body = await request.json(); }
+    catch { return json(request, { error: "অবৈধ JSON" }, { status: 400 }); }
+    const row = await db.prepare("SELECT * FROM shopping_items WHERE id = ?").bind(nid).first();
+    if (!row) return json(request, { error: "রেকর্ড পাওয়া যায়নি" }, { status: 404 });
+    let { item, qty, price, done } = row;
+    if (body?.item !== undefined) item = (body.item || "").trim() || item;
+    if (body?.qty !== undefined) qty = (body.qty || "").trim() || null;
+    if (body?.price !== undefined) {
+      const p = Number(body.price);
+      if (!isNaN(p) && p >= 0) price = p;
+    }
+    if (body?.done !== undefined && Number(row.transferred) !== 1) {
+      done = Number(body.done) === 1 ? 1 : 0;
+    }
+    await db.prepare("UPDATE shopping_items SET item = ?, qty = ?, price = ?, done = ? WHERE id = ?")
+      .bind(item, qty, price, done, nid).run();
+    return json(request, { id: nid, item, qty, price, done, transferred: row.transferred });
+  }
+
+  return json(request, { error: "Method not allowed" }, { status: 405 });
+}
+
+async function handleShoppingAddExpense(request, env) {
+  const db = env.DB;
+  await ensureDiaryTables(db);
+  if (request.method !== "POST") return json(request, { error: "Method not allowed" }, { status: 405 });
+  let body;
+  try { body = await request.json(); }
+  catch { return json(request, { error: "অবৈধ JSON" }, { status: 400 }); }
+  const date = body?.date;
+  if (!isValidDateStr(date)) return json(request, { error: "তারিখ অবৈধ" }, { status: 400 });
+
+  const { results } = await db.prepare(
+    "SELECT * FROM shopping_items WHERE date = ? AND done = 1 AND transferred = 0 AND price > 0 ORDER BY id ASC"
+  ).bind(date).all();
+  const ready = results || [];
+  if (!ready.length) {
+    return json(request, { error: "আগে কেনা জিনিসে ☑ টিক দিন ও দাম লিখুন" }, { status: 400 });
+  }
+
+  const stmts = [];
+  ready.forEach((i) => {
+    stmts.push(db.prepare("INSERT INTO bazar_items (date, item, qty, price) VALUES (?, ?, ?, ?)")
+      .bind(date, i.item, i.qty || null, Number(i.price)));
+    stmts.push(db.prepare("UPDATE shopping_items SET transferred = 1 WHERE id = ?").bind(i.id));
+  });
+  await db.batch(stmts);
+
+  const existing = await db.prepare("SELECT txn_id FROM bazar_links WHERE date = ?").bind(date).first();
+  let txnId = existing?.txn_id || null;
+  if (txnId) {
+    await syncBazarLink(db, date);
+  } else {
+    const t = await db.prepare("SELECT COALESCE(SUM(price), 0) AS total FROM bazar_items WHERE date = ?").bind(date).first();
+    const total = Number(t.total || 0);
+    const info = await db.prepare(
+      "INSERT INTO transactions (type, amount, section, category, note, txn_date) VALUES (?, ?, ?, ?, ?, ?)"
+    ).bind("expense", total, "খাদ্য", "বাজার/কাঁচামাল", `বাজার (${date})`, date).run();
+    txnId = info.meta.last_row_id;
+    await db.prepare("INSERT INTO bazar_links (date, txn_id) VALUES (?, ?)").bind(date, txnId).run();
+  }
+
+  const amount = ready.reduce((s, i) => s + Number(i.price || 0), 0);
+  return json(request, { ok: true, added: ready.length, amount, txn_id: txnId });
 }
 
 async function handleSettings(request, env) {
@@ -767,6 +897,10 @@ export default {
       if (path === "/api/backup" || path === "/api/backup/") return handleBackup(request, env);
       if (path === "/api/import" || path === "/api/import/") return handleImport(request, env);
       if (path === "/api/sales" || path === "/api/sales/") return handleSales(request, env, url);
+      if (path === "/api/shopping/add-expense") return handleShoppingAddExpense(request, env);
+      if (path === "/api/shopping" || path === "/api/shopping/") return handleShopping(request, env, url);
+      const sm = path.match(/^\/api\/shopping\/(\d+)\/?$/);
+      if (sm) return handleShoppingById(request, env, sm[1]);
       const dm = path.match(/^\/api\/(extras|bazar|sales)\/(\d+)\/?$/);
       if (dm) return handleDiaryDelete(request, env, dm[1], dm[2]);
       return json(request, { error: "Not found" }, { status: 404 });

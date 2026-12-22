@@ -358,6 +358,26 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .budget-hint { font-size: 12px; color: var(--muted); margin: 9px 0 0; line-height: 1.5; }
 .recent-txn-main { line-height: 1.5; }
 
+/* বাজারের কেনাকাটার লিস্ট */
+.shop-row {
+  display: flex; align-items: center; gap: 10px;
+  background: #f8fafc; border: 1px solid var(--line); border-radius: 13px; padding: 9px 12px;
+}
+[data-theme="dark"] .shop-row { background: #0d1526; }
+.shop-row.done .shop-name { text-decoration: line-through; color: var(--muted); }
+.shop-check { width: 23px; height: 23px; accent-color: var(--accent); flex: none; cursor: pointer; }
+.shop-name { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+.shop-added {
+  color: var(--income); background: var(--income-soft); font-weight: 800; font-size: 11px;
+  padding: 2px 8px; border-radius: 999px; text-decoration: none; display: inline-block;
+}
+.shop-price {
+  width: 80px; flex: none; padding: 8px; border: 1px solid var(--line); border-radius: 10px;
+  font: inherit; font-size: 14px; background: #fff; text-align: right;
+}
+[data-theme="dark"] .shop-price { background: #0d1526; color: var(--ink); }
+.shop-price:disabled { opacity: .55; }
+
 /* ===== Dark mode ===== */
 [data-theme="dark"] {
   color-scheme: dark;

@@ -270,6 +270,23 @@
       </div>
 
       <div class="panel">
+        <div class="budget-head">
+          <h2 style="margin:0">🧾 বাজারের কেনাকাটার লিস্ট</h2>
+          <span class="bazar-total" id="shopTotal">৳0</span>
+        </div>
+        <p class="panel-sub">বাজারে যাওয়ার আগে কী কী আনবেন লিখে রাখুন। কিনে ফেললে ☑ টিক দিন ও দাম লিখুন — শেষে নিচের বাটনে চাপ দিলেই কেনা জিনিসের টাকা খরচে যোগ হয়ে যাবে ও নিচের বাজারের রেকর্ডে চলে আসবে।</p>
+        <div id="shopList" class="mini-list"></div>
+        <div class="bazar-add">
+          <input type="text" id="shopItem" placeholder="জিনিসের নাম (যেমন: চাল)" list="bazarSuggest" />
+          <input type="text" id="shopQty" placeholder="পরিমাণ (ঐচ্ছিক)" />
+          <input type="number" id="shopPrice" inputmode="decimal" placeholder="দাম ৳ (ঐচ্ছিক)" />
+          <button id="shopAddBtn" class="primary-btn sm">যোগ</button>
+        </div>
+        <button id="shopExpenseBtn" class="primary-btn full" style="margin-top:12px" disabled>☑ কেনা জিনিস খরচে যুক্ত করুন</button>
+        <p class="form-msg" id="shopMsg"></p>
+      </div>
+
+      <div class="panel">
         <div class="list-head">
           <h2>🛒 বাজারের হিসাব</h2>
           <span class="bazar-total" id="bazarTotal">৳0</span>
