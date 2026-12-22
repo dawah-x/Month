@@ -261,6 +261,37 @@ async function handleTrend(request, env, url) {
   );
 }
 
+async function handleSettings(request, env) {
+  const db = env.DB;
+  // Lazy-create so no manual migration is required in production.
+  await db
+    .prepare("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+    .run();
+
+  if (request.method === "GET") {
+    const { results } = await db.prepare("SELECT key, value FROM settings").all();
+    const out = {};
+    (results || []).forEach((r) => { out[r.key] = r.value; });
+    return json(request, out);
+  }
+
+  if (request.method === "PUT" || request.method === "POST") {
+    let body;
+    try { body = await request.json(); }
+    catch { return json(request, { error: "অবৈধ JSON" }, { status: 400 }); }
+    const entries = Object.entries(body || {});
+    if (entries.length) {
+      const stmt = db.prepare(
+        "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+      );
+      await db.batch(entries.map(([k, v]) => stmt.bind(k, String(v))));
+    }
+    return json(request, { ok: true });
+  }
+
+  return json(request, { error: "Method not allowed" }, { status: 405 });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -311,6 +342,8 @@ export default {
         return handleSummary(request, env, url);
       if (path === "/api/trend" || path === "/api/trend/")
         return handleTrend(request, env, url);
+      if (path === "/api/settings" || path === "/api/settings/")
+        return handleSettings(request, env);
       return json(request, { error: "Not found" }, { status: 404 });
     }
 

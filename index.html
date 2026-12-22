@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#4f46e5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("month_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}catch(e){}</script>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -24,6 +25,7 @@
       </div>
       <div class="topbar-actions">
         <button id="installBtn" class="install-btn" hidden>⬇ অ্যাপ নামান</button>
+        <button id="themeBtn" class="icon-btn" title="ডার্ক মোড">🌙</button>
         <button id="logoutBtn" class="icon-btn" title="লগআউট">⎋</button>
       </div>
     </header>
@@ -43,18 +45,49 @@
       <p class="period-label" id="periodLabel">—</p>
     </div>
 
+    <!-- FIRST-TIME TIP -->
+    <div id="tipCard" class="tip-card" hidden>
+      <span>💡 <b>স্বাগতম!</b> নিচের <b>➕ যোগ</b> বাটনে চাপ দিয়ে প্রতিদিনের আয়-খরচ যোগ করুন। উপরে <b>আজ / এই মাস</b> বদলে যেকোনো দিনের হিসাব দেখতে পারবেন।</span>
+      <button id="tipClose" class="icon-btn" title="বন্ধ করুন">✕</button>
+    </div>
+
     <!-- DASHBOARD -->
     <section id="tab-dashboard" class="tab active">
-      <div class="cards">
-        <div class="card income"><span class="card-label">মোট আয়</span><span class="card-value" id="sumIncome">৳0</span></div>
-        <div class="card expense"><span class="card-label">মোট খরচ</span><span class="card-value" id="sumExpense">৳0</span></div>
-        <div class="card balance"><span class="card-label">ব্যালেন্স</span><span class="card-value" id="sumBalance">৳0</span></div>
-        <div class="card rate"><span class="card-label">সঞ্চয়ের হার</span><span class="card-value" id="sumRate">0%</span></div>
+      <div class="hero">
+        <div class="hero-top">
+          <span class="hero-label">মোট ব্যালেন্স</span>
+          <button id="shareBtn" class="hero-share">↗ শেয়ার</button>
+        </div>
+        <div class="hero-balance" id="sumBalance">৳0</div>
+        <div class="hero-row">
+          <div><span class="hero-sub-label">মোট আয়</span><span class="hero-sub-val inc" id="sumIncome">৳0</span></div>
+          <div><span class="hero-sub-label">মোট খরচ</span><span class="hero-sub-val exp" id="sumExpense">৳0</span></div>
+          <div><span class="hero-sub-label">সঞ্চয়ের হার</span><span class="hero-sub-val" id="sumRate">0%</span></div>
+        </div>
+      </div>
+
+      <div class="today-strip">
+        <span class="today-title">আজকের হিসাব</span>
+        <div class="today-nums">
+          <span>আয় <b class="amt-income" id="todayIncome">৳0</b></span>
+          <span>খরচ <b class="amt-expense" id="todayExpense">৳0</b></span>
+          <span>নেট <b id="todayNet">৳0</b></span>
+        </div>
       </div>
 
       <div class="panel">
         <h2>সেকশন ওয়াইজ খরচ</h2>
-        <div id="bySection" class="bars"></div>
+        <div id="donutWrap"><p class="empty">কোনো খরচ নেই</p></div>
+      </div>
+
+      <div class="panel">
+        <div class="budget-head">
+          <h2 style="margin:0">মাসিক বাজেট</h2>
+          <button id="budgetEditBtn" class="ghost sm">সেট করুন</button>
+        </div>
+        <div id="budgetBody" style="margin-top:12px">
+          <p class="empty">বাজেট সেট করা নেই</p>
+        </div>
       </div>
 
       <div class="panel">
@@ -145,6 +178,38 @@
       <button class="navbtn" data-tab="list"><span>📋</span>লিস্ট</button>
     </nav>
 
+    <!-- CONFIRM SHEET -->
+    <div id="confirmSheet" class="sheet-backdrop" hidden>
+      <div class="sheet">
+        <div class="sheet-icon">🗑</div>
+        <h3>মুছে দিতে চান?</h3>
+        <p id="confirmText">এই এন্ট্রিটি চিরতরে মুছে যাবে।</p>
+        <div class="sheet-actions">
+          <button id="confirmCancel" class="ghost">বাতিল</button>
+          <button id="confirmOk" class="danger-btn">মুছে দিন</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BUDGET SHEET -->
+    <div id="budgetSheet" class="sheet-backdrop" hidden>
+      <div class="sheet">
+        <h3>মাসিক বাজেট সেট করুন</h3>
+        <p>মোট বাজেট দিলে ড্যাশবোর্ডে অগ্রগতি দেখাবে। সেকশন বাজেট দিলে ওই সেকশনের খরচ বাজেট ছাড়ালে সতর্ক দেখাবে।</p>
+        <div class="field">
+          <label for="budgetTotal">মোট মাসিক বাজেট (৳)</label>
+          <input type="number" id="budgetTotal" inputmode="decimal" min="0" placeholder="যেমন 25000" />
+        </div>
+        <p class="sheet-sub">সেকশন অনুযায়ী বাজেট (ঐচ্ছিক)</p>
+        <div id="budgetSections"></div>
+        <div class="sheet-actions">
+          <button id="budgetCancel" class="ghost">বাতিল</button>
+          <button id="budgetSave" class="primary-btn">সেভ করুন</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="offlineBar" class="offline-bar" hidden>📴 ইন্টারনেট নেই — সংযোগ পেলে আবার চেষ্টা করুন</div>
     <div id="toast" class="toast"></div>
   </div>
 
