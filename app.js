@@ -85,6 +85,15 @@ function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
+// বাংলা সংখ্যা/কমা/৳ সহ লিখলেও টাকার অংক পরিষ্কার করে (৫০০ → "500", ৳1,200.5 → "1200.5")
+function cleanAmt(v) {
+  let s = String(v ?? "").replace(/[০-৯]/g, (c) => String(BN_DIGITS.indexOf(c)));
+  s = s.replace(/[^0-9.\-]/g, "");
+  const firstDot = s.indexOf(".");
+  if (firstDot >= 0) s = s.slice(0, firstDot + 1) + s.slice(firstDot + 1).replace(/\./g, "");
+  if (s === "-" || s === ".") return "";
+  return s;
+}
 function debounce(fn, ms = 250) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 function buzz(ms = 8) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch {} }
 function toast(msg, type, action) {
@@ -164,6 +173,14 @@ $("#confirmCancel").addEventListener("click", () => resolveConfirm(false));
 $("#confirmSheet").addEventListener("click", (e) => { if (e.target.id === "confirmSheet") resolveConfirm(false); });
 $("#budgetSheet").addEventListener("click", (e) => { if (e.target.id === "budgetSheet") closeSheet("#budgetSheet"); });
 $("#budgetCancel").addEventListener("click", () => closeSheet("#budgetSheet"));
+
+// Escape কী চাপলে খোলা শিট বন্ধ হবে
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const cs = $("#confirmSheet"), bs = $("#budgetSheet");
+  if (cs && !cs.hidden) resolveConfirm(false);
+  else if (bs && !bs.hidden) closeSheet("#budgetSheet");
+});
 
 // ---------- period (দিন / মাস / রেঞ্জ) ----------
 function monthRangeOf(ym) {
@@ -431,7 +448,7 @@ function shopRowHtml(i) {
   return `<div class="shop-row${done && !added ? " done" : ""}${added ? " added" : ""}">
     <input type="checkbox" class="shop-check" data-shop-done="${i.id}" ${done ? "checked" : ""} ${added ? "disabled" : ""} aria-label="কেনা হয়েছে" />
     <span class="shop-name">${esc(i.item)}${i.qty ? ` <span class="row-sec">× ${esc(i.qty)}</span>` : ""}${added ? ' <span class="shop-added">খরচে ✓</span>' : ""}</span>
-    <input type="number" class="shop-price" inputmode="decimal" placeholder="৳" value="${Number(i.price) > 0 ? i.price : ""}" data-shop-price="${i.id}" ${added ? "disabled" : ""} aria-label="দাম" />
+    <input type="text" class="shop-price" inputmode="decimal" placeholder="৳" value="${Number(i.price) > 0 ? i.price : ""}" data-shop-price="${i.id}" ${added ? "disabled" : ""} aria-label="দাম" />
     <button class="del-btn" data-shop-del="${i.id}" title="মুছুন" aria-label="মুছুন">✕</button>
   </div>`;
 }
@@ -557,10 +574,11 @@ function renderDonut(rows) {
     const pct = Math.round((Number(r.total) / total) * 100);
     const b = Number(state.budget.sections[r.section] || 0);
     const over = b > 0 && Number(r.total) > b;
+    const warn = b > 0 && !over && Number(r.total) >= b * 0.9;
     return `<div class="legend-row">
       <span class="dot" style="background:${PALETTE[i % PALETTE.length]}"></span>
       <span class="legend-name">${secIcon(r.section)} ${esc(r.section)}</span>
-      <span class="legend-pct ${over ? "over" : ""}">${bnNum(pct)}%</span>
+      <span class="legend-pct ${over ? "over" : warn ? "warn" : ""}">${bnNum(pct)}%</span>
       <span class="legend-amt">${fmt(r.total)}${b > 0 ? ` <span class="legend-budget">/ ${fmt(b)}</span>` : ""}</span>
     </div>`;
   }).join("");
@@ -594,7 +612,7 @@ function renderBudget() {
         <span>খরচ <b>${fmt(spend)}</b> / বাজেট ${fmt(total)}</span>
         <span class="${over ? "amt-expense" : "amt-income"}"><b>${bnNum(Math.round((spend / total) * 100))}%</b>${over ? " · বেশি খরচ!" : ""}</span>
       </div>
-      <div class="budget-bar"><div class="budget-fill ${over ? "over" : ""}" style="width:${pct}%"></div></div>`;
+      <div class="budget-bar"><div class="budget-fill ${over ? "over" : spend / total >= 0.9 ? "warn" : ""}" style="width:${pct}%"></div></div>`;
   }
   if (total > 0 && state.rangeFrom === monthRangeOf(currentMonthKey(0)).from) {
     const now = new Date();
@@ -620,7 +638,7 @@ function renderBudget() {
       const over = s > b;
       return `<div class="budget-sec-row">
         <span class="legend-name">${secIcon(k)} ${esc(k)}</span>
-        <div class="budget-bar sm"><div class="budget-fill ${over ? "over" : ""}" style="width:${p}%"></div></div>
+        <div class="budget-bar sm"><div class="budget-fill ${over ? "over" : s / b >= 0.9 ? "warn" : ""}" style="width:${p}%"></div></div>
         <span class="legend-amt">${fmt(s)} / ${fmt(b)}</span>
       </div>`;
     }).join("") + "</div>";
@@ -666,7 +684,8 @@ function renderTrend(data) {
 function renderDaily(days) {
   const el = $("#dailyChart");
   const sub = $("#dailySub");
-  if (sub) sub.textContent = days.length ? `নির্বাচিত সময়কালের শেষ ${bnNum(days.length)} দিনের প্রতিদিনের আয়-খরচ` : "নির্বাচিত সময়কালের প্রতিদিনের আয়-খরচ";
+  const avgExp = days.length ? Math.round(days.reduce((s, d) => s + Number(d.expense || 0), 0) / days.length) : 0;
+  if (sub) sub.textContent = days.length ? `নির্বাচিত সময়কালের শেষ ${bnNum(days.length)} দিনের প্রতিদিনের আয়-খরচ · গড় দৈনিক খরচ ${fmt(avgExp)}` : "নির্বাচিত সময়কালের প্রতিদিনের আয়-খরচ";
   if (!days.length) { el.innerHTML = '<p class="empty">কোনো রেকর্ড নেই</p>'; return; }
   const max = Math.max(...days.flatMap((d) => [d.income, d.expense]), 1);
   el.innerHTML = days.map((d) => `
@@ -754,7 +773,7 @@ $("#txnForm").addEventListener("submit", async (e) => {
     type: $('input[name="type"]:checked').value,
     section: $("#section").value,
     category: $("#category").value,
-    amount: $("#amount").value,
+    amount: cleanAmt($("#amount").value),
     note: $("#note").value,
     txn_date: $("#txn_date").value,
   };
@@ -817,8 +836,8 @@ function resetForm() {
   if (last && TAXONOMY[last.type]) {
     $(`input[name="type"][value="${last.type}"]`).checked = true;
     fillSections(last.type, last.section);
-    if (last.category && categoriesFor(last.type, last.section).includes(last.category))
-      $("#category").value = last.category;
+    fillCategories(last.type, last.section, last.category || "");
+    if (last.category) $("#category").value = last.category;
   } else {
     $('input[name="type"][value="income"]').checked = true;
     fillSections("income");
@@ -861,8 +880,11 @@ $("#txnList").addEventListener("click", async (e) => {
   }
   if (edit) {
     try {
-      const row = await (await apiFetch(`/api/transactions?${rangeParams()}`)).json();
-      const item = row.find((x) => String(x.id) === edit.dataset.edit);
+      let item = (state.lastRows || []).find((x) => String(x.id) === edit.dataset.edit);
+      if (!item) {
+        const rows = await (await apiFetch(`/api/transactions?${rangeParams()}`)).json();
+        item = (Array.isArray(rows) ? rows : []).find((x) => String(x.id) === edit.dataset.edit);
+      }
       if (!item) return;
       state.editing = item.id;
       $("#formTitle").textContent = "এডিট করুন";
@@ -870,6 +892,7 @@ $("#txnList").addEventListener("click", async (e) => {
       $("#cancelEdit").hidden = false;
       $(`input[name="type"][value="${item.type}"]`).checked = true;
       fillSections(item.type, item.section);
+      fillCategories(item.type, item.section, item.category || "");
       $("#category").value = item.category || "";
       $("#amount").value = item.amount;
       $("#note").value = item.note || "";
@@ -917,7 +940,7 @@ $("#search").addEventListener("input", debounce((e) => { state.search = e.target
   const wrap = $("#budgetSections");
   if (!wrap) return;
   wrap.innerHTML = Object.keys(TAXONOMY.expense).map((s) =>
-    `<div class="field budget-sec-field"><label>${secIcon(s)} ${esc(s)}</label><input type="number" inputmode="decimal" min="0" placeholder="৳0" data-budget-sec="${esc(s)}"></div>`).join("");
+    `<div class="field budget-sec-field"><label>${secIcon(s)} ${esc(s)}</label><input type="text" inputmode="decimal" min="0" placeholder="৳0" data-budget-sec="${esc(s)}"></div>`).join("");
 })();
 
 $("#budgetEditBtn").addEventListener("click", () => {
@@ -930,11 +953,11 @@ $("#budgetEditBtn").addEventListener("click", () => {
 });
 
 $("#budgetSave").addEventListener("click", async () => {
-  const total = Number($("#budgetTotal").value || 0);
-  const goal = Number($("#goalInput").value || 0);
+  const total = Number(cleanAmt($("#budgetTotal").value) || 0);
+  const goal = Number(cleanAmt($("#goalInput").value) || 0);
   const secs = {};
   document.querySelectorAll("[data-budget-sec]").forEach((inp) => {
-    const v = Number(inp.value || 0);
+    const v = Number(cleanAmt(inp.value) || 0);
     if (v > 0) secs[inp.dataset.budgetSec] = v;
   });
   const btn = $("#budgetSave");
@@ -942,10 +965,11 @@ $("#budgetSave").addEventListener("click", async () => {
   try {
     const res = await apiFetch("/api/settings", {
       method: "PUT", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ monthly_budget: String(total || ""), section_budgets: JSON.stringify(secs) }),
+      body: JSON.stringify({ monthly_budget: String(total || ""), savings_goal: String(goal || ""), section_budgets: JSON.stringify(secs) }),
     });
     if (!res.ok) throw new Error("save failed");
     state.budget.total = total;
+    state.budget.goal = goal;
     state.budget.sections = secs;
     closeSheet("#budgetSheet");
     renderBudget();
@@ -977,7 +1001,7 @@ $("#exportBtn").addEventListener("click", async () => {
     const body = rows.map((r) =>
       [r.txn_date, r.type, r.section || "", r.category || "", r.amount, (r.note || "").replace(/,/g, " ")]
         .map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-    const blob = new Blob([head + body], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob(["\ufeff" + head + body], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     const f = state.rangeFrom, t = state.rangeTo;
@@ -997,7 +1021,7 @@ $("#amountChips").addEventListener("click", (e) => {
   const b = e.target.closest("[data-addamt]");
   if (!b) return;
   const inp = $("#amount");
-  inp.value = (Number(inp.value || 0) || 0) + (Number(b.dataset.addamt || 0) || 0);
+  inp.value = (Number(cleanAmt(inp.value) || 0) || 0) + (Number(b.dataset.addamt || 0) || 0);
   inp.focus();
 });
 
@@ -1005,6 +1029,15 @@ $("#amountChips").addEventListener("click", (e) => {
 $("#diaryDate").addEventListener("change", (e) => {
   if (e.target.value) { diaryDate = e.target.value; loadDiaryDay(); }
 });
+
+function setDiaryDate(d) {
+  diaryDate = d;
+  $("#diaryDate").value = d;
+  loadDiaryDay();
+}
+$("#diaryPrevBtn").addEventListener("click", () => setDiaryDate(addDays(diaryDate, -1)));
+$("#diaryNextBtn").addEventListener("click", () => setDiaryDate(addDays(diaryDate, 1)));
+$("#diaryTodayBtn").addEventListener("click", () => setDiaryDate(todayStr()));
 
 $("#mealSaveBtn").addEventListener("click", async () => {
   const btn = $("#mealSaveBtn");
@@ -1057,7 +1090,7 @@ $("#extraList").addEventListener("click", async (e) => {
 
 $("#bazarAddBtn").addEventListener("click", async () => {
   const item = $("#bazarItem").value.trim();
-  const price = Number($("#bazarPrice").value || 0);
+  const price = Number(cleanAmt($("#bazarPrice").value) || 0);
   if (!item) { $("#bazarMsg").textContent = "আইটেমের নাম লিখুন"; $("#bazarMsg").className = "form-msg err"; return; }
   if (!(price > 0)) { $("#bazarMsg").textContent = "দাম লিখুন"; $("#bazarMsg").className = "form-msg err"; return; }
   try {
@@ -1108,7 +1141,7 @@ $("#bazarLinkBtn").addEventListener("click", async () => {
 
 $("#saleAddBtn").addEventListener("click", async () => {
   const item = $("#saleItem").value.trim();
-  const amount = Number($("#saleAmount").value || 0);
+  const amount = Number(cleanAmt($("#saleAmount").value) || 0);
   if (!item) { $("#saleMsg").textContent = "বিক্রির জিনিসের নাম লিখুন"; $("#saleMsg").className = "form-msg err"; return; }
   if (!(amount > 0)) { $("#saleMsg").textContent = "কত টাকা পেয়েছেন লিখুন"; $("#saleMsg").className = "form-msg err"; return; }
   try {
@@ -1214,6 +1247,26 @@ $("#bnBtn").addEventListener("click", async () => {
 });
 
 // ---------- backup / restore ----------
+function renderBackupHint() {
+  const el = $("#backupHint");
+  if (!el) return;
+  let last = "";
+  try { last = localStorage.getItem("month_last_backup") || ""; } catch {}
+  if (!last) {
+    el.textContent = "⚠ এখনো কোনো ব্যাকআপ নেননি — ডেটা হারানোর ভয়ে একবার ব্যাকআপ নিয়ে রাখুন।";
+    el.className = "sheet-sub hint-warn";
+    return;
+  }
+  const days = Math.max(0, Math.round((Date.parse(todayStr()) - Date.parse(last)) / 86400000));
+  if (days > 21) {
+    el.textContent = `⚠ শেষ ব্যাকআপ ${bnNum(days)} দিন আগে নেওয়া হয়েছে — এখনই নতুন ব্যাকআপ নিন!`;
+    el.className = "sheet-sub hint-warn";
+  } else {
+    el.textContent = `শেষ ব্যাকআপ নিয়েছেন: ${fmtDateBn(last)} (${bnNum(days)} দিন আগে)`;
+    el.className = "sheet-sub";
+  }
+}
+
 $("#backupBtn").addEventListener("click", async () => {
   try {
     const data = await (await apiFetch("/api/backup")).json();
@@ -1222,6 +1275,8 @@ $("#backupBtn").addEventListener("click", async () => {
     a.href = URL.createObjectURL(blob);
     a.download = `month-backup-${todayStr()}.json`;
     a.click();
+    try { localStorage.setItem("month_last_backup", todayStr()); } catch {}
+    renderBackupHint();
     toast("ব্যাকআপ ডাউনলোড হয়েছে ✓");
   } catch { toast("ব্যাকআপ নেওয়া যায়নি", "err"); }
 });
@@ -1310,7 +1365,7 @@ $("#shopAddBtn").addEventListener("click", async () => {
   try {
     const res = await apiFetch("/api/shopping", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ date: diaryDate, item, qty: $("#shopQty").value, price: Number($("#shopPrice").value || 0) }),
+      body: JSON.stringify({ date: diaryDate, item, qty: $("#shopQty").value, price: Number(cleanAmt($("#shopPrice").value) || 0) }),
     });
     if (!res.ok) throw new Error("add failed");
     $("#shopItem").value = ""; $("#shopQty").value = ""; $("#shopPrice").value = "";
@@ -1325,7 +1380,7 @@ $("#shopList").addEventListener("change", async (e) => {
   const priceEl = e.target.closest("[data-shop-price]");
   let payload = null, id = null;
   if (doneEl) { id = doneEl.dataset.shopDone; payload = { done: doneEl.checked ? 1 : 0 }; }
-  else if (priceEl) { id = priceEl.dataset.shopPrice; payload = { price: Math.max(Number(priceEl.value || 0) || 0, 0) }; }
+  else if (priceEl) { id = priceEl.dataset.shopPrice; payload = { price: Math.max(Number(cleanAmt(priceEl.value) || 0) || 0, 0) }; }
   if (!id || !payload) return;
   try {
     await apiFetch(`/api/shopping/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -1376,6 +1431,7 @@ $("#shopExpenseBtn").addEventListener("click", async () => {
 applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 syncBnBtn();
 resetForm();
+renderBackupHint();
 { const r = monthRangeOf(currentMonthKey(0)); setRange(r.from, r.to, "month"); }
 $("#diaryDate").value = diaryDate;
 if (!getToken()) {
