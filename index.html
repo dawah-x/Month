@@ -70,7 +70,7 @@
       <div id="compareStrip" class="compare-strip" hidden></div>
 
       <div class="today-strip">
-        <span class="today-title">আজকের হিসাব</span>
+        <span class="today-title">আজকের হিসাব <small class="today-date" id="todayLabel"></small></span>
         <div class="today-nums">
           <span>আয় <b class="amt-income" id="todayIncome">৳0</b></span>
           <span>খরচ <b class="amt-expense" id="todayExpense">৳0</b></span>
@@ -96,6 +96,7 @@
 
       <div class="panel">
         <h2>সেকশন ওয়াইজ খরচ</h2>
+        <p class="panel-sub">কোন সেকশনে কত টাকা খরচ হলো</p>
         <div id="donutWrap"><p class="empty">কোনো খরচ নেই</p></div>
       </div>
 
@@ -144,6 +145,7 @@
     <section id="tab-add" class="tab">
       <div class="panel">
         <h2 id="formTitle">নতুন এন্ট্রি যোগ করুন</h2>
+        <p class="panel-sub">সেকশন ও ক্যাটাগরি বেছে টাকার পরিমাণ লিখুন — শেষবারের পছন্দ মনে রাখা হয়</p>
         <form id="txnForm" autocomplete="off">
           <input type="hidden" id="editId" />
           <div class="field">
@@ -184,9 +186,13 @@
 
     <!-- LIST -->
     <section id="tab-list" class="tab">
+      <div class="tab-head">
+        <h2>📋 হিসাবের তালিকা</h2>
+        <p id="listSub">লোড হচ্ছে…</p>
+      </div>
       <div class="panel">
         <div class="list-head">
-          <h2>দিন অনুযায়ী হিসাব</h2>
+          <span class="list-head-title">দিন অনুযায়ী সব লেনদেন</span>
           <span>
             <button id="printBtn" class="ghost sm">🖨 প্রিন্ট</button>
             <button id="exportBtn" class="ghost sm">CSV নামাও</button>
@@ -210,8 +216,13 @@
 
     <!-- DIARY: খাবার / বাজার / বিক্রয় -->
     <section id="tab-diary" class="tab">
+      <div class="tab-head">
+        <h2>🍽 ডায়েরি</h2>
+        <p>প্রতিদিনের খাবার, বাজার ও ঘরোয়া বিক্রয়ের পূর্ণ তালিকা</p>
+      </div>
       <div class="panel">
         <div class="list-head"><h2>🍽 খাবার ডায়েরি</h2></div>
+        <p class="panel-sub">প্রতিদিনের ৩ বেলার রান্না লিখে রাখুন — ড্যাশবোর্ডে আজকের মেনু দেখা যাবে</p>
         <div class="field">
           <label for="diaryDate">তারিখ</label>
           <input type="date" id="diaryDate" />
@@ -257,6 +268,8 @@
         </div>
         <button id="bazarLinkBtn" class="ghost" disabled>মোট টাকা খরচের হিসাবে যোগ করুন</button>
         <p class="sheet-sub" id="periodBazar" style="margin:10px 0 0"></p>
+        <div class="diary-sub-head">🧾 পুরো বাজারের তালিকা (নির্বাচিত সময়কাল)</div>
+        <div id="bazarHistory" class="mini-list"></div>
         <p class="form-msg" id="bazarMsg"></p>
       </div>
 
@@ -279,7 +292,8 @@
       </div>
 
       <div class="panel">
-        <h2>🗓 সাম্প্রতিক মেনু (গত ৭ দিন)</h2>
+        <h2>🗓 মেনুর পুরো তালিকা</h2>
+        <p class="panel-sub">উপরে নির্বাচিত সময়কালের সব দিনের মেনু — যেকোনো দিনে ক্লিক করলেই সেই দিনের ডায়েরি খুলবে</p>
         <div id="recentMeals" class="mini-list">
           <p class="empty">কোনো মেনু লেখা হয়নি</p>
         </div>
