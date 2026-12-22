@@ -196,3 +196,35 @@ td.num { text-align: right; white-space: nowrap; font-weight: 700; }
   opacity: 0; pointer-events: none; transition: .25s; z-index: 50; max-width: 90%;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Period bar (দিন / মাস / সব হিসাব) */
+.period-bar {
+  background: var(--panel); margin: 12px 14px 0; border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 12px 14px;
+}
+.period-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.pchip {
+  border: 1px solid var(--line); background: #f8fafc; color: var(--muted);
+  padding: 8px 14px; border-radius: 999px; font: inherit; font-size: 13px;
+  font-weight: 700; cursor: pointer;
+}
+.pchip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.period-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.period-dates label { font-size: 12px; color: var(--muted); display: block; }
+.period-dates input {
+  width: 100%; margin-top: 4px; padding: 9px 10px; border: 1px solid var(--line);
+  border-radius: 10px; font: inherit; font-size: 14px; background: #f8fafc;
+}
+.period-dates input:focus { outline: none; border-color: var(--accent); background: #fff; }
+.period-label { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: var(--accent); }
+
+/* Day-wise grouped list */
+.day-group { margin-bottom: 16px; }
+.day-group:last-child { margin-bottom: 0; }
+.day-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  flex-wrap: wrap; background: var(--accent-soft); border-radius: 10px;
+  padding: 8px 10px; margin-bottom: 2px;
+}
+.day-title { font-weight: 800; font-size: 14px; }
+.day-nums { font-size: 12px; color: var(--muted); }
