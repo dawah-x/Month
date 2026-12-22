@@ -48,6 +48,8 @@ const state = {
   budget: { total: 0, sections: {}, goal: 0 },
 };
 let diaryDate = todayStr();
+let knownToday = todayStr();
+let diaryFollowToday = true;
 
 function toMonthKey(d) { return d.toISOString().slice(0, 7); }
 function todayStr() { return new Date().toISOString().slice(0, 10); }
@@ -1060,6 +1062,7 @@ function syncDateUIs() {
 }
 function setDiaryDate(d) {
   diaryDate = d;
+  diaryFollowToday = d === todayStr();
   syncDateUIs();
   loadDiaryDay();
 }
@@ -1451,6 +1454,34 @@ $("#shopExpenseBtn").addEventListener("click", async () => {
     btn.disabled = false; btn.textContent = old;
   }
 });
+
+// ---------- দিন বদলালে অটো-আপডেট (মধ্যরাত রোলওভার) ----------
+function onDateRollover() {
+  const t = todayStr();
+  if (t === knownToday) return;
+  knownToday = t;
+  // ডায়েরি/বাজার "আজ" অনুসরণ করছিল হলে নতুন দিনে নিয়ে যান
+  if (diaryFollowToday) {
+    diaryDate = t;
+    syncDateUIs();
+    loadDiaryDay();
+  }
+  // নতুন এন্ট্রির ডিফল্ট তারিখ নতুন "আজ" করুন (এডিট চলাকালীন নয়)
+  if (!state.editing) $("#txn_date").value = t;
+  // চলমান প্রিসেট রেঞ্জ নতুন দিন অনুযায়ী রিফ্রেশ করুন
+  if (state.preset === "today") setRange(t, t, "today");
+  else if (state.preset === "week") setRange(addDays(t, -6), t, "week");
+  else if (state.preset === "month") { const r = monthRangeOf(currentMonthKey(0)); setRange(r.from, r.to, "month"); }
+  loadAll();
+}
+function scheduleMidnightCheck() {
+  const now = new Date();
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
+  setTimeout(() => { onDateRollover(); scheduleMidnightCheck(); }, Math.max(next - now, 1000));
+}
+scheduleMidnightCheck();
+setInterval(onDateRollover, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) onDateRollover(); });
 
 // ---------- init ----------
 applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
