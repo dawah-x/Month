@@ -100,6 +100,8 @@ async function handleTransactions(request, env, url) {
     if (section === "অন্যান্য") { sql += " AND (section = 'অন্যান্য' OR section IS NULL OR section = '')"; }
     else if (section) { sql += " AND section = ?"; params.push(section); }
     sql += " ORDER BY txn_date DESC, id DESC";
+    const limit = Math.min(Number(url.searchParams.get("limit")) || 0, 200);
+    if (limit > 0) sql += " LIMIT " + limit;
 
     const { results } = await db.prepare(sql).bind(...params).all();
     return json(request, results);

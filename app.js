@@ -7,7 +7,7 @@ const TOKEN_KEY = "month_token";
 // পরিবারের সব ইনকাম ও এক্সপেন্স সেকশন + ক্যাটাগরি
 const TAXONOMY = {
   income: {
-    "আয়ের উৎস": ["বেতন", "ব্যবসা", "ফ্রিল্যান্স", "বোনাস", "ভাড়া থেকে আয়", "সুদ/বিনিয়োগ", "ঘরোয়া বিক্রয়", "অনুদান/উপহার", "অন্যান্য আয়"],
+    "আয়ের উৎস": ["ব্যবসা", "ধার", "অন্যান্য উৎস"],
   },
   expense: {
     "খাদ্য": ["বাজার/কাঁচামাল", "রান্না", "বাইরে খাওয়া", "চা/নাস্তা", "দুধ/ডিম/মাংস", "ফলমূল"],
@@ -44,6 +44,7 @@ const state = {
   filterType: "", filterSection: "", search: "", editing: null,
   lastSummary: null,
   lastRows: [],
+  recentRows: [],
   budget: { total: 0, sections: {}, goal: 0 },
 };
 let diaryDate = todayStr();
@@ -105,7 +106,7 @@ function toast(msg, type, action) {
   }
   t.className = "toast" + (type === "err" ? " err" : "") + " show";
   clearTimeout(toast._timer);
-  toast._timer = setTimeout(() => t.classList.remove("show"), action ? 4200 : 2200);
+  toast._timer = setTimeout(() => t.classList.remove("show"), action ? (action.timeoutMs || 4200) : 2200);
 }
 function animateNum(el, to, format) {
   if (!el) return;
@@ -237,7 +238,9 @@ function fillSections(type, selected) {
 }
 function fillCategories(type, section, selected) {
   const sel = $("#category"); sel.innerHTML = "";
-  categoriesFor(type, section).forEach((c) => {
+  const cats = categoriesFor(type, section);
+  const list = selected && !cats.includes(selected) ? [...cats, selected] : cats;
+  list.forEach((c) => {
     const o = document.createElement("option"); o.value = c; o.textContent = c;
     if (c === selected) o.selected = true; sel.appendChild(o);
   });
@@ -247,7 +250,7 @@ function fillCategories(type, section, selected) {
 async function loadAll() {
   await Promise.all([
     loadSummary(), loadTrend(), loadTransactions(),
-    loadToday(), loadTodayMenu(), loadSettings(), loadSales(), loadPeriodBazar(), loadBazarHistory(), loadRecentMeals(),
+    loadToday(), loadTodayMenu(), loadSettings(), loadSales(), loadPeriodBazar(), loadBazarHistory(), loadRecentMeals(), loadRecentTxns(),
   ]);
   renderBudget();
   await loadCompare();
@@ -374,6 +377,25 @@ async function loadTransactions() {
     state.lastRows = rows;
     renderGrouped(rows);
   } catch (e) { console.error(e); }
+}
+
+async function loadRecentTxns() {
+  try {
+    const rows = await (await apiFetch("/api/transactions?limit=5")).json();
+    const el = $("#recentTxns");
+    if (!el) return;
+    state.recentRows = Array.isArray(rows) ? rows : [];
+    if (!state.recentRows.length) { el.innerHTML = '<p class="empty">এখনো কোনো এন্ট্রি যোগ হয়নি</p>'; return; }
+    el.innerHTML = state.recentRows.map(recentRowHtml).join("");
+  } catch (e) { console.error(e); }
+}
+
+function recentRowHtml(r) {
+  const inc = r.type === "income";
+  return `<div class="mini-row">
+    <span class="recent-txn-main"><b>${esc(r.category) || "—"}</b><br><span class="row-sec">${r.section ? `${secIcon(r.section)} ${esc(r.section)}` : "—"} · ${esc(fmtDateBn(r.txn_date))}${r.note ? ` · ${esc(r.note)}` : ""}</span></span>
+    <span><b class="${inc ? "amt-income" : "amt-expense"}">${inc ? "+" : "-"}${fmt(r.amount).slice(1)}</b> <button class="del-btn" data-recent-del="${r.id}" title="এন্ট্রি বাতিল করুন" aria-label="বাতিল করুন">✕</button></span>
+  </div>`;
 }
 
 // ---------- diary data ----------
@@ -710,8 +732,10 @@ $("#txnForm").addEventListener("submit", async (e) => {
     const res = await apiFetch(url, {
       method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
     });
-    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "সেভ ব্যর্থ");
-    msg.textContent = state.editing ? "আপডেট হয়েছে ✓" : "সফলভাবে সেভ হয়েছে ✓";
+    const created = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(created.error || "সেভ ব্যর্থ");
+    const wasEditing = !!state.editing;
+    msg.textContent = wasEditing ? "আপডেট হয়েছে ✓" : "সফলভাবে সেভ হয়েছে ✓";
     msg.className = "form-msg ok";
     buzz(15);
     if (!state.editing) {
@@ -724,6 +748,20 @@ $("#txnForm").addEventListener("submit", async (e) => {
     resetForm();
     await loadAll();
     document.querySelector('.navbtn[data-tab="dashboard"]').click();
+    if (!wasEditing && created && created.id) {
+      const newId = created.id;
+      toast("এন্ট্রি যোগ হয়েছে ✓", "", {
+        label: "🚫 বাতিল করুন",
+        timeoutMs: 8000,
+        onClick: async () => {
+          try {
+            const dr = await apiFetch(`/api/transactions/${newId}`, { method: "DELETE" });
+            if (dr.ok) { toast("ভুল এন্ট্রি বাতিল করা হয়েছে ✓"); buzz(20); await loadAll(); }
+            else toast("বাতিল করা যায়নি", "err");
+          } catch { /* 401 handled by apiFetch redirect */ }
+        },
+      });
+    }
   } catch (err) {
     msg.textContent = err.message === "unauthorized" ? "" : (err instanceof TypeError ? "ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করুন" : err.message);
     msg.className = "form-msg err";
@@ -1104,7 +1142,7 @@ const QUICK = [
   { label: "🚌 যাতায়াত", type: "expense", section: "যাতায়াত", category: "সিএনজি/রিক্সা/উবার" },
   { label: "💊 ওষুধ", type: "expense", section: "স্বাস্থ্য", category: "ওষুধ" },
   { label: "📱 রিচার্জ", type: "expense", section: "যোগাযোগ", category: "মোবাইল রিচার্জ" },
-  { label: "💼 বেতন", type: "income", section: "আয়ের উৎস", category: "বেতন" },
+  { label: "💼 ব্যবসা", type: "income", section: "আয়ের উৎস", category: "ব্যবসা" },
 ];
 (function buildQuickRow() {
   const wrap = $("#quickRow");
@@ -1198,6 +1236,38 @@ $("#copyYdayBtn").addEventListener("click", async () => {
       if (e.key === "Enter") { e.preventDefault(); $(btn).click(); }
     });
   });
+
+$("#recentTxns").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-recent-del]");
+  if (!b) return;
+  const row = (state.recentRows || []).find((x) => String(x.id) === b.dataset.recentDel) || null;
+  if (!(await askConfirm("এই এন্ট্রিটি বাতিল করা হবে?"))) return;
+  try {
+    const r = await apiFetch(`/api/transactions/${b.dataset.recentDel}`, { method: "DELETE" });
+    if (!r.ok) { toast("বাতিল করা যায়নি", "err"); return; }
+    buzz(25);
+    if (row) {
+      toast("এন্ট্রি বাতিল করা হয়েছে", "", {
+        label: "↩ আনডো",
+        onClick: async () => {
+          try {
+            const res = await apiFetch("/api/transactions", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                type: row.type, section: row.section || "", category: row.category || "",
+                amount: row.amount, note: row.note || "", txn_date: row.txn_date,
+              }),
+            });
+            if (res.ok) { toast("ফিরিয়ে আনা হয়েছে ✓"); await loadAll(); }
+            else toast("আনডো করা যায়নি", "err");
+          } catch { /* 401 handled by apiFetch redirect */ }
+        },
+      });
+    } else toast("এন্ট্রি বাতিল করা হয়েছে ✓");
+    await loadAll();
+  } catch { /* 401 handled by apiFetch redirect */ }
+});
+$("#recentAllBtn").addEventListener("click", () => document.querySelector('.navbtn[data-tab="list"]').click());
 
 // ---------- init ----------
 applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");

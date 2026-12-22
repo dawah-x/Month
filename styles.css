@@ -356,6 +356,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .amount-chips button:active { transform: scale(0.95); }
 [data-theme="dark"] .amount-chips button { background: #0d1526; }
 .budget-hint { font-size: 12px; color: var(--muted); margin: 9px 0 0; line-height: 1.5; }
+.recent-txn-main { line-height: 1.5; }
 
 /* ===== Dark mode ===== */
 [data-theme="dark"] {
