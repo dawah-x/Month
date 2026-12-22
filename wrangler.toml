@@ -6,7 +6,7 @@ compatibility_date = "2024-09-23"
 [[d1_databases]]
 binding = "DB"
 database_name = "monthly"
-database_id = "68f9955a-b75c-41fa-a6d6-6ebac7c93b59"
+database_id = "a45b1ea2-d0a1-4ade-bc02-362daa408520"
 migrations_dir = "migrations"
 
 # Static frontend (public/) served by the same Worker
