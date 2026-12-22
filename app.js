@@ -66,6 +66,16 @@ function addDays(dateStr, delta) {
   const [y, m, d] = dateStr.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + delta)).toISOString().slice(0, 10);
 }
+function weekdayBn(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"][new Date(y, m - 1, d).getDay()];
+}
+function dayLabel(iso) {
+  const t = todayStr();
+  if (iso === t) return "আজ";
+  if (iso === addDays(t, -1)) return "গতকাল";
+  return weekdayBn(iso);
+}
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -218,7 +228,7 @@ function fillCategories(type, section, selected) {
 async function loadAll() {
   await Promise.all([
     loadSummary(), loadTrend(), loadTransactions(),
-    loadToday(), loadTodayMenu(), loadSettings(), loadSales(), loadPeriodBazar(),
+    loadToday(), loadTodayMenu(), loadSettings(), loadSales(), loadPeriodBazar(), loadBazarHistory(), loadRecentMeals(),
   ]);
   renderBudget();
   await loadCompare();
@@ -243,6 +253,8 @@ async function loadSummary() {
 async function loadToday() {
   try {
     const t = todayStr();
+    const tl = $("#todayLabel");
+    if (tl) tl.textContent = `· ${weekdayBn(t)}, ${fmtDateBn(t)}`;
     const s = await (await apiFetch(`/api/summary?from=${t}&to=${t}`)).json();
     $("#todayIncome").textContent = fmt(s.income);
     $("#todayExpense").textContent = fmt(s.expense);
@@ -412,22 +424,39 @@ async function loadPeriodBazar() {
   } catch (e) { console.error(e); }
 }
 
+async function loadBazarHistory() {
+  try {
+    const rows = await (await apiFetch(`/api/bazar?${rangeParams()}`)).json();
+    const el = $("#bazarHistory");
+    if (!el) return;
+    if (!Array.isArray(rows) || !rows.length) { el.innerHTML = '<p class="empty">এই সময়কালে কোনো বাজার করা হয়নি</p>'; return; }
+    const byDate = new Map();
+    rows.forEach((r) => {
+      if (!byDate.has(r.date)) byDate.set(r.date, []);
+      byDate.get(r.date).push(r);
+    });
+    el.innerHTML = [...byDate.entries()].map(([date, items]) => {
+      const tot = items.reduce((s, i) => s + Number(i.price || 0), 0);
+      const lines = items.map((i) =>
+        `<div class="mini-row hist-row"><span>${esc(i.item)}${i.qty ? ` <span class="row-sec">× ${esc(i.qty)}</span>` : ""}</span><b>${fmt(i.price)}</b></div>`).join("");
+      return `<div class="hist-group"><div class="hist-head"><span>${esc(dayLabel(date))} · ${esc(fmtDateBn(date))}</span><b>${fmt(tot)}</b></div>${lines}</div>`;
+    }).join("");
+  } catch (e) { console.error(e); }
+}
+
 async function loadRecentMeals() {
   try {
-    const to = todayStr();
-    const d = new Date();
-    d.setDate(d.getDate() - 6);
-    const from = d.toISOString().slice(0, 10);
-    const rows = await (await apiFetch(`/api/meals?from=${from}&to=${to}`)).json();
+    const rows = await (await apiFetch(`/api/meals?${rangeParams()}`)).json();
     const el = $("#recentMeals");
-    const filled = rows.filter((r) => r.breakfast || r.lunch || r.dinner);
-    if (!filled.length) { el.innerHTML = '<p class="empty">গত ৭ দিনে কোনো মেনু লেখা হয়নি</p>'; return; }
+    const filled = (Array.isArray(rows) ? rows : []).filter((r) => r.breakfast || r.lunch || r.dinner || Number(r.extras_count || 0) > 0);
+    if (!filled.length) { el.innerHTML = '<p class="empty">এই সময়কালে কোনো মেনু লেখা হয়নি</p>'; return; }
     el.innerHTML = filled.map((r) => {
       const parts = [];
       if (r.breakfast) parts.push("সকাল: " + r.breakfast);
       if (r.lunch) parts.push("দুপুর: " + r.lunch);
       if (r.dinner) parts.push("রাত: " + r.dinner);
-      return `<button class="recent-row" data-meal-date="${esc(r.date)}"><span class="recent-date">${esc(fmtDateBn(r.date))}</span><span class="recent-text">${esc(parts.join(" · "))}</span></button>`;
+      if (Number(r.extras_count || 0) > 0) parts.push(`🍳 ${bnNum(r.extras_count)}টি অতিরিক্ত রান্না`);
+      return `<button class="recent-row" data-meal-date="${esc(r.date)}"><span class="recent-date">${esc(dayLabel(r.date))} · ${esc(fmtDateBn(r.date))}</span><span class="recent-text">${esc(parts.join(" · "))}</span></button>`;
     }).join("");
   } catch (e) { console.error(e); }
 }
@@ -568,14 +597,20 @@ function renderDaily(days) {
 function rowHtml(r) {
   const inc = r.type === "income";
   const sign = inc ? "+" : "-";
-  return `<tr data-id="${r.id}">
-    <td class="row-sec">${r.section ? `${secIcon(r.section)} ${esc(r.section)}` : "—"}</td>
-    <td>${esc(r.category) || "—"}<br><span class="row-sec">${esc(r.note) || ""}</span></td>
-    <td class="num ${inc ? "amt-income" : "amt-expense"}">${sign}${fmt(r.amount).slice(1)}</td>
-    <td class="num">
-      <button class="edit-btn" data-edit="${r.id}" title="এডিট">✎</button>
-      <button class="del-btn" data-del="${r.id}" title="মুছুন">✕</button>
-    </td></tr>`;
+  return `<div class="txn-row" data-id="${r.id}">
+    <span class="txn-ico ${inc ? "inc" : "exp"}">${inc ? "↙" : "↗"}</span>
+    <div class="txn-main">
+      <div class="txn-cat">${esc(r.category) || "—"}</div>
+      <div class="txn-meta">${r.section ? `${secIcon(r.section)} ${esc(r.section)}` : "—"}${r.note ? ` · ${esc(r.note)}` : ""}</div>
+    </div>
+    <div class="txn-side">
+      <div class="txn-amt ${inc ? "amt-income" : "amt-expense"}">${sign}${fmt(r.amount).slice(1)}</div>
+      <div class="txn-actions">
+        <button class="edit-btn" data-edit="${r.id}" title="এডিট" aria-label="এডিট">✎</button>
+        <button class="del-btn" data-del="${r.id}" title="মুছুন" aria-label="মুছুন">✕</button>
+      </div>
+    </div>
+  </div>`;
 }
 
 // প্রতিদিন আলাদা গ্রুপে লিস্ট (দিনের হেডারে ওই দিনের আয়/খরচ/নেট)
@@ -584,6 +619,8 @@ function renderGrouped(rows) {
   if (!rows.length) {
     wrap.innerHTML = '<p class="empty">কোনো রেকর্ড নেই</p>';
     $("#countLine").textContent = "";
+    const ls0 = $("#listSub");
+    if (ls0) ls0.textContent = `${periodLabelText()} · কোনো লেনদেন নেই`;
     return;
   }
   const groups = new Map();
@@ -598,19 +635,16 @@ function renderGrouped(rows) {
     const net = inc - exp;
     html += `<div class="day-group">
       <div class="day-head">
-        <span class="day-title">${esc(fmtDateBn(date))}</span>
+        <span class="day-title">${esc(dayLabel(date))}, ${esc(fmtDateBn(date))}</span>
         <span class="day-nums">আয় <span class="amt-income">${fmt(inc)}</span> · খরচ <span class="amt-expense">${fmt(exp)}</span> · নেট <span class="${net >= 0 ? "amt-income" : "amt-expense"}">${net >= 0 ? "+" : "-"}${fmt(Math.abs(net)).slice(1)}</span></span>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>সেকশন</th><th>ক্যাটাগরি</th><th class="num">পরিমাণ</th><th></th></tr></thead>
-          <tbody>${items.map(rowHtml).join("")}</tbody>
-        </table>
-      </div>
+      ${items.map(rowHtml).join("")}
     </div>`;
   });
   wrap.innerHTML = html;
   $("#countLine").textContent = `মোট ${bnNum(rows.length)} টি লেনদেন · ${bnNum(groups.size)} দিন`;
+  const ls = $("#listSub");
+  if (ls) ls.textContent = `${periodLabelText()} · মোট ${bnNum(rows.length)}টি লেনদেন (${bnNum(groups.size)} দিন)`;
 }
 
 // ---------- events ----------
@@ -621,7 +655,7 @@ document.querySelectorAll(".navbtn").forEach((b) =>
     b.classList.add("active");
     $("#tab-" + b.dataset.tab).classList.add("active");
     buzz(5);
-    if (b.dataset.tab === "diary") { loadDiaryDay(); loadRecentMeals(); }
+    if (b.dataset.tab === "diary") { loadDiaryDay(); loadRecentMeals(); loadBazarHistory(); loadPeriodBazar(); }
   }));
 
 $('input[name="type"]').addEventListener("change", (e) => fillSections(e.target.value));

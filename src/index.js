@@ -322,11 +322,11 @@ async function handleMeals(request, env, url) {
     }
     const from = url.searchParams.get("from") || "";
     const to = url.searchParams.get("to") || "";
-    let sql = "SELECT * FROM meals WHERE 1=1";
+    let sql = "SELECT meals.*, (SELECT COUNT(*) FROM extra_cooking e WHERE e.date = meals.date) AS extras_count FROM meals WHERE 1=1";
     const params = [];
     if (from) { sql += " AND date >= ?"; params.push(from); }
     if (to) { sql += " AND date <= ?"; params.push(to); }
-    sql += " ORDER BY date DESC LIMIT 60";
+    sql += " ORDER BY date DESC LIMIT 400";
     const { results } = await db.prepare(sql).bind(...params).all();
     return json(request, results);
   }
