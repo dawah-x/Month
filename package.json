@@ -11,6 +11,6 @@
     "db:migrate": "wrangler d1 migrations apply monthly"
   },
   "devDependencies": {
-    "wrangler": "^3.78.0"
+    "wrangler": "^4.177.0"
   }
 }
