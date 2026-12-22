@@ -36,6 +36,7 @@
       <div class="period-chips">
         <button class="pchip active" data-preset="month">এই মাস</button>
         <button class="pchip" data-preset="today">আজ</button>
+        <button class="pchip" data-preset="week">এই সপ্তাহ</button>
         <button class="pchip" data-preset="prevmonth">গত মাস</button>
         <button class="pchip" data-preset="all">সব হিসাব</button>
       </div>
@@ -127,6 +128,7 @@
 
       <div class="panel">
         <h2>দৈনিক ব্রেকডাউন</h2>
+        <p class="panel-sub" id="dailySub">নির্বাচিত সময়কালের প্রতিদিনের আয়-খরচ</p>
         <div id="dailyChart" class="chart"><p class="empty">কোনো রেকর্ড নেই</p></div>
       </div>
 
@@ -168,6 +170,12 @@
           <div class="field">
             <label for="amount">পরিমাণ (৳)</label>
             <input type="number" id="amount" step="0.01" min="0.01" placeholder="0.00" inputmode="decimal" required />
+            <div id="amountChips" class="amount-chips">
+              <button type="button" data-addamt="100">+৳100</button>
+              <button type="button" data-addamt="500">+৳500</button>
+              <button type="button" data-addamt="1000">+৳1000</button>
+              <button type="button" data-addamt="5000">+৳5000</button>
+            </div>
           </div>
           <div class="field">
             <label for="note">নোট (ঐচ্ছিক)</label>
@@ -229,22 +237,22 @@
         </div>
         <div class="field">
           <label for="mealBreakfast">🌅 সকালের খাবার</label>
-          <input type="text" id="mealBreakfast" placeholder="যেমন: রুটি, ডিম ভাজি, চা" />
+          <input type="text" id="mealBreakfast" list="mealSuggest" placeholder="যেমন: রুটি, ডিম ভাজি, চা" />
         </div>
         <div class="field">
           <label for="mealLunch">☀️ দুপুরের খাবার</label>
-          <input type="text" id="mealLunch" placeholder="যেমন: ভাত, ডাল, মুরগির তরকারি" />
+          <input type="text" id="mealLunch" list="mealSuggest" placeholder="যেমন: ভাত, ডাল, মুরগির তরকারি" />
         </div>
         <div class="field">
           <label for="mealDinner">🌙 রাতের খাবার</label>
-          <input type="text" id="mealDinner" placeholder="যেমন: ভাত, মাছ ভাজি" />
+          <input type="text" id="mealDinner" list="mealSuggest" placeholder="যেমন: ভাত, মাছ ভাজি" />
         </div>
         <button id="mealSaveBtn" class="primary-btn full">মেনু সেভ করুন</button>
         <button id="copyYdayBtn" class="ghost full-btn">📋 গতকালের মেনু কপি করুন</button>
         <p class="form-msg" id="mealMsg"></p>
         <div class="diary-sub-head">অতিরিক্ত রান্না (৩ বেলার বাইরে)</div>
         <div class="inline-add">
-          <input type="text" id="extraTitle" placeholder="যেমন: বিকেলে পিঠা বানানো" />
+          <input type="text" id="extraTitle" list="mealSuggest" placeholder="যেমন: বিকেলে পিঠা বানানো" />
           <button id="extraAddBtn" class="primary-btn sm">যোগ</button>
         </div>
         <div id="extraList" class="mini-list">
@@ -261,7 +269,7 @@
           <p class="empty">এই দিনে কোনো বাজার করা হয়নি</p>
         </div>
         <div class="bazar-add">
-          <input type="text" id="bazarItem" placeholder="আইটেম (যেমন: চাল)" />
+          <input type="text" id="bazarItem" list="bazarSuggest" placeholder="আইটেম (যেমন: চাল)" />
           <input type="text" id="bazarQty" placeholder="পরিমাণ (ঐচ্ছিক)" />
           <input type="number" id="bazarPrice" inputmode="decimal" placeholder="দাম ৳" />
           <button id="bazarAddBtn" class="primary-btn sm">যোগ</button>
@@ -344,6 +352,36 @@
     </div>
 
     <div id="offlineBar" class="offline-bar" hidden>📴 ইন্টারনেট নেই — সংযোগ পেলে আবার চেষ্টা করুন</div>
+
+    <datalist id="mealSuggest">
+      <option value="ভাত, ডাল ও সবজি"></option>
+      <option value="ভাত, ডাল, মাছ ভাজি"></option>
+      <option value="ভাত, মুরগির তরকারি"></option>
+      <option value="খিচুড়ি ও ডিম ভাজি"></option>
+      <option value="রুটি/পরোটা ও ডিম ভাজি"></option>
+      <option value="ভাত, মাংসের তরকারি"></option>
+      <option value="ভর্তা ও ডাল"></option>
+      <option value="নুডলস/পাস্তা"></option>
+      <option value="বিরিয়ানি"></option>
+      <option value="স্যুপ ও রুটি"></option>
+    </datalist>
+    <datalist id="bazarSuggest">
+      <option value="চাল"></option>
+      <option value="মসুর ডাল"></option>
+      <option value="সয়াবিন তেল"></option>
+      <option value="পেঁয়াজ"></option>
+      <option value="রসুন"></option>
+      <option value="আদা"></option>
+      <option value="কাঁচা মরিচ"></option>
+      <option value="ডিম"></option>
+      <option value="দুধ"></option>
+      <option value="মুরগির মাংস"></option>
+      <option value="মাছ"></option>
+      <option value="সবজি"></option>
+      <option value="লবণ"></option>
+      <option value="চিনি"></option>
+      <option value="আটা/ময়দা"></option>
+    </datalist>
     <div id="toast" class="toast"></div>
   </div>
 
