@@ -460,6 +460,19 @@ function renderShopping(s) {
   $("#shopTotal").textContent = fmt(s.ready_total || 0);
   if (!items.length) el.innerHTML = '<p class="empty">এখনো কোনো কেনাকাটার লিস্ট নেই — নিচে জিনিস যোগ করুন</p>';
   else el.innerHTML = items.map(shopRowHtml).join("");
+  const prog = $("#shopProgress");
+  if (prog) {
+    const bought = items.filter((i) => Number(i.done) === 1 && Number(i.transferred) !== 1).length;
+    const added = items.filter((i) => Number(i.transferred) === 1).length;
+    const left = Math.max(items.length - bought - added, 0);
+    prog.hidden = !items.length;
+    const bar = $("#shopProgressBar");
+    if (bar) bar.style.width = items.length ? `${((bought + added) / items.length) * 100}%` : "0%";
+    const pt = $("#shopProgressText");
+    if (pt) pt.textContent = items.length
+      ? `☑ ${bnNum(bought)}টি কেনা হয়েছে · ${bnNum(added)}টি খরচে গেছে · ${bnNum(left)}টি বাকি`
+      : "";
+  }
   const btn = $("#shopExpenseBtn");
   if (btn) {
     btn.disabled = !(Number(s.ready_total) > 0);
@@ -761,6 +774,7 @@ document.querySelectorAll(".navbtn").forEach((b) =>
     $("#tab-" + b.dataset.tab).classList.add("active");
     buzz(5);
     if (b.dataset.tab === "diary") { loadDiaryDay(); loadRecentMeals(); loadBazarHistory(); loadPeriodBazar(); }
+    if (b.dataset.tab === "bazar") { syncDateUIs(); loadBazarDay(); loadShopping(); loadBazarHistory(); loadPeriodBazar(); }
   }));
 
 document.querySelectorAll('input[name="type"]').forEach((r) => r.addEventListener("change", (e) => fillSections(e.target.value)));
@@ -1027,12 +1041,26 @@ $("#amountChips").addEventListener("click", (e) => {
 
 // ---------- diary events ----------
 $("#diaryDate").addEventListener("change", (e) => {
-  if (e.target.value) { diaryDate = e.target.value; loadDiaryDay(); }
+  if (e.target.value) setDiaryDate(e.target.value);
 });
+$("#bazarDate").addEventListener("change", (e) => {
+  if (e.target.value) setDiaryDate(e.target.value);
+});
+$("#bazarPrevBtn").addEventListener("click", () => setDiaryDate(addDays(diaryDate, -1)));
+$("#bazarNextBtn").addEventListener("click", () => setDiaryDate(addDays(diaryDate, 1)));
+$("#bazarTodayBtn").addEventListener("click", () => setDiaryDate(todayStr()));
 
+function syncDateUIs() {
+  const dd = $("#diaryDate");
+  if (dd) dd.value = diaryDate;
+  const bd = $("#bazarDate");
+  if (bd) bd.value = diaryDate;
+  const bl = $("#bazarDateLabel");
+  if (bl) bl.textContent = `${dayLabel(diaryDate)}, ${fmtDateBn(diaryDate)}`;
+}
 function setDiaryDate(d) {
   diaryDate = d;
-  $("#diaryDate").value = d;
+  syncDateUIs();
   loadDiaryDay();
 }
 $("#diaryPrevBtn").addEventListener("click", () => setDiaryDate(addDays(diaryDate, -1)));
@@ -1178,14 +1206,11 @@ $("#salesList").addEventListener("click", async (e) => {
 $("#recentMeals").addEventListener("click", (e) => {
   const row = e.target.closest("[data-meal-date]");
   if (!row) return;
-  diaryDate = row.dataset.mealDate;
-  $("#diaryDate").value = diaryDate;
-  loadDiaryDay();
+  setDiaryDate(row.dataset.mealDate);
 });
 
 $("#menuEditBtn").addEventListener("click", () => {
-  diaryDate = todayStr();
-  $("#diaryDate").value = diaryDate;
+  setDiaryDate(todayStr());
   document.querySelector('.navbtn[data-tab="diary"]').click();
 });
 
@@ -1434,6 +1459,7 @@ resetForm();
 renderBackupHint();
 { const r = monthRangeOf(currentMonthKey(0)); setRange(r.from, r.to, "month"); }
 $("#diaryDate").value = diaryDate;
+syncDateUIs();
 if (!getToken()) {
   // পাসওয়ার্ড গেট: টোকেন না থাকলে লগইন পেজে পাঠাও
   location.replace("./login.html");
@@ -1442,6 +1468,7 @@ if (!getToken()) {
   if (location.hash === "#add") document.querySelector('.navbtn[data-tab="add"]').click();
   else if (location.hash === "#list") document.querySelector('.navbtn[data-tab="list"]').click();
   else if (location.hash === "#diary") document.querySelector('.navbtn[data-tab="diary"]').click();
+  else if (location.hash === "#bazar") document.querySelector('.navbtn[data-tab="bazar"]').click();
   if (location.hash) history.replaceState(null, "", location.pathname);
 }
 
