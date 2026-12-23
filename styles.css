@@ -935,5 +935,31 @@ html[data-accent="pink"] .hero { background: linear-gradient(135deg, #db2777, #9
   .install-btn { font-size: 12px; padding: 6px 10px; }
 }
 
+/* ===== v30: ডানদিকে overflow ঠিক করা — সব লেখা/গ্রিড স্ক্রিনের ভিতরে ===== */
+html, body { overflow-x: clip; }
+.period-dates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.period-dates label, .period-dates input { min-width: 0; }
+.month-nav { display: flex; width: 100%; margin: 4px 0 0; }
+.month-nav input[type="month"] { flex: 1 1 0; width: auto; min-width: 0; }
+.month-nav button { flex: 0 0 auto; }
+.period-label { overflow-wrap: anywhere; }
+.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 481px) {
+  .bazar-add { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .bazar-add.sales-add { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); }
+}
+.legend-row { grid-template-columns: 14px minmax(0, 1fr) auto auto; }
+.legend-name { min-width: 0; }
+.topcat-row { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; }
+.hero-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hero-sub-val, .hero-balance { overflow-wrap: anywhere; }
+.mini-row > span:first-child, .recent-txn-main { min-width: 0; overflow-wrap: anywhere; }
+.shop-name { min-width: 0; overflow-wrap: anywhere; }
+.day-nums { overflow-wrap: anywhere; }
+img, svg { max-width: 100%; }
+.topbar > div { min-width: 0; }
+.topbar h1, .topbar p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+
 
 
