@@ -228,8 +228,7 @@ $("#drawerBackdrop").addEventListener("click", closeDrawer);
 document.querySelectorAll(".drawer-item").forEach((it) =>
   it.addEventListener("click", () => {
     closeDrawer();
-    const nb = document.querySelector(`.navbtn[data-tab="${it.dataset.tab}"]`);
-    if (nb) nb.click();
+    activateTab(it.dataset.tab);
   }));
 
 // ---------- period (দিন / মাস / রেঞ্জ) ----------
@@ -972,18 +971,16 @@ function renderGrouped(rows) {
 }
 
 // ---------- events ----------
-document.querySelectorAll(".navbtn").forEach((b) =>
-  b.addEventListener("click", () => {
-    document.querySelectorAll(".navbtn").forEach((x) => x.classList.remove("active"));
-    document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
-    b.classList.add("active");
-    $("#tab-" + b.dataset.tab).classList.add("active");
-    syncDrawerActive(b.dataset.tab);
-    buzz(5);
-    if (b.dataset.tab === "diary") { loadDiaryDay(); loadRecentMeals(); loadBazarHistory(); loadPeriodBazar(); }
-    if (b.dataset.tab === "bazar") { syncDateUIs(); loadBazarDay(); loadShopping(); loadBazarHistory(); loadPeriodBazar(); }
-    if (b.dataset.tab === "loans") loadLoans();
-  }));
+function activateTab(tab) {
+  document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+  const sec = $("#tab-" + tab);
+  if (sec) sec.classList.add("active");
+  syncDrawerActive(tab);
+  buzz(5);
+  if (tab === "diary") { loadDiaryDay(); loadRecentMeals(); loadBazarHistory(); loadPeriodBazar(); }
+  if (tab === "bazar") { syncDateUIs(); loadBazarDay(); loadShopping(); loadBazarHistory(); loadPeriodBazar(); }
+  if (tab === "loans") loadLoans();
+}
 
 document.querySelectorAll('input[name="type"]').forEach((r) => r.addEventListener("change", (e) => fillSections(e.target.value)));
 $("#section").addEventListener("change", (e) => fillCategories($('input[name="type"]:checked').value, e.target.value));
@@ -1023,7 +1020,7 @@ $("#txnForm").addEventListener("submit", async (e) => {
     }
     resetForm();
     await loadAll();
-    document.querySelector('.navbtn[data-tab="dashboard"]').click();
+    activateTab("dashboard");
     if (!wasEditing && created && created.id) {
       const newId = created.id;
       toast("এন্ট্রি যোগ হয়েছে ✓", "", {
@@ -1119,7 +1116,7 @@ $("#txnList").addEventListener("click", async (e) => {
       $("#amount").value = item.amount;
       $("#note").value = item.note || "";
       $("#txn_date").value = item.txn_date;
-      document.querySelector('.navbtn[data-tab="add"]').click();
+      activateTab("add");
     } catch { /* 401 handled by apiFetch redirect */ }
   }
 });
@@ -1420,7 +1417,7 @@ $("#recentMeals").addEventListener("click", (e) => {
 
 $("#menuEditBtn").addEventListener("click", () => {
   setDiaryDate(todayStr());
-  document.querySelector('.navbtn[data-tab="diary"]').click();
+  activateTab("diary");
 });
 
 // first-run tip
@@ -1459,7 +1456,7 @@ $("#quickRow").addEventListener("click", (e) => {
   $(`input[name="type"][value="${q.type}"]`).checked = true;
   fillSections(q.type, q.section);
   if (categoriesFor(q.type, q.section).includes(q.category)) $("#category").value = q.category;
-  document.querySelector('.navbtn[data-tab="add"]').click();
+  activateTab("add");
   setTimeout(() => $("#amount").focus(), 60);
 });
 
@@ -1636,7 +1633,7 @@ $("#recentTxns").addEventListener("click", async (e) => {
     await loadAll();
   } catch { /* 401 handled by apiFetch redirect */ }
 });
-$("#recentAllBtn").addEventListener("click", () => document.querySelector('.navbtn[data-tab="list"]').click());
+$("#recentAllBtn").addEventListener("click", () => activateTab("list"));
 
 $("#shopAddBtn").addEventListener("click", async () => {
   const item = $("#shopItem").value.trim();
@@ -1815,11 +1812,9 @@ if (!getToken()) {
   location.replace("./login.html");
 } else {
   loadAll();
-  if (location.hash === "#add") document.querySelector('.navbtn[data-tab="add"]').click();
-  else if (location.hash === "#list") document.querySelector('.navbtn[data-tab="list"]').click();
-  else if (location.hash === "#diary") document.querySelector('.navbtn[data-tab="diary"]').click();
-  else if (location.hash === "#bazar") document.querySelector('.navbtn[data-tab="bazar"]').click();
-  else if (location.hash === "#loans") document.querySelector('.navbtn[data-tab="loans"]').click();
+  const HASH_TABS = { "#add": "add", "#list": "list", "#diary": "diary", "#bazar": "bazar", "#loans": "loans" };
+  const hashTab = HASH_TABS[location.hash];
+  if (hashTab) activateTab(hashTab);
   if (location.hash) history.replaceState(null, "", location.pathname);
 }
 

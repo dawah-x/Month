@@ -1,4 +1,4 @@
-const CACHE = "month-v20";
+const CACHE = "month-v21";
 const SHELL = [
   "./", "./index.html", "./login.html", "./styles.css", "./app.js",
   "./manifest.json", "./icon.svg", "./favicon.svg",
