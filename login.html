@@ -16,16 +16,17 @@
       --spring: cubic-bezier(.34, 1.56, .64, 1);
       --ease-out: cubic-bezier(.22, .9, .32, 1);
     }
-    html, body { height: 100%; }
+    html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
     body {
-      min-height: 100vh; min-height: 100svh;
-      overflow-x: clip;
+      position: fixed; inset: 0;
+      overflow: hidden;
       overscroll-behavior: none;
+      touch-action: none;
       -webkit-tap-highlight-color: transparent;
       font-family: system-ui, "Hind Siliguri", "SolaimanLipi", sans-serif;
       color: var(--ink);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 20px; padding: 24px 18px; position: relative;
+      gap: 20px; padding: 24px 18px;
       background: #0f172a;
     }
 
@@ -261,6 +262,24 @@
       .card { padding-top: 20px; }
     }
 
+    /* ===== v34: লক স্ক্রিন fixed (স্ক্রল/বাউন্স পুরোপুরি বন্ধ) + টাইপিংয়ের সময় অ্যানিমেশন pause ===== */
+    /* পাসওয়ার্ড ফিল্ডে ফোকাস থাকলে সব ambient অ্যানিমেশন থামে — টাইপ করা একদম মসৃণ, ফিল্ডও নড়ে না */
+    body:focus-within .bg, body:focus-within .orb, body:focus-within .aurora,
+    body:focus-within .bubbles span, body:focus-within .stars span,
+    body:focus-within .card::before, body:focus-within .card::after,
+    body:focus-within .coin, body:focus-within .lock, body:focus-within .logo-ring,
+    body:focus-within .spark, body:focus-within .shoot { animation-play-state: paused; }
+    /* ছোট/ল্যান্ডস্কেপ স্ক্রিন: ঘড়ি লুকিয়ে কম্প্যাক্ট (কীবোর্ড খোলা অবস্থাতেও বাটন দেখা যায়) */
+    @media (max-height: 480px) {
+      .clock { display: none; }
+      body { gap: 8px; padding: 12px 16px; }
+      .card { padding: 16px 20px 12px; }
+      .logo-ring { width: 52px; height: 52px; }
+      .logo-ring .coin { font-size: 21px; }
+      .lock { width: 42px; height: 42px; }
+      h1 { font-size: 22px; margin-top: 6px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: .01ms !important; animation-iteration-count: 1 !important;
@@ -310,7 +329,7 @@
       <form id="loginForm" style="--i:5; --z:18px">
         <div class="input-wrap">
           <span class="fld-icon" aria-hidden="true">🔐</span>
-          <input type="password" id="password" placeholder="পাসওয়ার্ড লিখুন" autocomplete="current-password" />
+          <input type="password" id="password" placeholder="পাসওয়ার্ড লিখুন" autocomplete="current-password" enterkeyhint="go" />
           <button type="button" class="eye-btn" id="eyeBtn" aria-label="পাসওয়ার্ড দেখুন বা লুকান">👁</button>
         </div>
         <button type="submit" id="btn">🔓 ঢুকুন</button>
@@ -383,6 +402,8 @@
       window.addEventListener("pointermove", (e) => {
         // v33: টাচ/পেন নয় — শুধু মাউসে tilt (টাচ করলে কার্ড সরে গিয়ে mistap হতো এড়াতে)
         if (e.pointerType && e.pointerType !== "mouse") return;
+        // v34: পাসওয়ার্ড ফোকাস থাকলে কার্ডের ওপরে মাউস থাকলে tilt বন্ধ — টাইপ/ক্লিকের জায়গা একদম স্থির
+        try { const ae = document.activeElement; if (ae && ae.id === "password" && e.target && e.target.closest && e.target.closest("#card")) return; } catch (err) {}
         if (document.body.classList.contains("success") || document.body.classList.contains("unlocking")) return;
         tx = e.clientX / window.innerWidth - 0.5;
         ty = e.clientY / window.innerHeight - 0.5;
