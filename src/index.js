@@ -79,6 +79,7 @@ function validateTransaction(body) {
       section: (body?.section || "").trim() || null,
       category: (body?.category || "").trim() || null,
       note: (body?.note || "").trim() || null,
+      person: (body?.person || "").trim().slice(0, 30) || null,
       txn_date,
     },
   };
@@ -90,6 +91,9 @@ async function ensureV26Columns(db) {
     const t = await db.prepare("PRAGMA table_info(transactions)").all();
     if (!(t.results || []).some((c) => c.name === "deleted_at")) {
       await db.prepare("ALTER TABLE transactions ADD COLUMN deleted_at TEXT").run();
+    }
+    if (!(t.results || []).some((c) => c.name === "person")) {
+      await db.prepare("ALTER TABLE transactions ADD COLUMN person TEXT").run();
     }
   } catch {}
   try {
@@ -118,6 +122,8 @@ async function handleTransactions(request, env, url) {
     if (section === "অন্যান্য") { sql += " AND (section = 'অন্যান্য' OR section IS NULL OR section = '')"; }
     else if (section) { sql += " AND section = ?"; params.push(section); }
     if (note) { sql += " AND note = ?"; params.push(note); }
+    const person = url.searchParams.get("person");
+    if (person) { sql += " AND person = ?"; params.push(person); }
     sql += " ORDER BY txn_date DESC, id DESC";
     const limit = Math.min(Number(url.searchParams.get("limit")) || 0, 200);
     if (limit > 0) sql += " LIMIT " + limit;
@@ -135,9 +141,9 @@ async function handleTransactions(request, env, url) {
 
     const info = await db
       .prepare(
-        "INSERT INTO transactions (type, amount, section, category, note, txn_date) VALUES (?, ?, ?, ?, ?, ?)"
+        "INSERT INTO transactions (type, amount, section, category, note, person, txn_date) VALUES (?, ?, ?, ?, ?, ?, ?)"
       )
-      .bind(value.type, value.amount, value.section, value.category, value.note, value.txn_date)
+      .bind(value.type, value.amount, value.section, value.category, value.note, value.person, value.txn_date)
       .run();
 
     return json(request, { id: info.meta.last_row_id, ...value }, { status: 201 });
@@ -172,9 +178,9 @@ async function handleTransactionById(request, env, id) {
 
     const info = await db
       .prepare(
-        "UPDATE transactions SET type=?, amount=?, section=?, category=?, note=?, txn_date=? WHERE id=? AND deleted_at IS NULL"
+        "UPDATE transactions SET type=?, amount=?, section=?, category=?, note=?, person=?, txn_date=? WHERE id=? AND deleted_at IS NULL"
       )
-      .bind(value.type, value.amount, value.section, value.category, value.note, value.txn_date, nid)
+      .bind(value.type, value.amount, value.section, value.category, value.note, value.person, value.txn_date, nid)
       .run();
     if (info.meta.changes === 0) return json(request, { error: "রেকর্ড পাওয়া যায়নি" }, { status: 404 });
     return json(request, { id: nid, ...value });
@@ -680,8 +686,8 @@ async function handleImport(request, env) {
     const { errors, value } = validateTransaction(r);
     if (errors.length) { skipped++; continue; }
     stmts.push(
-      db.prepare("INSERT INTO transactions (id, type, amount, section, category, note, txn_date) VALUES (?, ?, ?, ?, ?, ?, ?)")
-        .bind(numOrNull(r.id), value.type, value.amount, value.section, value.category, value.note, value.txn_date)
+      db.prepare("INSERT INTO transactions (id, type, amount, section, category, note, person, txn_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(numOrNull(r.id), value.type, value.amount, value.section, value.category, value.note, value.person, value.txn_date)
     );
     counts.transactions++;
   }

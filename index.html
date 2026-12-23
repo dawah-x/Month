@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <title>মাস — টাকা পয়সার হিসাব</title>
-  <link rel="stylesheet" href="./styles.css?v=26" />
+  <link rel="stylesheet" href="./styles.css?v=27" />
 </head>
 <body>
   <div class="app">
@@ -26,6 +26,7 @@
       </div>
       <div class="topbar-actions">
         <button id="installBtn" class="install-btn" hidden>⬇ অ্যাপ নামান</button>
+        <button id="easyBtn" class="icon-btn" title="সহজ মোড (বড় লেখা ও বড় বাটন)">A+</button>
         <button id="bnBtn" class="icon-btn bn-btn" title="বাংলা সংখ্যা চালু/বন্ধ">123</button>
         <button id="themeBtn" class="icon-btn" title="ডার্ক মোড">🌙</button>
         <button id="logoutBtn" class="icon-btn" title="লগআউট">⎋</button>
@@ -52,6 +53,14 @@
         <button class="drawer-item" data-tab="bazar"><span class="drawer-ico">🧾</span><span class="drawer-txt"><b>বাজারের লিস্ট</b><small>কেনাকাটার লিস্ট ও বাজারের হিসাব</small></span></button>
         <button class="drawer-item" data-tab="loans"><span class="drawer-ico">💳</span><span class="drawer-txt"><b>ধার-দেনা</b><small>কার কাছে কত পাওনা ও দেনা</small></span><span class="drawer-badge" id="loanBadge" hidden>০</span></button>
       </nav>
+      <div class="accent-picker">
+        <span>🎨 অ্যাপের রঙ</span>
+        <button type="button" class="accent-dot" data-accent="indigo" style="--dot:#4f46e5" aria-label="নীল-বেগুনি"></button>
+        <button type="button" class="accent-dot" data-accent="green" style="--dot:#059669" aria-label="সবুজ"></button>
+        <button type="button" class="accent-dot" data-accent="blue" style="--dot:#0284c7" aria-label="নীল"></button>
+        <button type="button" class="accent-dot" data-accent="orange" style="--dot:#ea580c" aria-label="কমলা"></button>
+        <button type="button" class="accent-dot" data-accent="pink" style="--dot:#db2777" aria-label="গোলাপি"></button>
+      </div>
       <div class="panel opening-panel">
         <h2>🏦 আগের সঞ্চয় যোগ করুন</h2>
         <p class="panel-sub">অ্যাপের আগের জমানো টাকা একবারে যোগ করুন — মোট ব্যালেন্সে যুক্ত হয়ে যাবে।</p>
@@ -77,7 +86,7 @@
       </div>
       <div class="period-dates">
         <label>এক দিনের হিসাব<input type="date" id="dayPicker" /></label>
-        <label>মাস বেছে নিন<input type="month" id="monthPicker" /></label>
+        <label>মাস বেছে নিন<span class="month-nav"><button type="button" id="monthPrevBtn" class="ghost sm" aria-label="আগের মাস">◀</button><input type="month" id="monthPicker" /><button type="button" id="monthNextBtn" class="ghost sm" aria-label="পরের মাস">▶</button></span></label>
       </div>
       <p class="period-label" id="periodLabel">—</p>
     </div>
@@ -112,6 +121,7 @@
 
       <div id="compareStrip" class="compare-strip" hidden></div>
       <div id="insightLine" class="insight-line" hidden></div>
+      <button type="button" id="dueTodayLine" class="due-line" hidden></button>
 
       <div class="today-strip">
         <span class="today-title">আজকের হিসাব <small class="today-date" id="todayLabel"></small></span>
@@ -223,6 +233,7 @@
           <div class="field">
             <label for="amount">পরিমাণ (৳)</label>
             <input type="text" id="amount" placeholder="0.00" inputmode="decimal" required />
+            <button type="button" id="voiceBtn" class="voice-btn" title="কথা বলে এন্ট্রি লিখুন">🎤 কথা বলে লিখুন</button>
             <div id="amountChips" class="amount-chips">
               <button type="button" data-addamt="100">+৳100</button>
               <button type="button" data-addamt="500">+৳500</button>
@@ -235,9 +246,15 @@
             <input type="text" id="note" placeholder="বিবরণ" />
           </div>
           <div class="field">
+            <label for="txnPerson">কার জন্য (ঐচ্ছিক)</label>
+            <input type="text" id="txnPerson" list="personSuggest" placeholder="যেমন: বাবা, মা, আমি" autocomplete="off" />
+            <datalist id="personSuggest"></datalist>
+          </div>
+          <div class="field">
             <label for="txn_date">তারিখ</label>
             <input type="date" id="txn_date" required />
           </div>
+          <label class="stay-label"><input type="checkbox" id="stayForm" /> সেভের পর ফর্মে থাকুন (পরপর অনেক এন্ট্রির জন্য)</label>
           <button type="submit" id="submitBtn">সেভ করুন</button>
           <button type="button" id="cancelEdit" class="ghost" hidden>বাতিল</button>
           <p class="form-msg" id="formMsg"></p>
@@ -266,6 +283,7 @@
             <option value="expense">খরচ</option>
           </select>
           <select id="filterSection"><option value="">সব সেকশন</option></select>
+          <select id="filterPerson"><option value="">সবার জন্য</option></select>
           <input type="search" id="search" placeholder="খুঁজুন..." />
         </div>
         <div id="txnList">
@@ -403,6 +421,7 @@
         </div>
         <div id="shopQuickChips" class="shop-quick-chips"></div>
         <button id="shopExpenseBtn" class="primary-btn full" style="margin-top:12px" disabled>☑ কেনা জিনিস খরচে যুক্ত করুন</button>
+        <button id="shopShareBtn" class="ghost full-btn" style="margin-top:8px">📤 লিস্ট পাঠান (শেয়ার)</button>
         <button id="shopCopyPrevBtn" class="ghost full-btn" style="margin-top:8px">📋 আগের বাকি জিনিস আজকের লিস্টে নিন</button>
         <p class="form-msg" id="shopMsg"></p>
       </div>
@@ -537,6 +556,7 @@
     <div id="toast" class="toast"></div>
   </div>
 
-  <script src="./app.js?v=26"></script>
+  <button id="topBtn" class="top-btn" hidden aria-label="উপরে যান">↑</button>
+  <script src="./app.js?v=27"></script>
 </body>
 </html>

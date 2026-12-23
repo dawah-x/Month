@@ -892,4 +892,57 @@ html { scroll-behavior: smooth; }
 .bazar-target { margin-top: 10px; display: grid; gap: 6px; }
 #bazarTargetBar.over { background: var(--expense); }
 
+/* ===== v27: সহজ মোড, রঙের থিম, ভয়েস ও নতুন অপশন ===== */
+/* সহজ মোড — বড় লেখা ও বড় বাটন */
+body.easy-mode { font-size: 18px; }
+body.easy-mode .panel { padding: 20px; }
+body.easy-mode .panel-sub, body.easy-mode .row-sec, body.easy-mode .sheet-sub { font-size: 15.5px; }
+body.easy-mode input, body.easy-mode select, body.easy-mode textarea { font-size: 18px; min-height: 54px; }
+body.easy-mode .primary-btn, body.easy-mode .ghost, body.easy-mode .danger-btn { min-height: 52px; font-size: 17px; }
+body.easy-mode .icon-btn, body.easy-mode .del-btn, body.easy-mode .edit-btn, body.easy-mode .repeat-btn, body.easy-mode .menu-btn { min-width: 44px; min-height: 44px; }
+body.easy-mode .drawer-item { padding: 16px 14px; }
+body.easy-mode .drawer-item small { font-size: 13.5px; }
+body.easy-mode .mini-row { font-size: 16.5px; padding: 12px 4px; }
+body.easy-mode .hero-balance { font-size: 42px; }
+body.easy-mode .tab-head h2 { font-size: 24px; }
+body.easy-mode .quick-chip { font-size: 16px; padding: 12px 16px; }
+body.easy-mode .txn-cat { font-size: 17px; }
+body.easy-mode .txn-meta { font-size: 14.5px; }
+#easyBtn.active { background: var(--accent-soft); color: var(--accent); }
+/* রঙের থিম */
+html[data-accent="green"] { --accent: #059669; --accent-soft: rgba(5, 150, 105, .12); }
+html[data-accent="blue"] { --accent: #0284c7; --accent-soft: rgba(2, 132, 199, .12); }
+html[data-accent="orange"] { --accent: #ea580c; --accent-soft: rgba(234, 88, 12, .12); }
+html[data-accent="pink"] { --accent: #db2777; --accent-soft: rgba(219, 39, 119, .12); }
+html[data-accent="green"] .hero { background: linear-gradient(135deg, #059669, #0d9488 55%, #047857); }
+html[data-accent="blue"] .hero { background: linear-gradient(135deg, #0284c7, #2563eb 55%, #0369a1); }
+html[data-accent="orange"] .hero { background: linear-gradient(135deg, #ea580c, #d97706 55%, #c2410c); }
+html[data-accent="pink"] .hero { background: linear-gradient(135deg, #db2777, #9333ea 55%, #be185d); }
+.accent-picker { display: flex; align-items: center; gap: 8px; padding: 4px 6px 12px; font-size: 13.5px; font-weight: 700; }
+.accent-dot { width: 26px; height: 26px; border-radius: 50%; background: var(--dot); border: 2px solid transparent; cursor: pointer; flex: none; padding: 0; transition: transform .15s ease; }
+.accent-dot:active { transform: scale(.9); }
+.accent-dot.sel { border-color: #fff; box-shadow: 0 0 0 2px var(--line), 0 0 0 4px var(--dot); }
+/* ভয়েস বাটন */
+.voice-btn { margin-top: 8px; border: 1px solid var(--line); background: var(--accent-soft); color: var(--accent); border-radius: 99px; padding: 9px 18px; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform .15s ease; }
+.voice-btn:active { transform: scale(.96); }
+.voice-btn.listening { background: #dc2626; color: #fff; border-color: #dc2626; animation: voicePulse 1s ease-in-out infinite; }
+@keyframes voicePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+/* মাস নেভিগেশন */
+.month-nav { display: inline-flex; gap: 4px; align-items: center; margin-left: 6px; vertical-align: middle; }
+/* ফর্মে থাকার অপশন */
+.stay-label { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 4px 0 10px; cursor: pointer; }
+.stay-label input { width: 18px; height: 18px; accent-color: var(--accent); }
+/* আজকের মেয়াদ সতর্কতা */
+.due-line { display: block; width: 100%; margin-top: 10px; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(220, 38, 38, .4); background: rgba(220, 38, 38, .1); color: #dc2626; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; animation: panelIn .35s ease both; }
+.due-line[hidden] { display: none; }
+[data-theme="dark"] .due-line { color: #f87171; }
+/* নিজের দ্রুত বাটন */
+.quick-chip .qc-x { margin-left: 4px; font-size: 11px; opacity: .55; padding: 2px 4px; }
+.quick-chip.add-quick { border-style: dashed; color: var(--accent); }
+/* উপরে যাওয়ার বাটন */
+.top-btn { position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 55; width: 48px; height: 48px; border-radius: 50%; border: none; background: var(--accent); color: #fff; font-size: 20px; font-weight: 800; cursor: pointer; box-shadow: 0 10px 22px rgba(15, 23, 42, .28); animation: popIn .2s ease both; }
+.top-btn[hidden] { display: none; }
+.top-btn:active { transform: scale(.94); }
+
+
 
