@@ -307,13 +307,6 @@ async function ensureLoansTables(db) {
   ]);
 }
 
-async function createTxn(db, type, section, category, note, amount, date) {
-  const info = await db.prepare(
-    "INSERT INTO transactions (type, amount, section, category, note, txn_date) VALUES (?, ?, ?, ?, ?, ?)"
-  ).bind(type, amount, section, category, note, date).run();
-  return info.meta.last_row_id;
-}
-
 function isValidDateStr(s) {
   if (typeof s !== "string") return false;
   const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -863,6 +856,18 @@ async function handleLoans(request, env) {
   await ensureLoansTables(db);
 
   if (request.method === "GET") {
+    // পুরনো (v20) linked txn গুলো একবারে ব্যালেন্স থেকে সরিয়ে ফেলা — ধারের হিসাব আলাদাই থাকবে
+    const { results: linked } = await db.prepare(
+      "SELECT txn_id FROM loans WHERE txn_id IS NOT NULL UNION SELECT txn_id FROM loan_payments WHERE txn_id IS NOT NULL"
+    ).all();
+    const linkedIds = (linked || []).map((r) => r.txn_id).filter((x) => x != null);
+    if (linkedIds.length) {
+      await db.batch([
+        ...linkedIds.map((tid) => db.prepare("DELETE FROM transactions WHERE id = ?").bind(tid)),
+        db.prepare("UPDATE loans SET txn_id = NULL WHERE txn_id IS NOT NULL"),
+        db.prepare("UPDATE loan_payments SET txn_id = NULL WHERE txn_id IS NOT NULL"),
+      ]);
+    }
     const { results: loanRows } = await db.prepare(
       "SELECT * FROM loans ORDER BY loan_date DESC, id DESC"
     ).all();
@@ -895,14 +900,11 @@ async function handleLoans(request, env) {
     if (direction !== "took" && direction !== "gave") return json(request, { error: "ধার নিলাম নাকি দিলাম বেছে নিন" }, { status: 400 });
     if (isNaN(amount) || amount <= 0 || amount > 1e12) return json(request, { error: "টাকার পরিমাণ ঠিক নেই" }, { status: 400 });
     if (!isValidDateStr(loanDate)) return json(request, { error: "তারিখ অবৈধ" }, { status: 400 });
-    const t = direction === "took"
-      ? { type: "income", section: "আয়ের উৎস", category: "ধার", base: `ধার নেওয়া: ${person}` }
-      : { type: "expense", section: "ঋণ", category: "ধার দেওয়া", base: `ধার দেওয়া: ${person}` };
-    const txnId = await createTxn(db, t.type, t.section, t.category, note ? `${t.base} — ${note}` : t.base, amount, loanDate);
+    // ধারের হিসাব মূল ব্যালেন্স থেকে সম্পূর্ণ আলাদা — কোনো লেনদেন তৈরি হয় না
     const info = await db.prepare(
-      "INSERT INTO loans (person, direction, amount, loan_date, note, txn_id) VALUES (?, ?, ?, ?, ?, ?)"
-    ).bind(person, direction, amount, loanDate, note || null, txnId).run();
-    return json(request, { id: info.meta.last_row_id, person, direction, amount, loan_date: loanDate, note: note || null, txn_id: txnId }, { status: 201 });
+      "INSERT INTO loans (person, direction, amount, loan_date, note) VALUES (?, ?, ?, ?, ?)"
+    ).bind(person, direction, amount, loanDate, note || null).run();
+    return json(request, { id: info.meta.last_row_id, person, direction, amount, loan_date: loanDate, note: note || null }, { status: 201 });
   }
 
   return json(request, { error: "Method not allowed" }, { status: 405 });
@@ -945,14 +947,11 @@ async function handleLoanPayments(request, env, loanId) {
   const agg = await db.prepare("SELECT COALESCE(SUM(amount), 0) AS paid FROM loan_payments WHERE loan_id = ?").bind(nid).first();
   const remaining = Math.max(0, Math.round((Number(loan.amount || 0) - Number(agg?.paid || 0)) * 100) / 100);
   if (amount > remaining) return json(request, { error: `বাকি আছে ${remaining} টাকা — এর বেশি শোধ করা যাবে না` }, { status: 400 });
-  const t = loan.direction === "took"
-    ? { type: "expense", section: "ঋণ", category: "ঋণ পরিশোধ", note: `ধার শোধ: ${loan.person}` }
-    : { type: "income", section: "আয়ের উৎস", category: "অন্যান্য উৎস", note: `ধার ফেরত: ${loan.person}` };
-  const txnId = await createTxn(db, t.type, t.section, t.category, t.note, amount, payDate);
+  // শোধের টাকাও মূল ব্যালেন্সে যুক্ত হয় না — শুধু ধারের নিজের হিসাব আপডেট হয়
   const info = await db.prepare(
-    "INSERT INTO loan_payments (loan_id, amount, pay_date, txn_id) VALUES (?, ?, ?, ?)"
-  ).bind(nid, amount, payDate, txnId).run();
-  return json(request, { id: info.meta.last_row_id, loan_id: nid, amount, pay_date: payDate, txn_id: txnId, remaining: remaining - amount }, { status: 201 });
+    "INSERT INTO loan_payments (loan_id, amount, pay_date) VALUES (?, ?, ?)"
+  ).bind(nid, amount, payDate).run();
+  return json(request, { id: info.meta.last_row_id, loan_id: nid, amount, pay_date: payDate, remaining: remaining - amount }, { status: 201 });
 }
 
 async function handleLoanPaymentDelete(request, env, loanId, payId) {
