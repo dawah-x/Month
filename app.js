@@ -424,7 +424,8 @@ async function loadCompare() {
       chip("খরচ", cur.expense - prev.expense, false) +
       chip("নেট", cur.balance - prev.balance, true);
     el.hidden = false;
-  } catch (e) { el.hidden = true; }
+    renderInsights(cur, prev);
+  } catch (e) { el.hidden = true; const il = $("#insightLine"); if (il) il.hidden = true; }
 }
 
 async function loadSettings() {
@@ -479,7 +480,7 @@ function recentRowHtml(r) {
   const inc = r.type === "income";
   return `<div class="mini-row">
     <span class="recent-txn-main"><b>${esc(r.category) || "—"}</b><br><span class="row-sec">${r.section ? `${secIcon(r.section)} ${esc(r.section)}` : "—"} · ${esc(fmtDateBn(r.txn_date))}${r.note ? ` · ${esc(r.note)}` : ""}</span></span>
-    <span><b class="${inc ? "amt-income" : "amt-expense"}">${inc ? "+" : "-"}${fmt(r.amount).slice(1)}</b> <button class="del-btn" data-recent-del="${r.id}" title="এন্ট্রি বাতিল করুন" aria-label="বাতিল করুন">✕</button></span>
+    <span><b class="${inc ? "amt-income" : "amt-expense"}">${inc ? "+" : "-"}${fmt(r.amount).slice(1)}</b> <button class="repeat-btn" data-recent-repeat="${r.id}" title="এক ট্যাপে আবার যোগ করুন" aria-label="আবার যোগ করুন">↻</button> <button class="del-btn" data-recent-del="${r.id}" title="এন্ট্রি বাতিল করুন" aria-label="বাতিল করুন">✕</button></span>
   </div>`;
 }
 
@@ -558,6 +559,24 @@ function renderShopping(s) {
       ? `☑ কেনা জিনিস (${fmt(s.ready_total)}) খরচে যুক্ত করুন`
       : "☑ কেনা জিনিস খরচে যুক্ত করুন";
   }
+  // v26: লক্ষ্য বাজেটের অগ্রগতি
+  const tInp = $("#bazarTarget");
+  if (tInp && !tInp.value) { try { const sv = localStorage.getItem("month_bazar_target"); if (sv) tInp.value = sv; } catch {} }
+  const tTarget = tInp ? Number(cleanAmt(tInp.value) || 0) : 0;
+  const tWrap = $("#bazarTargetBarWrap"), tBar = $("#bazarTargetBar"), tTxt = $("#bazarTargetText");
+  if (tWrap && tBar && tTxt) {
+    if (!(tTarget > 0)) { tWrap.hidden = true; tTxt.textContent = ""; }
+    else {
+      const spent = Number(s.ready_total || 0);
+      const pct = Math.min(100, Math.round((spent / tTarget) * 100));
+      tWrap.hidden = false;
+      tBar.style.width = pct + "%";
+      tBar.classList.toggle("over", spent > tTarget);
+      tTxt.textContent = spent > tTarget
+        ? `⚠️ লক্ষ্য ${fmt(tTarget)} ছাড়িয়ে ${fmt(spent - tTarget)} বেশি খরচ`
+        : `🎯 লক্ষ্য ${fmt(tTarget)} · এখন ${fmt(spent)} (${bnNum(pct)}%)`;
+    }
+  }
 }
 
 async function loadBazarDay() {
@@ -620,6 +639,12 @@ function renderLoans(loans) {
   const gaveDue = enriched.filter((l) => l.direction === "gave").reduce((s, l) => s + l.remaining, 0);
   $("#loanTookTotal").textContent = fmt(tookDue);
   $("#loanGaveTotal").textContent = fmt(gaveDue);
+  const loanBadge = $("#loanBadge");
+  if (loanBadge) {
+    const od = enriched.filter((l) => l.due_date && l.remaining > 0 && l.due_date < todayStr()).length;
+    loanBadge.hidden = od === 0;
+    loanBadge.textContent = bnNum(od);
+  }
   const people = [...new Set(enriched.map((l) => l.person).filter(Boolean))];
   const dl = $("#loanPeople");
   if (dl) dl.innerHTML = people.map((p) => `<option value="${esc(p)}"></option>`).join("");
@@ -627,6 +652,7 @@ function renderLoans(loans) {
   const sorted = [...enriched].sort((a, b) => (a.remaining > 0 ? 0 : 1) - (b.remaining > 0 ? 0 : 1));
   list.innerHTML = sorted.map((l) => {
     const settled = l.remaining <= 0;
+    const isOverdue = !!l.due_date && !settled && l.due_date < todayStr();
     const pct = Number(l.amount) > 0 ? Math.min(100, Math.round((l.paid / Number(l.amount)) * 100)) : 100;
     const badge = l.direction === "took"
       ? '<span class="loan-badge took">ধার নিলাম</span>'
@@ -638,9 +664,9 @@ function renderLoans(loans) {
         <input type="text" inputmode="decimal" data-pay-amt="${l.id}" placeholder="${l.direction === "took" ? "শোধের টাকা ৳" : "ফেরত পাওয়া টাকা ৳"}" />
         <button class="primary-btn sm" data-pay-btn="${l.id}">${l.direction === "took" ? "শোধ করুন" : "ফেরত পেলাম"}</button>
       </div><p class="form-msg"></p>`;
-    return `<div class="loan-card${settled ? " settled" : ""}">
+    return `<div class="loan-card${settled ? " settled" : ""}${isOverdue ? " overdue" : ""}">
       <div class="loan-head">
-        <div><b>${esc(l.person)}</b>${badge}<br><span class="row-sec">${esc(fmtDateBn(l.loan_date))}${l.note ? " · " + esc(l.note) : ""}</span></div>
+        <div><b>${esc(l.person)}</b>${badge}<br><span class="row-sec">${esc(fmtDateBn(l.loan_date))}${l.note ? " · " + esc(l.note) : ""}</span>${l.due_date ? `<br><span class="${isOverdue ? "loan-overdue" : "row-sec"}">⏰ মেয়াদ: ${esc(fmtDateBn(l.due_date))}${isOverdue ? " — মেয়াদ পেরিয়ে গেছে!" : ""}</span>` : ""}</div>
         <div class="loan-amounts">মূল ধার<br><b>${fmt(l.amount)}</b>${settled ? '<br><b class="done">শোধ হয়ে গেছে ✓</b>' : `<br>বাকি<br><b class="due">${fmt(l.remaining)}</b>`}</div>
         <button class="del-btn" data-loan-del="${l.id}" title="ধারের হিসাব মুছুন">✕</button>
       </div>
@@ -658,6 +684,7 @@ $("#loanAddBtn").addEventListener("click", async () => {
   const amount = Number(cleanAmt($("#loanAmount").value) || 0);
   const loanDate = $("#loanDate").value;
   const note = $("#loanNote").value.trim();
+  const dueDate = $("#loanDue").value || "";
   const msg = $("#loanMsg");
   if (!person) { msg.textContent = "কার নামে ধারের হিসাব লিখছেন?"; msg.className = "form-msg err"; return; }
   if (!(amount > 0)) { msg.textContent = "টাকার পরিমাণ লিখুন"; msg.className = "form-msg err"; return; }
@@ -665,10 +692,10 @@ $("#loanAddBtn").addEventListener("click", async () => {
   try {
     const res = await apiFetch("/api/loans", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ person, direction, amount, loan_date: loanDate, note }),
+      body: JSON.stringify({ person, direction, amount, loan_date: loanDate, note, due_date: dueDate || null }),
     });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "add failed");
-    $("#loanPerson").value = ""; $("#loanAmount").value = ""; $("#loanNote").value = "";
+    $("#loanPerson").value = ""; $("#loanAmount").value = ""; $("#loanNote").value = ""; $("#loanDue").value = "";
     msg.textContent = "ধার যোগ হয়েছে ✓ — মূল হিসাব থেকে আলাদা ভাবে থাকবে";
     msg.className = "form-msg ok";
     toast("ধারের হিসাব যোগ হয়েছে ✓");
@@ -811,6 +838,7 @@ function renderDonut(rows) {
 }
 
 function renderBudget() {
+  renderGoalRing();
   const body = $("#budgetBody");
   if (!body) return;
   const total = state.budget.total || 0;
@@ -981,6 +1009,7 @@ function activateTab(tab) {
   if (tab === "diary") { loadDiaryDay(); loadRecentMeals(); loadBazarHistory(); loadPeriodBazar(); }
   if (tab === "bazar") { syncDateUIs(); loadBazarDay(); loadShopping(); loadBazarHistory(); loadPeriodBazar(); }
   if (tab === "loans") loadLoans();
+  if (tab === "list") loadTrash();
 }
 
 document.querySelectorAll('input[name="type"]').forEach((r) => r.addEventListener("change", (e) => fillSections(e.target.value)));
@@ -1037,8 +1066,15 @@ $("#txnForm").addEventListener("submit", async (e) => {
       });
     }
   } catch (err) {
-    msg.textContent = err.message === "unauthorized" ? "" : (err instanceof TypeError ? "ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করুন" : err.message);
-    msg.className = "form-msg err";
+    if (isNetErr(err) && !state.editing) {
+      enqueueTxn(payload);
+      msg.textContent = "📴 নেট নেই — এন্ট্রিটি সিঙ্ক-কিউতে রাখা হয়েছে ✓ নেট এলেই অটো-সেভ হবে";
+      msg.className = "form-msg err";
+      toast("অফলাইনে এন্ট্রি রাখা হয়েছে — পরে সিঙ্ক হবে", "err");
+    } else {
+      msg.textContent = err.message === "unauthorized" ? "" : (isNetErr(err) ? "ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করুন" : err.message);
+      msg.className = "form-msg err";
+    }
   } finally { btn.disabled = false; btn.textContent = origLabel; }
 });
 
@@ -1080,13 +1116,7 @@ $("#txnList").addEventListener("click", async (e) => {
             label: "↩ আনডো",
             onClick: async () => {
               try {
-                const res = await apiFetch("/api/transactions", {
-                  method: "POST", headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    type: rowCopy.type, section: rowCopy.section || "", category: rowCopy.category || "",
-                    amount: rowCopy.amount, note: rowCopy.note || "", txn_date: rowCopy.txn_date,
-                  }),
-                });
+                const res = await apiFetch(`/api/trash/${del.dataset.del}/restore`, { method: "POST" });
                 if (res.ok) { toast("ফিরিয়ে আনা হয়েছে ✓"); buzz(15); await loadAll(); }
                 else toast("আনডো করা যায়নি", "err");
               } catch { /* 401 handled by apiFetch redirect */ }
@@ -1518,7 +1548,7 @@ $("#openingAddBtn").addEventListener("click", async () => {
       });
     } else toast("আগের সঞ্চয় যোগ হয়েছে ✓");
   } catch (err) {
-    msg.textContent = err.message === "unauthorized" ? "" : (err instanceof TypeError ? "ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করুন" : err.message);
+    msg.textContent = err.message === "unauthorized" ? "" : (isNetErr(err) ? "ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করুন" : err.message);
     msg.className = "form-msg err";
   } finally { btn.disabled = false; btn.textContent = old; }
 });
@@ -1605,6 +1635,28 @@ $("#copyYdayBtn").addEventListener("click", async () => {
   });
 
 $("#recentTxns").addEventListener("click", async (e) => {
+  const rep = e.target.closest("[data-recent-repeat]");
+  if (rep) {
+    const row = (state.recentRows || []).find((x) => String(x.id) === rep.dataset.recentRepeat) || null;
+    if (!row) return;
+    const payload = {
+      type: row.type, section: row.section || "", category: row.category || "",
+      amount: row.amount, note: row.note || "", txn_date: todayStr(),
+    };
+    try {
+      const res = await apiFetch("/api/transactions", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+      });
+      if (res.ok) { toast("একই এন্ট্রি আবার যোগ হয়েছে ✓"); buzz(15); await loadAll(); }
+      else toast("যোগ করা যায়নি", "err");
+    } catch (err) {
+      if (isNetErr(err)) {
+        enqueueTxn(payload);
+        toast("📴 নেট নেই — এন্ট্রিটি কিউতে রাখা হয়েছে, নেট এলেই যোগ হবে", "err");
+      }
+    }
+    return;
+  }
   const b = e.target.closest("[data-recent-del]");
   if (!b) return;
   const row = (state.recentRows || []).find((x) => String(x.id) === b.dataset.recentDel) || null;
@@ -1618,13 +1670,7 @@ $("#recentTxns").addEventListener("click", async (e) => {
         label: "↩ আনডো",
         onClick: async () => {
           try {
-            const res = await apiFetch("/api/transactions", {
-              method: "POST", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                type: row.type, section: row.section || "", category: row.category || "",
-                amount: row.amount, note: row.note || "", txn_date: row.txn_date,
-              }),
-            });
+            const res = await apiFetch(`/api/trash/${b.dataset.recentDel}/restore`, { method: "POST" });
             if (res.ok) { toast("ফিরিয়ে আনা হয়েছে ✓"); await loadAll(); }
             else toast("আনডো করা যায়নি", "err");
           } catch { /* 401 handled by apiFetch redirect */ }
@@ -1813,11 +1859,180 @@ if (!getToken()) {
   location.replace("./login.html");
 } else {
   loadAll();
+  syncOfflineQueue();
   const HASH_TABS = { "#add": "add", "#list": "list", "#diary": "diary", "#bazar": "bazar", "#loans": "loans" };
   const hashTab = HASH_TABS[location.hash];
   if (hashTab) activateTab(hashTab);
   if (location.hash) history.replaceState(null, "", location.pathname);
 }
+
+
+// ---------- v26: অফলাইন কিউ (নেট না থাকলে এন্ট্রি জমা, নেট এলেই সিঙ্ক) ----------
+const QUEUE_KEY = "month_offline_queue";
+function isNetErr(e) { return !!e && (e.name === "TypeError" || e instanceof TypeError); }
+function loadQueue() { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch { return []; } }
+function saveQueue(q) { try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch {} }
+function enqueueTxn(payload) {
+  const q = loadQueue();
+  q.push({ ...payload, _queuedAt: Date.now() });
+  saveQueue(q);
+  return q.length;
+}
+async function syncOfflineQueue() {
+  let q = loadQueue();
+  if (!q.length) return;
+  let sent = 0;
+  while (q.length) {
+    const { _queuedAt, ...payload } = q[0];
+    try {
+      const res = await apiFetch("/api/transactions", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+      });
+      if (!res.ok) break;
+      q.shift(); sent++;
+    } catch { break; }
+  }
+  saveQueue(q);
+  if (sent) { toast(`অফলাইনে রাখা ${bnNum(sent)}টি এন্ট্রি সিঙ্ক হয়েছে ✓`); buzz(15); await loadAll(); }
+}
+window.addEventListener("online", () => { syncOfflineQueue(); });
+
+// ---------- v26: আইডল অটো-লক (৫ মিনিট নিষ্ক্রিয় থাকলে লগআউট) ----------
+const IDLE_MS = 5 * 60 * 1000;
+let idleTimer = null, idleLastPoke = 0;
+function armIdleLock() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
+    location.replace("./login.html");
+  }, IDLE_MS);
+}
+function pokeIdle() {
+  const now = Date.now();
+  if (now - idleLastPoke < 1000) return;
+  idleLastPoke = now;
+  armIdleLock();
+}
+["mousemove", "touchstart", "keydown", "click", "scroll"].forEach((ev) => document.addEventListener(ev, pokeIdle, { passive: true }));
+armIdleLock();
+
+// ---------- v26: Pull-to-refresh (মোবাইলে উপরে টান) ----------
+let ptrStartY = null, ptrReady = false;
+document.addEventListener("touchstart", (e) => {
+  ptrReady = false;
+  ptrStartY = (window.scrollY <= 0 && e.touches && e.touches[0]) ? e.touches[0].clientY : null;
+}, { passive: true });
+document.addEventListener("touchmove", (e) => {
+  if (ptrStartY == null || !e.touches || !e.touches[0]) return;
+  const dy = e.touches[0].clientY - ptrStartY;
+  const ptr = $("#ptr");
+  if (!ptr) return;
+  if (dy > 12) {
+    ptr.hidden = false;
+    ptrReady = dy > 80;
+    ptr.textContent = ptrReady ? "⟳ ছেড়ে দিন — রিফ্রেশ হবে" : "⟳ আরেকটু টানুন…";
+  }
+}, { passive: true });
+document.addEventListener("touchend", async () => {
+  const ptr = $("#ptr");
+  if (ptr) ptr.hidden = true;
+  const go = ptrReady;
+  ptrReady = false; ptrStartY = null;
+  if (go) { buzz(12); await loadAll(); toast("রিফ্রেশ হয়েছে ✓"); }
+}, { passive: true });
+
+// ---------- v26: কিবোর্ড শর্টকাট (ডেস্কটপ: 1–6 ট্যাব, N নতুন এন্ট্রি, / সার্চ) ----------
+document.addEventListener("keydown", (e) => {
+  const t = e.target;
+  if (!t || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable) return;
+  const tabs = ["dashboard", "add", "list", "diary", "bazar", "loans"];
+  if (e.key >= "1" && e.key <= "6") activateTab(tabs[Number(e.key) - 1]);
+  else if (e.key === "n" || e.key === "N") {
+    activateTab("add");
+    setTimeout(() => { const a = $("#amount"); if (a) a.focus(); }, 30);
+  } else if (e.key === "/") {
+    e.preventDefault();
+    activateTab("list");
+    setTimeout(() => { const s = $("#search"); if (s) s.focus(); }, 30);
+  }
+});
+
+// ---------- v26: সঞ্চয় লক্ষ্যের রিং (হিরো কার্ডে) ----------
+function renderGoalRing() {
+  const wrap = $("#goalRing");
+  if (!wrap) return;
+  const goal = Number(state.budget.goal || 0);
+  const saved = state.lastSummary ? Math.max(0, Number(state.lastSummary.balance || 0)) : 0;
+  if (!(goal > 0)) { wrap.hidden = true; return; }
+  wrap.hidden = false;
+  const pct = Math.min(100, Math.round((saved / goal) * 100));
+  const fill = $("#goalRingFill");
+  if (fill) fill.style.strokeDashoffset = String(163.4 * (1 - pct / 100));
+  const pctEl = $("#goalRingPct");
+  if (pctEl) pctEl.textContent = bnNum(pct) + "%";
+  wrap.title = `সঞ্চয় লক্ষ্য ${fmt(goal)} · এখন ${fmt(saved)} (${bnNum(pct)}%)`;
+}
+
+// ---------- v26: স্মার্ট ইনসাইট লাইন ----------
+function renderInsights(cur, prev) {
+  const el = $("#insightLine");
+  if (!el) return;
+  const parts = [];
+  const cats = (cur.expenseByCategory || []).slice().sort((a, b) => Number(b.total || 0) - Number(a.total || 0));
+  if (cats.length && Number(cats[0].total) > 0 && Number(cur.expense) > 0) {
+    const share = Math.round((Number(cats[0].total) / Number(cur.expense)) * 100);
+    parts.push(`সবচেয়ে বেশি খরচ <b>${esc(cats[0].category)}</b> খাতে — মোট খরচের ${bnNum(share)}%`);
+  }
+  if (prev && Number(prev.expense) > 0) {
+    const d = Number(cur.expense) - Number(prev.expense);
+    const pct = Math.round((Math.abs(d) / Number(prev.expense)) * 100);
+    if (pct >= 3) parts.push(d > 0 ? `খরচ আগের সমান সময়ের তুলনায় ${bnNum(pct)}% <b>বেশি</b>` : `খরচ আগের সমান সময়ের তুলনায় ${bnNum(pct)}% <b>কম</b> 🎉`);
+  }
+  if (!parts.length) { el.hidden = true; return; }
+  el.innerHTML = "💡 " + parts.join(" · ");
+  el.hidden = false;
+}
+
+// ---------- v26: ট্র্যাশ (মুছে ফেলা এন্ট্রি ফেরত আনা) ----------
+async function loadTrash() {
+  const el = $("#trashList");
+  if (!el) return;
+  try {
+    const rows = await (await apiFetch("/api/trash")).json();
+    const list = Array.isArray(rows) ? rows : [];
+    if (!list.length) { el.innerHTML = '<p class="empty">কোনো মুছে ফেলা এন্ট্রি নেই</p>'; return; }
+    el.innerHTML = list.map((r) => `<div class="mini-row">
+      <span class="recent-txn-main"><b>${esc(r.category) || "—"}</b><br><span class="row-sec">${r.section ? `${secIcon(r.section)} ${esc(r.section)}` : "—"} · ${esc(fmtDateBn(r.txn_date))}${r.deleted_at ? ` · মুছে ফেলা: ${esc(fmtDateBn(String(r.deleted_at).slice(0, 10)))}` : ""}</span></span>
+      <span><b class="${r.type === "income" ? "amt-income" : "amt-expense"}">${r.type === "income" ? "+" : "-"}${fmt(r.amount).slice(1)}</b> <button class="ghost sm" data-trash-restore="${r.id}">↩ ফেরত</button> <button class="del-btn" data-trash-del="${r.id}" title="স্থায়ীভাবে মুছুন">✕</button></span>
+    </div>`).join("");
+  } catch (e) { console.error(e); }
+}
+$("#trashList").addEventListener("click", async (e) => {
+  const resBtn = e.target.closest("[data-trash-restore]");
+  const delBtn = e.target.closest("[data-trash-del]");
+  if (resBtn) {
+    try {
+      const r = await apiFetch(`/api/trash/${resBtn.dataset.trashRestore}/restore`, { method: "POST" });
+      if (r.ok) { toast("ফিরিয়ে আনা হয়েছে ✓"); buzz(15); await loadTrash(); await loadAll(); }
+      else toast("ফেরত আনা যায়নি", "err");
+    } catch { /* 401 handled by apiFetch redirect */ }
+  } else if (delBtn) {
+    if (!(await askConfirm("এই এন্ট্রিটি চিরতরে মুছে যাবে — আর ফেরত আনা যাবে না।"))) return;
+    try {
+      const r = await apiFetch(`/api/trash/${delBtn.dataset.trashDel}`, { method: "DELETE" });
+      if (r.ok) { toast("স্থায়ীভাবে মোছা হয়েছে"); buzz(20); await loadTrash(); }
+      else toast("মোছা যায়নি", "err");
+    } catch { /* 401 handled by apiFetch redirect */ }
+  }
+});
+$("#trashRefreshBtn").addEventListener("click", () => loadTrash());
+
+// ---------- v26: বাজারের লক্ষ্য বাজেট ----------
+$("#bazarTarget").addEventListener("change", () => {
+  try { localStorage.setItem("month_bazar_target", $("#bazarTarget").value || ""); } catch {}
+  loadShopping();
+});
 
 // টপবার স্ক্রল শ্যাডো (প্রফেশনাল পলিশ)
 window.addEventListener("scroll", () => {

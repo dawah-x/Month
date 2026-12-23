@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <title>মাস — টাকা পয়সার হিসাব</title>
-  <link rel="stylesheet" href="./styles.css?v=25" />
+  <link rel="stylesheet" href="./styles.css?v=26" />
 </head>
 <body>
   <div class="app">
@@ -33,6 +33,7 @@
     </header>
 
     <!-- SIDE DRAWER (হ্যামবার্গার মেনু) -->
+    <div id="ptr" class="ptr" hidden>⟳ টানুন</div>
     <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
     <aside id="sideDrawer" class="drawer" hidden aria-label="মেনু">
       <div class="drawer-head">
@@ -49,7 +50,7 @@
         <button class="drawer-item" data-tab="list"><span class="drawer-ico">📋</span><span class="drawer-txt"><b>হিসাবের লিস্ট</b><small>সব লেনদেন দেখুন ও খুঁজুন</small></span></button>
         <button class="drawer-item" data-tab="diary"><span class="drawer-ico">🍽</span><span class="drawer-txt"><b>ডায়েরি</b><small>প্রতিদিনের মেনু ও বিক্রয়</small></span></button>
         <button class="drawer-item" data-tab="bazar"><span class="drawer-ico">🧾</span><span class="drawer-txt"><b>বাজারের লিস্ট</b><small>কেনাকাটার লিস্ট ও বাজারের হিসাব</small></span></button>
-        <button class="drawer-item" data-tab="loans"><span class="drawer-ico">💳</span><span class="drawer-txt"><b>ধার-দেনা</b><small>কার কাছে কত পাওনা ও দেনা</small></span></button>
+        <button class="drawer-item" data-tab="loans"><span class="drawer-ico">💳</span><span class="drawer-txt"><b>ধার-দেনা</b><small>কার কাছে কত পাওনা ও দেনা</small></span><span class="drawer-badge" id="loanBadge" hidden>০</span></button>
       </nav>
       <div class="panel opening-panel">
         <h2>🏦 আগের সঞ্চয় যোগ করুন</h2>
@@ -95,6 +96,13 @@
           <button id="shareBtn" class="hero-share">↗ শেয়ার</button>
         </div>
         <div class="hero-balance" id="sumBalance">৳0</div>
+        <div class="goal-ring" id="goalRing" hidden title="সঞ্চয় লক্ষ্য">
+          <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+            <circle class="goal-ring-bg" cx="32" cy="32" r="26"></circle>
+            <circle class="goal-ring-fill" id="goalRingFill" cx="32" cy="32" r="26"></circle>
+          </svg>
+          <span class="goal-ring-pct" id="goalRingPct">০%</span>
+        </div>
         <div class="hero-row">
           <div><span class="hero-sub-label">মোট আয়</span><span class="hero-sub-val inc" id="sumIncome">৳0</span></div>
           <div><span class="hero-sub-label">মোট খরচ</span><span class="hero-sub-val exp" id="sumExpense">৳0</span></div>
@@ -103,6 +111,7 @@
       </div>
 
       <div id="compareStrip" class="compare-strip" hidden></div>
+      <div id="insightLine" class="insight-line" hidden></div>
 
       <div class="today-strip">
         <span class="today-title">আজকের হিসাব <small class="today-date" id="todayLabel"></small></span>
@@ -264,6 +273,17 @@
         </div>
         <p class="count-line" id="countLine"></p>
       </div>
+
+      <div class="panel" style="margin-top:14px">
+        <div class="budget-head">
+          <h2 style="margin:0">🗑 মুছে ফেলা এন্ট্রি (Trash)</h2>
+          <button id="trashRefreshBtn" class="ghost sm">রিফ্রেশ</button>
+        </div>
+        <p class="panel-sub">ভুলে মুছে ফেললে এখান থেকে ৩০ দিনের মধ্যে ফিরিয়ে আনা যাবে। তারপর নিজে থেকে স্থায়ীভাবে মুছে যাবে।</p>
+        <div id="trashList" class="mini-list">
+          <p class="empty">কোনো মুছে ফেলা এন্ট্রি নেই</p>
+        </div>
+      </div>
     </section>
 
     <!-- DIARY: খাবার / বাজার / বিক্রয় -->
@@ -367,6 +387,11 @@
           <div class="shop-progress-bar"><div id="shopProgressBar" class="shop-progress-fill"></div></div>
           <span id="shopProgressText" class="shop-progress-text"></span>
         </div>
+        <div class="bazar-target">
+          <input type="text" id="bazarTarget" inputmode="decimal" placeholder="এই বাজারের লক্ষ্য বাজেট ৳ (ঐচ্ছিক)" />
+          <div class="shop-progress-bar" id="bazarTargetBarWrap" hidden><div id="bazarTargetBar" class="shop-progress-fill"></div></div>
+          <span id="bazarTargetText" class="shop-progress-text"></span>
+        </div>
         <span id="shopCount" class="shop-count"></span>
         <p id="shopAllDone" class="shop-all-done" hidden>🎉 সব কেনা শেষ!</p>
         <div id="shopList" class="mini-list"></div>
@@ -424,6 +449,10 @@
           <input type="date" id="loanDate" />
         </div>
         <input type="text" id="loanNote" placeholder="নোট (ঐচ্ছিক — যেমন: ঈদের আগে শোধ করব)" autocomplete="off" />
+        <div class="field" style="margin-top:8px">
+          <label for="loanDue">শোধ/ফেরতের মেয়াদ (ঐচ্ছিক)</label>
+          <input type="date" id="loanDue" />
+        </div>
         <button id="loanAddBtn" class="primary-btn full" style="margin-top:10px">ধার যোগ করুন</button>
         <p class="form-msg" id="loanMsg"></p>
       </div>
@@ -444,7 +473,7 @@
       <div class="sheet">
         <div class="sheet-icon">🗑</div>
         <h3>মুছে দিতে চান?</h3>
-        <p id="confirmText">এই এন্ট্রিটি চিরতরে মুছে যাবে।</p>
+        <p id="confirmText">এই এন্ট্রিটি মুছে ফেলা হবে — ভুল হলে আনডো/ট্র্যাশ থেকে ফেরত আনা যাবে।</p>
         <div class="sheet-actions">
           <button id="confirmCancel" class="ghost">বাতিল</button>
           <button id="confirmOk" class="danger-btn">মুছে দিন</button>
@@ -508,6 +537,6 @@
     <div id="toast" class="toast"></div>
   </div>
 
-  <script src="./app.js?v=25"></script>
+  <script src="./app.js?v=26"></script>
 </body>
 </html>

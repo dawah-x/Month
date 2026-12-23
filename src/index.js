@@ -84,6 +84,22 @@ function validateTransaction(body) {
   };
 }
 
+async function ensureV26Columns(db) {
+  // v26: Trash (deleted_at) + loans due_date — lazy-add, prod-এ manual migration লাগবে না
+  try {
+    const t = await db.prepare("PRAGMA table_info(transactions)").all();
+    if (!(t.results || []).some((c) => c.name === "deleted_at")) {
+      await db.prepare("ALTER TABLE transactions ADD COLUMN deleted_at TEXT").run();
+    }
+  } catch {}
+  try {
+    const l = await db.prepare("PRAGMA table_info(loans)").all();
+    if ((l.results || []).length && !(l.results || []).some((c) => c.name === "due_date")) {
+      await db.prepare("ALTER TABLE loans ADD COLUMN due_date TEXT").run();
+    }
+  } catch {}
+}
+
 async function handleTransactions(request, env, url) {
   const db = env.DB;
 
@@ -94,7 +110,7 @@ async function handleTransactions(request, env, url) {
     const section = url.searchParams.get("section");
     const note = url.searchParams.get("note");
 
-    let sql = "SELECT * FROM transactions WHERE 1=1";
+    let sql = "SELECT * FROM transactions WHERE deleted_at IS NULL";
     const params = [];
     if (from) { sql += " AND txn_date >= ?"; params.push(from); }
     if (to) { sql += " AND txn_date <= ?"; params.push(to); }
@@ -137,7 +153,7 @@ async function handleTransactionById(request, env, id) {
 
   if (request.method === "DELETE") {
     await ensureDiaryTables(db);
-    const info = await db.prepare("DELETE FROM transactions WHERE id = ?").bind(nid).run();
+    const info = await db.prepare("UPDATE transactions SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL").bind(nid).run();
     if (info.meta.changes === 0) return json(request, { error: "রেকর্ড পাওয়া যায়নি" }, { status: 404 });
     // ডায়েরির লিংক পরিষ্কার রাখুন: বাজারের লিংক মুছে দিন, বিক্রয়ের txn_id আলগা করুন
     await db.batch([
@@ -156,7 +172,7 @@ async function handleTransactionById(request, env, id) {
 
     const info = await db
       .prepare(
-        "UPDATE transactions SET type=?, amount=?, section=?, category=?, note=?, txn_date=? WHERE id=?"
+        "UPDATE transactions SET type=?, amount=?, section=?, category=?, note=?, txn_date=? WHERE id=? AND deleted_at IS NULL"
       )
       .bind(value.type, value.amount, value.section, value.category, value.note, value.txn_date, nid)
       .run();
@@ -165,6 +181,34 @@ async function handleTransactionById(request, env, id) {
   }
 
   return json(request, { error: "Method not allowed" }, { status: 405 });
+}
+
+async function handleTrash(request, env, id, action) {
+  const db = env.DB;
+  // ৩০ দিনের পুরনো মুছে ফেলা এন্ট্রি স্থায়ীভাবে সরিয়ে ফেলা
+  try { await db.prepare("DELETE FROM transactions WHERE deleted_at IS NOT NULL AND deleted_at < datetime('now', '-30 days')").run(); } catch {}
+  const nid = Number(id);
+  if (action === "restore") {
+    if (request.method !== "POST") return json(request, { error: "Method not allowed" }, { status: 405 });
+    const info = await db.prepare("UPDATE transactions SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL").bind(nid).run();
+    if (info.meta.changes === 0) return json(request, { error: "রেকর্ড পাওয়া যায়নি" }, { status: 404 });
+    return json(request, { success: true });
+  }
+  if (action === "delete") {
+    if (request.method !== "DELETE") return json(request, { error: "Method not allowed" }, { status: 405 });
+    const row = await db.prepare("SELECT id FROM transactions WHERE id = ? AND deleted_at IS NOT NULL").bind(nid).first();
+    if (!row) return json(request, { error: "রেকর্ড পাওয়া যায়নি" }, { status: 404 });
+    await db.batch([
+      db.prepare("DELETE FROM transactions WHERE id = ?").bind(nid),
+      db.prepare("DELETE FROM bazar_links WHERE txn_id = ?").bind(nid),
+      db.prepare("UPDATE home_sales SET txn_id = NULL WHERE txn_id = ?").bind(nid),
+      db.prepare("UPDATE loans SET txn_id = NULL WHERE txn_id = ?").bind(nid),
+    ]);
+    return json(request, { success: true });
+  }
+  if (request.method !== "GET") return json(request, { error: "Method not allowed" }, { status: 405 });
+  const { results } = await db.prepare("SELECT * FROM transactions WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC LIMIT 100").all();
+  return json(request, results || []);
 }
 
 async function handleSummary(request, env, url) {
@@ -176,7 +220,7 @@ async function handleSummary(request, env, url) {
   const month = url.searchParams.get("month");
   if (month && !from && !to) { from = month + "-01"; to = month + "-31"; }
 
-  const conds = [];
+  const conds = ["deleted_at IS NULL"];
   const params = [];
   if (from) { conds.push("txn_date >= ?"); params.push(from); }
   if (to) { conds.push("txn_date <= ?"); params.push(to); }
@@ -270,7 +314,7 @@ async function handleTrend(request, env, url) {
       `SELECT substr(txn_date,1,7) AS month,
               COALESCE(SUM(CASE WHEN type='income'  THEN amount ELSE 0 END), 0) AS income,
               COALESCE(SUM(CASE WHEN type='expense' THEN amount ELSE 0 END), 0) AS expense
-       FROM transactions GROUP BY month ORDER BY month DESC LIMIT ?`
+       FROM transactions WHERE deleted_at IS NULL GROUP BY month ORDER BY month DESC LIMIT ?`
     )
     .bind(months)
     .all();
@@ -302,7 +346,7 @@ async function ensureDiaryTables(db) {
 async function ensureLoansTables(db) {
   // Lazy-create so no manual migration is required in production.
   await db.batch([
-    db.prepare("CREATE TABLE IF NOT EXISTS loans (id INTEGER PRIMARY KEY AUTOINCREMENT, person TEXT NOT NULL, direction TEXT NOT NULL, amount REAL NOT NULL, loan_date TEXT NOT NULL, note TEXT DEFAULT '', txn_id INTEGER, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS loans (id INTEGER PRIMARY KEY AUTOINCREMENT, person TEXT NOT NULL, direction TEXT NOT NULL, amount REAL NOT NULL, loan_date TEXT NOT NULL, note TEXT DEFAULT '', txn_id INTEGER, due_date TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"),
     db.prepare("CREATE TABLE IF NOT EXISTS loan_payments (id INTEGER PRIMARY KEY AUTOINCREMENT, loan_id INTEGER NOT NULL, amount REAL NOT NULL, pay_date TEXT NOT NULL, note TEXT DEFAULT '', txn_id INTEGER, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"),
   ]);
 }
@@ -543,7 +587,7 @@ async function handleBackup(request, env) {
   const q = async (sql) => (await db.prepare(sql).all()).results || [];
   const [transactions, meals, extraCooking, bazarItems, bazarLinks, homeSales, shoppingItems, loans, loanPayments, settingsRows] =
     await Promise.all([
-      q("SELECT * FROM transactions ORDER BY id ASC"),
+      q("SELECT * FROM transactions WHERE deleted_at IS NULL ORDER BY id ASC"),
       q("SELECT * FROM meals ORDER BY date ASC"),
       q("SELECT * FROM extra_cooking ORDER BY id ASC"),
       q("SELECT * FROM bazar_items ORDER BY id ASC"),
@@ -702,8 +746,8 @@ async function handleImport(request, env) {
     const amount = Number(r?.amount);
     if (!isValidDateStr(r?.loan_date) || !person || (r?.direction !== "took" && r?.direction !== "gave") || isNaN(amount) || amount <= 0) { skipped++; continue; }
     stmts.push(
-      db.prepare("INSERT INTO loans (id, person, direction, amount, loan_date, note, txn_id) VALUES (?, ?, ?, ?, ?, ?, ?)")
-        .bind(numOrNull(r.id), person, r.direction, amount, r.loan_date, r.note || null, numOrNull(r.txn_id))
+      db.prepare("INSERT INTO loans (id, person, direction, amount, loan_date, note, txn_id, due_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(numOrNull(r.id), person, r.direction, amount, r.loan_date, r.note || null, numOrNull(r.txn_id), isValidDateStr(r.due_date) ? r.due_date : null)
     );
     counts.loans++;
   }
@@ -896,15 +940,17 @@ async function handleLoans(request, env) {
     const amount = Number(body?.amount);
     const loanDate = body?.loan_date;
     const note = (body?.note || "").trim();
+    const dueDate = (body?.due_date || "").trim();
     if (!person) return json(request, { error: "কার নাম লিখুন" }, { status: 400 });
     if (direction !== "took" && direction !== "gave") return json(request, { error: "ধার নিলাম নাকি দিলাম বেছে নিন" }, { status: 400 });
     if (isNaN(amount) || amount <= 0 || amount > 1e12) return json(request, { error: "টাকার পরিমাণ ঠিক নেই" }, { status: 400 });
     if (!isValidDateStr(loanDate)) return json(request, { error: "তারিখ অবৈধ" }, { status: 400 });
+    if (dueDate && !isValidDateStr(dueDate)) return json(request, { error: "মেয়াদের তারিখ অবৈধ" }, { status: 400 });
     // ধারের হিসাব মূল ব্যালেন্স থেকে সম্পূর্ণ আলাদা — কোনো লেনদেন তৈরি হয় না
     const info = await db.prepare(
-      "INSERT INTO loans (person, direction, amount, loan_date, note) VALUES (?, ?, ?, ?, ?)"
-    ).bind(person, direction, amount, loanDate, note || null).run();
-    return json(request, { id: info.meta.last_row_id, person, direction, amount, loan_date: loanDate, note: note || null }, { status: 201 });
+      "INSERT INTO loans (person, direction, amount, loan_date, note, due_date) VALUES (?, ?, ?, ?, ?, ?)"
+    ).bind(person, direction, amount, loanDate, note || null, dueDate || null).run();
+    return json(request, { id: info.meta.last_row_id, person, direction, amount, loan_date: loanDate, note: note || null, due_date: dueDate || null }, { status: 201 });
   }
 
   return json(request, { error: "Method not allowed" }, { status: 405 });
@@ -1040,10 +1086,16 @@ export default {
       if (!(await isAuthed(request, env))) {
         return json(request, { error: "unauthorized" }, { status: 401 });
       }
+      await ensureV26Columns(env.DB);
       if (path === "/api/transactions" || path === "/api/transactions/")
         return handleTransactions(request, env, url);
       const m = path.match(/^\/api\/transactions\/(\d+)\/?$/);
       if (m) return handleTransactionById(request, env, m[1]);
+      if (path === "/api/trash" || path === "/api/trash/") return handleTrash(request, env);
+      const trm = path.match(/^\/api\/trash\/(\d+)\/restore\/?$/);
+      if (trm) return handleTrash(request, env, trm[1], "restore");
+      const tdm = path.match(/^\/api\/trash\/(\d+)\/?$/);
+      if (tdm) return handleTrash(request, env, tdm[1], "delete");
       if (path === "/api/summary" || path === "/api/summary/")
         return handleSummary(request, env, url);
       if (path === "/api/trend" || path === "/api/trend/")

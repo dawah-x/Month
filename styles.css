@@ -845,3 +845,51 @@ html { scroll-behavior: smooth; }
   html { scroll-behavior: auto; }
 }
 
+/* ===== v26: স্মার্ট ইনসাইট, সঞ্চয় রিং, ট্র্যাশ, অফলাইন ও পলিশ ===== */
+.insight-line {
+  margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+  background: var(--accent-soft); color: var(--text); font-size: 13.5px; line-height: 1.55;
+  animation: panelIn .35s ease both;
+}
+.goal-ring { position: absolute; right: 14px; top: 48px; width: 64px; height: 64px; z-index: 1; }
+.goal-ring svg { display: block; transform: rotate(-90deg); }
+.goal-ring circle { fill: none; stroke-width: 5; }
+.goal-ring-bg { stroke: rgba(255, 255, 255, .25); }
+.goal-ring-fill {
+  stroke: #fff; stroke-linecap: round; stroke-dasharray: 163.4; stroke-dashoffset: 163.4;
+  transition: stroke-dashoffset .8s cubic-bezier(.22, .9, .32, 1);
+}
+.goal-ring-pct {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; color: #fff; pointer-events: none;
+}
+.ptr {
+  position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+  z-index: 120; background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  padding: 7px 16px; border-radius: 99px; font-size: 13px; font-weight: 700;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, .18); animation: popIn .18s ease both;
+}
+.drawer-badge {
+  margin-left: auto; background: #dc2626; color: #fff; font-size: 11px; font-weight: 800;
+  min-width: 20px; height: 20px; border-radius: 99px; display: inline-flex;
+  align-items: center; justify-content: center; padding: 0 6px; flex: none;
+}
+.loan-overdue { color: #dc2626; font-weight: 700; }
+.loan-card.overdue { border-left: 4px solid #dc2626; }
+.repeat-btn {
+  border: 1px solid var(--line); background: var(--accent-soft); color: var(--accent);
+  width: 28px; height: 28px; border-radius: 50%; font-size: 15px; line-height: 1; cursor: pointer;
+  vertical-align: middle; transition: transform .15s ease; flex: none;
+}
+.repeat-btn:active { transform: scale(.9) rotate(-30deg); }
+.trend-bar { animation: barGrow .55s cubic-bezier(.22, .9, .32, 1) backwards; transform-origin: 50% 100%; }
+.trend-col:nth-child(2) .trend-bar { animation-delay: .04s; }
+.trend-col:nth-child(3) .trend-bar { animation-delay: .08s; }
+.trend-col:nth-child(4) .trend-bar { animation-delay: .12s; }
+.trend-col:nth-child(5) .trend-bar { animation-delay: .16s; }
+.trend-col:nth-child(6) .trend-bar { animation-delay: .2s; }
+@keyframes barGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.bazar-target { margin-top: 10px; display: grid; gap: 6px; }
+#bazarTargetBar.over { background: var(--expense); }
+
+
