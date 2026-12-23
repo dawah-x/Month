@@ -666,7 +666,7 @@ $("#loanAddBtn").addEventListener("click", async () => {
     });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "add failed");
     $("#loanPerson").value = ""; $("#loanAmount").value = ""; $("#loanNote").value = "";
-    msg.textContent = direction === "took" ? "ধার যোগ হয়েছে — আয়ের হিসাবে যোগ হয়েছে ✓" : "ধার দেওয়া যোগ হয়েছে — খরচের হিসাবে যোগ হয়েছে ✓";
+    msg.textContent = "ধার যোগ হয়েছে ✓ — মূল হিসাব থেকে আলাদা ভাবে থাকবে";
     msg.className = "form-msg ok";
     toast("ধারের হিসাব যোগ হয়েছে ✓");
     buzz(15);
@@ -718,7 +718,7 @@ $("#loanList").addEventListener("click", async (e) => {
     return;
   }
   if (loanDel) {
-    if (!(await askConfirm("এই ধারের পুরো হিসাব (সব শোধসহ) মুছে যাবে এবং হিসাব থেকে এর এন্ট্রিগুলোও বাদ যাবে। নিশ্চিত?"))) return;
+    if (!(await askConfirm("এই ধারের পুরো হিসাব (সব শোধসহ) মুছে যাবে। নিশ্চিত?"))) return;
     try {
       await apiFetch(`/api/loans/${loanDel.dataset.loanDel}`, { method: "DELETE" });
       toast("ধারের হিসাব মোছা হয়েছে ✓");
