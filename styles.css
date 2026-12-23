@@ -445,12 +445,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 @keyframes tabIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .txn-row, .mini-row, .shop-row { animation: rowIn .3s ease both; }
 @keyframes rowIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.day-group .txn-row:nth-child(2) { animation-delay: .03s; }
-.day-group .txn-row:nth-child(3) { animation-delay: .06s; }
-.day-group .txn-row:nth-child(4) { animation-delay: .09s; }
-.day-group .txn-row:nth-child(5) { animation-delay: .12s; }
-.day-group .txn-row:nth-child(6) { animation-delay: .15s; }
-.day-group .txn-row:nth-child(n+7) { animation-delay: .18s; }
+/* v33: day-group stagger delay বাদ — প্রতি রেন্ডারে সারি দেরিতে এলে স্লো ও mistap লাগত */
 .hero {
   background-size: 180% 180%;
   animation: heroShift 9s ease-in-out infinite alternate;
@@ -965,7 +960,7 @@ img, svg { max-width: 100%; }
 /* অ্যাপে ঢোকার এন্ট্রি: টপবার নেমে আসে, হিরো 3D flip-in */
 .topbar { animation: appTopIn .5s cubic-bezier(.22,.9,.32,1) both; }
 @keyframes appTopIn { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
-.hero { animation: heroFlipIn .65s cubic-bezier(.22,1.25,.36,1) both, heroShift 9s ease-in-out infinite alternate; }
+.hero { animation: heroFlipIn .65s cubic-bezier(.22,1.25,.36,1) both; } /* v33: heroShift (background-position) বন্ধ — প্রতি ফ্রেমে repaint করে ল্যাগ হতো */
 @keyframes heroFlipIn { from { opacity: 0; transform: perspective(1200px) rotateX(10deg) translateY(18px) scale(.98); } to { opacity: 1; transform: perspective(1200px) rotateX(0deg) translateY(0) scale(1); } }
 .hero::after { animation: heroRingFloat 7s ease-in-out infinite alternate; }
 @keyframes heroRingFloat { from { transform: translate(0, 0) scale(1); } to { transform: translate(-12px, 14px) scale(1.07); } }
@@ -994,25 +989,18 @@ img, svg { max-width: 100%; }
 .primary-btn:active:not(:disabled), .danger-btn:active:not(:disabled), .ghost:active:not(:disabled), .icon-btn:active, .chip:active, .pchip:active, button#submitBtn:active:not(:disabled) { transform: scale(.965); }
 
 /* লিস্ট আইটেম: 3D stagger এন্ট্রি */
-.txn-row, .mini-row, .shop-row, .loan-card { animation: rowIn32 .4s cubic-bezier(.22,.9,.32,1) both; }
+.txn-row, .mini-row, .shop-row, .loan-card { animation: rowIn32 .3s cubic-bezier(.22,.9,.32,1) both; } /* v33: stagger delay বাদ — সার্চ/রিরেন্ডারে বারবার দেরিতে এলে স্লো লাগত ও mistap হতো */
 @keyframes rowIn32 { from { opacity: 0; transform: perspective(800px) rotateX(6deg) translateY(10px); } to { opacity: 1; transform: none; } }
-.txn-row:nth-child(2) { animation-delay: .03s; }
-.txn-row:nth-child(3) { animation-delay: .06s; }
-.txn-row:nth-child(4) { animation-delay: .09s; }
-.txn-row:nth-child(5) { animation-delay: .12s; }
-.txn-row:nth-child(6) { animation-delay: .15s; }
-.txn-row:nth-child(7) { animation-delay: .18s; }
-.txn-row:nth-child(8) { animation-delay: .21s; }
 
 /* ডোনাট ও সঞ্চয় রিং মসৃণ অ্যানিমেশন */
-.donut { animation: donutIn .7s cubic-bezier(.22,.9,.32,1) both; transform-origin: 50% 50%; }
+.donut { transform-origin: 50% 50%; } /* v33: donutIn বন্ধ — প্রতি ডেটা রিফ্রেশে ঘুরত, ল্যাগি লাগত */
 @keyframes donutIn { from { opacity: 0; transform: rotate(-12deg) scale(.92); } to { opacity: 1; transform: none; } }
 #goalRingFill { transition: stroke-dashoffset .8s ease; }
 .bar-fill { transition: width .6s ease; }
 
 /* ইনপুট ফোকাস গ্লো + সামান্য lift */
-.field input, .field select { transition: border-color .2s ease, box-shadow .25s ease, transform .15s ease, background-color .2s ease; }
-.field input:focus, .field select:focus { box-shadow: 0 0 0 4px var(--accent-soft); transform: translateY(-1px); }
+.field input, .field select { transition: border-color .2s ease, box-shadow .25s ease, background-color .2s ease; }
+.field input:focus, .field select:focus { box-shadow: 0 0 0 4px var(--accent-soft); } /* v33: focus-এ transform নেই — ট্যাপের জায়গা সরে mistap হতো */
 
 /* কুইক চিপ বাউন্স + শিট আইকন ভাসা */
 .chip:active { animation: chipBounce .3s ease; }
@@ -1021,7 +1009,7 @@ img, svg { max-width: 100%; }
 @keyframes iconBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
 /* উপরে যাওয়ার বাটন: নরম glow pulse */
-.top-btn { animation: popIn .2s ease both, topBtnGlow 2.8s .35s ease-in-out infinite; }
+.top-btn { animation: popIn .2s ease both; } /* v33: topBtnGlow বন্ধ — box-shadow অ্যানিমেশন repaint করত */
 @keyframes topBtnGlow { 0%, 100% { box-shadow: 0 10px 22px rgba(15,23,42,.28); } 50% { box-shadow: 0 10px 26px rgba(79,70,229,.55); } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1030,3 +1018,5 @@ img, svg { max-width: 100%; }
   .chip:active { animation: none !important; }
   .sheet, .drawer, .toast { transition-duration: .01ms !important; }
 }
+
+/* ===== v33: পারফরম্যান্স ও mistap প্রতিরোধ (উপরে v32 ব্লকের নিয়মগুলোই সংশোধিত) ===== */

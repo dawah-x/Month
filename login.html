@@ -18,8 +18,10 @@
     }
     html, body { height: 100%; }
     body {
-      min-height: 100dvh;
+      min-height: 100vh; min-height: 100svh;
       overflow-x: clip;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
       font-family: system-ui, "Hind Siliguri", "SolaimanLipi", sans-serif;
       color: var(--ink);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -34,7 +36,7 @@
       background-size: 220% 220%;
       animation: bgShift 16s ease-in-out infinite alternate;
     }
-    @keyframes bgShift { 0% { background-position: 0% 40%; } 100% { background-position: 100% 60%; } }
+    @keyframes bgShift { from { transform: translate3d(-2.5%, -1.5%, 0) scale(1.06); } to { transform: translate3d(2.5%, 1.5%, 0) scale(1.12); } }
     .orb { position: absolute; border-radius: 50%; z-index: 0; animation: floatY 7s ease-in-out infinite alternate; pointer-events: none; }
     .orb.o1 { width: 240px; height: 240px; background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.5), rgba(255,255,255,0) 65%); top: -60px; left: -50px; }
     .orb.o2 { width: 300px; height: 300px; background: radial-gradient(circle at 60% 40%, rgba(125,211,252,.45), rgba(125,211,252,0) 65%); bottom: -90px; right: -60px; animation-duration: 9s; }
@@ -66,9 +68,7 @@
       box-shadow: 0 30px 70px rgba(15, 23, 42, .45), inset 0 1px 0 rgba(255, 255, 255, .7);
       transition: transform .18s ease-out; will-change: transform; transform-style: preserve-3d;
     }
-    @supports (backdrop-filter: blur(1px)) {
-      .card { background: rgba(255, 255, 255, .82); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); }
-    }
+    /* v33: backdrop-filter ইচ্ছাকৃতভাবে নেই — অ্যানিমেটেড ব্যাকগ্রাউন্ডের ওপর প্রতি ফ্রেমে blur repaint করে ল্যাগ তৈরি করত */
     .card > *:not(.success-check) { animation: riseIn .55s var(--ease-out) both; animation-delay: calc(.25s + var(--i, 0) * .09s); }
     @keyframes riseIn { from { opacity: 0; transform: translateY(16px) translateZ(var(--z, 0px)); } to { opacity: 1; transform: translateZ(var(--z, 0px)); } }
     body.error .card { animation: cardShake .45s ease; }
@@ -118,11 +118,11 @@
     input[type="password"], input[type="text"] {
       width: 100%; padding: 15px 48px 15px 42px; border: 2px solid #e2e8f0; border-radius: 14px;
       font: inherit; font-size: 17px; background: #f8fafc; color: var(--ink);
-      transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease, transform .15s ease;
+      transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
     }
     input:focus {
       outline: none; border-color: var(--accent); background: #fff;
-      box-shadow: 0 0 0 5px rgba(79, 70, 229, .16), 0 10px 24px rgba(79, 70, 229, .18); transform: translateY(-1px);
+      box-shadow: 0 0 0 5px rgba(79, 70, 229, .16), 0 10px 24px rgba(79, 70, 229, .18);
     }
     body.error input { border-color: var(--err); box-shadow: 0 0 0 5px rgba(220, 38, 38, .15); }
     .eye-btn {
@@ -181,7 +181,7 @@
     @property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 
     /* aurora আলো */
-    .aurora { position: absolute; z-index: 0; border-radius: 50%; filter: blur(46px); opacity: .5; pointer-events: none; animation: auroraMove 13s ease-in-out infinite alternate; }
+    .aurora { position: absolute; z-index: 0; border-radius: 50%; opacity: .5; pointer-events: none; animation: auroraMove 13s ease-in-out infinite alternate; }
     .aurora.a1 { width: 46vmax; height: 46vmax; left: -14vmax; top: -18vmax; background: radial-gradient(circle at 40% 40%, #22d3ee, transparent 65%); }
     .aurora.a2 { width: 42vmax; height: 42vmax; right: -16vmax; bottom: -20vmax; background: radial-gradient(circle at 60% 60%, #f472b6, transparent 65%); animation-duration: 17s; animation-delay: -6s; }
     .aurora.a3 { width: 30vmax; height: 30vmax; left: 45%; top: 42%; background: radial-gradient(circle at 50% 50%, #a78bfa, transparent 65%); opacity: .38; animation-duration: 11s; animation-delay: -3s; }
@@ -251,6 +251,16 @@
     .confetti-box span { position: absolute; left: 50%; top: 42%; width: 9px; height: 14px; border-radius: 2px; opacity: 0; animation: confettiFly var(--dur, 1s) cubic-bezier(.16,.84,.44,1) forwards; }
     @keyframes confettiFly { 0% { opacity: 1; transform: translate(-50%, -50%) rotate(0deg); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)); } }
 
+    /* ===== v33: পারফরম্যান্স (হালকা ডিভাইস) + mistap প্রতিরোধ ===== */
+    body.lite .aurora, body.lite .bubbles { display: none; }
+    body.lite .card::before, body.lite .card::after { display: none; }
+    button, input { touch-action: manipulation; }
+    @media (max-height: 620px) {
+      .clock .time { font-size: clamp(34px, 9vw, 52px); }
+      body { gap: 10px; }
+      .card { padding-top: 20px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: .01ms !important; animation-iteration-count: 1 !important;
@@ -300,7 +310,7 @@
       <form id="loginForm" style="--i:5; --z:18px">
         <div class="input-wrap">
           <span class="fld-icon" aria-hidden="true">🔐</span>
-          <input type="password" id="password" placeholder="পাসওয়ার্ড লিখুন" autocomplete="current-password" autofocus />
+          <input type="password" id="password" placeholder="পাসওয়ার্ড লিখুন" autocomplete="current-password" />
           <button type="button" class="eye-btn" id="eyeBtn" aria-label="পাসওয়ার্ড দেখুন বা লুকান">👁</button>
         </div>
         <button type="submit" id="btn">🔓 ঢুকুন</button>
@@ -315,6 +325,9 @@
     const API_BASE = "https://month.ead123628.workers.dev";
     const TOKEN_KEY = "month_token";
     const REDUCED = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
+    // v33: কম-পাওয়ার ডিভাইসে ভারী এফেক্ট (aurora blur/বাবল/শুটিং স্টার) বন্ধ — ল্যাগ রোধ
+    const LITE = (() => { try { return (navigator.hardwareConcurrency || 8) <= 4; } catch (e) { return false; } })();
+    if (LITE) { try { document.body.classList.add("lite"); } catch (e) {} }
 
     // প্রতিবার ঢুকলে পাসওয়ার্ড লাগবে — শুধু এই session-এর টোকেনই গণ্য হয়;
     // পুরনো স্থায়ী (localStorage) টোকেন থাকলে মুছে দিন
@@ -368,6 +381,8 @@
       if (!card || REDUCED) return;
       let raf = null, tx = 0, ty = 0;
       window.addEventListener("pointermove", (e) => {
+        // v33: টাচ/পেন নয় — শুধু মাউসে tilt (টাচ করলে কার্ড সরে গিয়ে mistap হতো এড়াতে)
+        if (e.pointerType && e.pointerType !== "mouse") return;
         if (document.body.classList.contains("success") || document.body.classList.contains("unlocking")) return;
         tx = e.clientX / window.innerWidth - 0.5;
         ty = e.clientY / window.innerHeight - 0.5;
@@ -419,7 +434,7 @@
     }
     window.__spawnShoot = spawnShoot;
     (function skyFx() {
-      if (REDUCED) return;
+      if (REDUCED || LITE) return;
       const bub = document.getElementById("bubbles");
       if (bub) {
         for (let i = 0; i < 14; i++) {
@@ -526,6 +541,8 @@
         if (!document.body.classList.contains("success") && lockLeft() <= 0) { btn.disabled = false; btn.textContent = '🔓 ঢুকুন'; }
       }
     });
+    // v33: লোডে স্ক্রল-জাম্প ছাড়া ফোকাস (autofocus-এর বদলে preventScroll)
+    try { const pw0 = document.getElementById("password"); if (pw0) pw0.focus({ preventScroll: true }); } catch (e) { try { document.getElementById("password").focus(); } catch (e2) {} }
   </script>
 </body>
 </html>
