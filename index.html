@@ -92,6 +92,18 @@
 
       <div id="compareStrip" class="compare-strip" hidden></div>
 
+      <div class="panel opening-panel">
+        <h2>🏦 আগের সঞ্চয় যোগ করুন</h2>
+        <p class="panel-sub">অ্যাপ চালু করার আগে জমানো টাকা থাকলে এখানে একবারে যোগ করে দিন — টাকাটা আপনার মোট ব্যালেন্স ও হিসাবের সাথে যুক্ত হয়ে যাবে। তারিখটা জমানোর সময়ের আগের কোনো দিন দিলে চলতি মাসের হিসাব পরিষ্কার থাকবে।</p>
+        <div class="bazar-add opening-add">
+          <input type="text" id="openingAmount" inputmode="decimal" placeholder="কত টাকা ছিল ৳" />
+          <input type="date" id="openingDate" />
+          <button id="openingAddBtn" class="primary-btn sm">যোগ করুন</button>
+        </div>
+        <p class="sheet-sub" id="openingTotal" style="margin:8px 0 0"></p>
+        <p class="form-msg" id="openingMsg"></p>
+      </div>
+
       <div class="today-strip">
         <span class="today-title">আজকের হিসাব <small class="today-date" id="todayLabel"></small></span>
         <div class="today-nums">
