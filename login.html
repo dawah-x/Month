@@ -56,10 +56,25 @@
     const form = document.getElementById('loginForm');
     const msg = document.getElementById('msg');
     const btn = document.getElementById('btn');
+
+    // v26: পরপর ৩ বার ভুল পাসওয়ার্ড → ৩০ সেকেন্ড কুলডাউন
+    const FAIL_KEY = 'month_pw_fails', LOCK_KEY = 'month_pw_lock_until';
+    function lockLeft() { try { return Math.max(0, Number(localStorage.getItem(LOCK_KEY) || 0) - Date.now()); } catch { return 0; } }
+    function refreshLockBtn() {
+      const left = lockLeft();
+      if (left > 0) {
+        btn.disabled = true;
+        btn.textContent = '⏳ ' + Math.ceil(left / 1000) + ' সেকেন্ড অপেক্ষা করুন';
+        msg.textContent = 'অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে';
+        setTimeout(refreshLockBtn, 250);
+      } else { btn.disabled = false; btn.textContent = 'ঢুকুন'; }
+    }
+    refreshLockBtn();
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const pw = document.getElementById('password').value;
       if (!pw) { msg.textContent = 'পাসওয়ার্ড লিখুন'; return; }
+      if (lockLeft() > 0) { refreshLockBtn(); return; }
       btn.disabled = true; msg.textContent = '';
       try {
         const res = await fetch(API_BASE + '/api/login', {
@@ -69,13 +84,22 @@
         const d = await res.json().catch(() => ({}));
         if (res.ok && d.token) {
           try { sessionStorage.setItem(TOKEN_KEY, d.token); } catch (e) {}
+          try { localStorage.removeItem(FAIL_KEY); localStorage.removeItem(LOCK_KEY); } catch (e) {}
           try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
           location.replace('./index.html');
           return;
         }
         msg.textContent = d.error || 'ভুল পাসওয়ার্ড';
+        try {
+          const fails = Number(localStorage.getItem(FAIL_KEY) || 0) + 1;
+          if (fails >= 3) {
+            localStorage.setItem(LOCK_KEY, String(Date.now() + 30000));
+            localStorage.removeItem(FAIL_KEY);
+            refreshLockBtn();
+          } else localStorage.setItem(FAIL_KEY, String(fails));
+        } catch (e) {}
       } catch { msg.textContent = 'সার্ভারের সাথে যোগাযোগ ব্যর্থ'; }
-      finally { btn.disabled = false; }
+      finally { if (lockLeft() <= 0) btn.disabled = false; }
     });
   </script>
 </body>
