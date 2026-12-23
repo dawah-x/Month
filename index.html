@@ -49,6 +49,7 @@
         <button class="drawer-item" data-tab="list"><span class="drawer-ico">📋</span><span class="drawer-txt"><b>হিসাবের লিস্ট</b><small>সব লেনদেন দেখুন ও খুঁজুন</small></span></button>
         <button class="drawer-item" data-tab="diary"><span class="drawer-ico">🍽</span><span class="drawer-txt"><b>ডায়েরি</b><small>প্রতিদিনের মেনু ও বিক্রয়</small></span></button>
         <button class="drawer-item" data-tab="bazar"><span class="drawer-ico">🧾</span><span class="drawer-txt"><b>বাজারের লিস্ট</b><small>কেনাকাটার লিস্ট ও বাজারের হিসাব</small></span></button>
+        <button class="drawer-item" data-tab="loans"><span class="drawer-ico">💳</span><span class="drawer-txt"><b>ধার-দেনা</b><small>কার কাছে কত পাওনা ও দেনা</small></span></button>
       </nav>
       <div class="panel opening-panel">
         <h2>🏦 আগের সঞ্চয় যোগ করুন</h2>
@@ -403,6 +404,41 @@
       </div>
     </section>
 
+    <section id="tab-loans" class="tab">
+      <div class="tab-head">
+        <h2>💳 ধার-দেনা</h2>
+        <p>কারো কাছ থেকে ধার নিলে বা কাউকে ধার দিলে এখানে হিসাব রাখুন — শোধ হলেই হিসাবের সাথে অটো-যোগ হয়ে যাবে</p>
+      </div>
+
+      <div class="panel loan-form">
+        <h2>➕ নতুন ধার যোগ করুন</h2>
+        <p class="panel-sub">টাকা নিলে "ধার নিলাম" দিন — আয়ের হিসাবে "ধার" হিসেবে যোগ হবে। কাউকে দিলে "ধার দিলাম" দিন — খরচে "ঋণ" সেকশনে যোগ হবে। পরে শোধ/ফেরতের এন্ট্রি ওই কার্ড থেকেই দেবেন।</p>
+        <select id="loanDir">
+          <option value="took">🤝 কারো কাছ থেকে ধার নিলাম</option>
+          <option value="gave">💸 কাউকে ধার দিলাম</option>
+        </select>
+        <input type="text" id="loanPerson" list="loanPeople" placeholder="নাম লিখুন (যেমন: রহিম ভাই)" autocomplete="off" />
+        <datalist id="loanPeople"></datalist>
+        <div class="bazar-add">
+          <input type="text" id="loanAmount" inputmode="decimal" placeholder="টাকার পরিমাণ ৳" />
+          <input type="date" id="loanDate" />
+        </div>
+        <input type="text" id="loanNote" placeholder="নোট (ঐচ্ছিক — যেমন: ঈদের আগে শোধ করব)" autocomplete="off" />
+        <button id="loanAddBtn" class="primary-btn full" style="margin-top:10px">ধার যোগ করুন</button>
+        <p class="form-msg" id="loanMsg"></p>
+      </div>
+
+      <div class="panel">
+        <div class="loan-summary">
+          <div class="loan-sum-box"><span>🟠 মোট দেনা (নেওয়া ধারের বাকি)</span><b id="loanTookTotal">৳0</b></div>
+          <div class="loan-sum-box"><span>🟢 মোট পাওনা (দেওয়া ধারের বাকি)</span><b id="loanGaveTotal">৳0</b></div>
+        </div>
+        <div id="loanList" class="mini-list" style="margin-top:6px">
+          <p class="empty">এখনো কোনো ধারের হিসাব নেই</p>
+        </div>
+      </div>
+    </section>
+
     <!-- BOTTOM NAV -->
     <nav class="bottomnav">
       <button class="navbtn active" data-tab="dashboard"><span>📊</span>ড্যাশবোর্ড</button>
@@ -410,6 +446,7 @@
       <button class="navbtn" data-tab="list"><span>📋</span>লিস্ট</button>
       <button class="navbtn" data-tab="diary"><span>🍽</span>ডায়েরি</button>
       <button class="navbtn" data-tab="bazar"><span>🧾</span>বাজারের লিস্ট</button>
+      <button class="navbtn" data-tab="loans"><span>💳</span>ধার</button>
     </nav>
 
     <!-- CONFIRM SHEET -->

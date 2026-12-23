@@ -20,7 +20,7 @@ const TAXONOMY = {
     "বিনোদন": ["মুভি/বাইরে", "গেম", "সাবস্ক্রিপশন", "ভ্রমণ"],
     "যোগাযোগ": ["মোবাইল রিচার্জ", "ফোন বিল"],
     "ধর্ম/দান": ["যাকাত", "দান/সাদাকাহ", "মসজিদ/মন্দির"],
-    "ঋণ": ["ঋণ পরিশোধ", "কিস্তি"],
+    "ঋণ": ["ঋণ পরিশোধ", "কিস্তি", "ধার দেওয়া"],
     "বিশেষ অনুষ্ঠান": ["ঈদ/পূজা", "জন্মদিন", "বিয়ে", "শোক/কন্ডোলেন্স"],
     "ব্যক্তিগত": ["পার্সোনাল কেয়ার", "সেলুন", "জিম"],
     "অন্যান্য": ["অন্যান্য খরচ"],
@@ -332,7 +332,7 @@ async function loadOpeningTotal() {
 async function loadAll() {
   await Promise.all([
     loadSummary(), loadTrend(), loadTransactions(),
-    loadToday(), loadTodayMenu(), loadSettings(), loadSales(), loadPeriodBazar(), loadBazarHistory(), loadRecentMeals(), loadRecentTxns(),
+    loadToday(), loadTodayMenu(), loadSettings(), loadSales(), loadLoans(), loadPeriodBazar(), loadBazarHistory(), loadRecentMeals(), loadRecentTxns(),
   ]);
   renderBudget();
   await loadCompare();
@@ -598,6 +598,136 @@ function renderSales(rows) {
     `<div class="mini-row"><span>${esc(r.item)}${r.buyer ? ` <span class="row-sec">→ ${esc(r.buyer)}</span>` : ""}<br><span class="row-sec">${esc(fmtDateBn(r.date))}</span></span><span><b class="amt-income">${fmt(r.amount)}</b> <button class="del-btn" data-sale-del="${r.id}" title="মুছুন">✕</button></span></div>`).join("");
 }
 
+function loanPaidOf(l) { return (l.payments || []).reduce((s, p) => s + Number(p.amount || 0), 0); }
+
+async function loadLoans() {
+  try {
+    const data = await (await apiFetch("/api/loans")).json();
+    renderLoans(Array.isArray(data) ? data : data.loans || []);
+  } catch (e) { console.error(e); }
+}
+
+function renderLoans(loans) {
+  const list = $("#loanList");
+  if (!list) return;
+  const enriched = loans.map((l) => {
+    const paid = loanPaidOf(l);
+    return { ...l, paid, remaining: Math.max(0, Math.round((Number(l.amount || 0) - paid) * 100) / 100) };
+  });
+  const tookDue = enriched.filter((l) => l.direction === "took").reduce((s, l) => s + l.remaining, 0);
+  const gaveDue = enriched.filter((l) => l.direction === "gave").reduce((s, l) => s + l.remaining, 0);
+  $("#loanTookTotal").textContent = fmt(tookDue);
+  $("#loanGaveTotal").textContent = fmt(gaveDue);
+  const people = [...new Set(enriched.map((l) => l.person).filter(Boolean))];
+  const dl = $("#loanPeople");
+  if (dl) dl.innerHTML = people.map((p) => `<option value="${esc(p)}"></option>`).join("");
+  if (!enriched.length) { list.innerHTML = '<p class="empty">এখনো কোনো ধারের হিসাব নেই 🎉</p>'; return; }
+  const sorted = [...enriched].sort((a, b) => (a.remaining > 0 ? 0 : 1) - (b.remaining > 0 ? 0 : 1));
+  list.innerHTML = sorted.map((l) => {
+    const settled = l.remaining <= 0;
+    const pct = Number(l.amount) > 0 ? Math.min(100, Math.round((l.paid / Number(l.amount)) * 100)) : 100;
+    const badge = l.direction === "took"
+      ? '<span class="loan-badge took">ধার নিলাম</span>'
+      : '<span class="loan-badge gave">ধার দিলাম</span>';
+    const pays = (l.payments || []).map((p) =>
+      `<div class="mini-row"><span>${esc(fmtDateBn(p.pay_date))} ${l.direction === "took" ? "শোধ দিলাম" : "ফেরত পেলাম"}</span><span><b>${fmt(p.amount)}</b> <button class="del-btn" data-pay-del="${p.id}" data-loan-id="${l.id}" title="এই শোধ মুছুন">✕</button></span></div>`
+    ).join("");
+    const payRow = settled ? "" : `<div class="bazar-add loan-pay-row">
+        <input type="text" inputmode="decimal" data-pay-amt="${l.id}" placeholder="${l.direction === "took" ? "শোধের টাকা ৳" : "ফেরত পাওয়া টাকা ৳"}" />
+        <button class="primary-btn sm" data-pay-btn="${l.id}">${l.direction === "took" ? "শোধ করুন" : "ফেরত পেলাম"}</button>
+      </div><p class="form-msg"></p>`;
+    return `<div class="loan-card${settled ? " settled" : ""}">
+      <div class="loan-head">
+        <div><b>${esc(l.person)}</b>${badge}<br><span class="row-sec">${esc(fmtDateBn(l.loan_date))}${l.note ? " · " + esc(l.note) : ""}</span></div>
+        <div class="loan-amounts">মূল ধার<br><b>${fmt(l.amount)}</b>${settled ? '<br><b class="done">শোধ হয়ে গেছে ✓</b>' : `<br>বাকি<br><b class="due">${fmt(l.remaining)}</b>`}</div>
+        <button class="del-btn" data-loan-del="${l.id}" title="ধারের হিসাব মুছুন">✕</button>
+      </div>
+      <div class="loan-progress"><div class="loan-progress-fill" style="width:${pct}%"></div></div>
+      ${l.paid > 0 ? `<div class="loan-paid-line">এখন পর্যন্ত ${l.direction === "took" ? "শোধ দিয়েছেন" : "ফেরত পেয়েছেন"}: ${fmt(l.paid)} (${bnNum(pct)}%)</div>` : ""}
+      ${pays ? `<div class="loan-payments">${pays}</div>` : ""}
+      ${payRow}
+    </div>`;
+  }).join("");
+}
+
+$("#loanAddBtn").addEventListener("click", async () => {
+  const person = $("#loanPerson").value.trim();
+  const direction = $("#loanDir").value;
+  const amount = Number(cleanAmt($("#loanAmount").value) || 0);
+  const loanDate = $("#loanDate").value;
+  const note = $("#loanNote").value.trim();
+  const msg = $("#loanMsg");
+  if (!person) { msg.textContent = "কার নামে ধারের হিসাব লিখছেন?"; msg.className = "form-msg err"; return; }
+  if (!(amount > 0)) { msg.textContent = "টাকার পরিমাণ লিখুন"; msg.className = "form-msg err"; return; }
+  if (!loanDate) { msg.textContent = "তারিখ দিন"; msg.className = "form-msg err"; return; }
+  try {
+    const res = await apiFetch("/api/loans", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ person, direction, amount, loan_date: loanDate, note }),
+    });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "add failed");
+    $("#loanPerson").value = ""; $("#loanAmount").value = ""; $("#loanNote").value = "";
+    msg.textContent = direction === "took" ? "ধার যোগ হয়েছে — আয়ের হিসাবে যোগ হয়েছে ✓" : "ধার দেওয়া যোগ হয়েছে — খরচের হিসাবে যোগ হয়েছে ✓";
+    msg.className = "form-msg ok";
+    toast("ধারের হিসাব যোগ হয়েছে ✓");
+    buzz(15);
+    await loadLoans();
+    await loadAll();
+  } catch (err) {
+    msg.textContent = err.message === "unauthorized" ? "" : "যোগ করা যায়নি";
+    msg.className = "form-msg err";
+  }
+});
+
+$("#loanList").addEventListener("click", async (e) => {
+  const t = e.target;
+  const payBtn = t.closest ? t.closest("[data-pay-btn]") : null;
+  const payDel = t.closest ? t.closest("[data-pay-del]") : null;
+  const loanDel = t.closest ? t.closest("[data-loan-del]") : null;
+  if (payBtn) {
+    const id = payBtn.dataset.payBtn;
+    const card = payBtn.closest(".loan-card");
+    const amtEl = card ? card.querySelector(`[data-pay-amt="${id}"]`) : null;
+    const msg = card ? card.querySelector(".form-msg") : null;
+    const amount = Number(cleanAmt(amtEl ? amtEl.value : "") || 0);
+    if (!(amount > 0)) { if (msg) { msg.textContent = "শোধের টাকা লিখুন"; msg.className = "form-msg err"; } return; }
+    try {
+      const res = await apiFetch(`/api/loans/${id}/payments`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount, pay_date: todayStr() }),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "pay failed");
+      toast("শোধের হিসাব যোগ হয়েছে ✓");
+      buzz(15);
+      await loadLoans();
+      await loadAll();
+    } catch (err) {
+      if (msg) {
+        msg.textContent = err.message === "unauthorized" ? "" : (err.message && err.message !== "pay failed" ? err.message : "শোধ যোগ করা যায়নি");
+        msg.className = "form-msg err";
+      }
+    }
+    return;
+  }
+  if (payDel) {
+    if (!(await askConfirm("এই শোধের এন্ট্রিটি মুছবেন? হিসাব থেকে শোধটি বাদ যাবে।"))) return;
+    try {
+      await apiFetch(`/api/loans/${payDel.dataset.loanId}/payments/${payDel.dataset.payDel}`, { method: "DELETE" });
+      toast("শোধটি মোছা হয়েছে ✓");
+      await loadLoans(); await loadAll();
+    } catch (err) { if (err.message !== "unauthorized") toast("মোছা যায়নি", "err"); }
+    return;
+  }
+  if (loanDel) {
+    if (!(await askConfirm("এই ধারের পুরো হিসাব (সব শোধসহ) মুছে যাবে এবং হিসাব থেকে এর এন্ট্রিগুলোও বাদ যাবে। নিশ্চিত?"))) return;
+    try {
+      await apiFetch(`/api/loans/${loanDel.dataset.loanDel}`, { method: "DELETE" });
+      toast("ধারের হিসাব মোছা হয়েছে ✓");
+      await loadLoans(); await loadAll();
+    } catch (err) { if (err.message !== "unauthorized") toast("মোছা যায়নি", "err"); }
+  }
+});
+
 async function loadPeriodBazar() {
   try {
     const rows = await (await apiFetch(`/api/bazar?${rangeParams()}`)).json();
@@ -852,6 +982,7 @@ document.querySelectorAll(".navbtn").forEach((b) =>
     buzz(5);
     if (b.dataset.tab === "diary") { loadDiaryDay(); loadRecentMeals(); loadBazarHistory(); loadPeriodBazar(); }
     if (b.dataset.tab === "bazar") { syncDateUIs(); loadBazarDay(); loadShopping(); loadBazarHistory(); loadPeriodBazar(); }
+    if (b.dataset.tab === "loans") loadLoans();
   }));
 
 document.querySelectorAll('input[name="type"]').forEach((r) => r.addEventListener("change", (e) => fillSections(e.target.value)));
@@ -1468,7 +1599,7 @@ $("#copyYdayBtn").addEventListener("click", async () => {
   } catch { toast("কপি করা যায়নি", "err"); }
 });
 [["#extraTitle", "#extraAddBtn"], ["#bazarItem", "#bazarAddBtn"], ["#bazarQty", "#bazarAddBtn"],
- ["#bazarPrice", "#bazarAddBtn"], ["#saleItem", "#saleAddBtn"], ["#saleBuyer", "#saleAddBtn"], ["#saleAmount", "#saleAddBtn"], ["#shopItem", "#shopAddBtn"], ["#shopQty", "#shopAddBtn"], ["#shopPrice", "#shopAddBtn"]]
+ ["#bazarPrice", "#bazarAddBtn"], ["#saleItem", "#saleAddBtn"], ["#saleBuyer", "#saleAddBtn"], ["#saleAmount", "#saleAddBtn"], ["#shopItem", "#shopAddBtn"], ["#shopQty", "#shopAddBtn"], ["#shopPrice", "#shopAddBtn"], ["#loanPerson", "#loanAddBtn"], ["#loanAmount", "#loanAddBtn"]]
   .forEach(([inp, btn]) => {
     $(inp).addEventListener("keydown", (e) => {
       if (e.key === "Enter") { e.preventDefault(); $(btn).click(); }
@@ -1678,6 +1809,7 @@ $("#diaryDate").value = diaryDate;
 syncDateUIs();
 syncDrawerActive("dashboard");
 { const odInit = $("#openingDate"); if (odInit) odInit.value = todayStr(); }
+{ const ldInit = $("#loanDate"); if (ldInit) ldInit.value = todayStr(); }
 if (!getToken()) {
   // পাসওয়ার্ড গেট: টোকেন না থাকলে লগইন পেজে পাঠাও
   location.replace("./login.html");
@@ -1687,6 +1819,7 @@ if (!getToken()) {
   else if (location.hash === "#list") document.querySelector('.navbtn[data-tab="list"]').click();
   else if (location.hash === "#diary") document.querySelector('.navbtn[data-tab="diary"]').click();
   else if (location.hash === "#bazar") document.querySelector('.navbtn[data-tab="bazar"]').click();
+  else if (location.hash === "#loans") document.querySelector('.navbtn[data-tab="loans"]').click();
   if (location.hash) history.replaceState(null, "", location.pathname);
 }
 

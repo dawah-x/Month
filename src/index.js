@@ -299,6 +299,21 @@ async function ensureDiaryTables(db) {
   ]);
 }
 
+async function ensureLoansTables(db) {
+  // Lazy-create so no manual migration is required in production.
+  await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS loans (id INTEGER PRIMARY KEY AUTOINCREMENT, person TEXT NOT NULL, direction TEXT NOT NULL, amount REAL NOT NULL, loan_date TEXT NOT NULL, note TEXT DEFAULT '', txn_id INTEGER, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS loan_payments (id INTEGER PRIMARY KEY AUTOINCREMENT, loan_id INTEGER NOT NULL, amount REAL NOT NULL, pay_date TEXT NOT NULL, note TEXT DEFAULT '', txn_id INTEGER, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"),
+  ]);
+}
+
+async function createTxn(db, type, section, category, note, amount, date) {
+  const info = await db.prepare(
+    "INSERT INTO transactions (type, amount, section, category, note, txn_date) VALUES (?, ?, ?, ?, ?, ?)"
+  ).bind(type, amount, section, category, note, date).run();
+  return info.meta.last_row_id;
+}
+
 function isValidDateStr(s) {
   if (typeof s !== "string") return false;
   const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -529,10 +544,11 @@ async function ensureSettingsTable(db) {
 async function handleBackup(request, env) {
   const db = env.DB;
   await ensureDiaryTables(db);
+  await ensureLoansTables(db);
   await ensureSettingsTable(db);
   if (request.method !== "GET") return json(request, { error: "Method not allowed" }, { status: 405 });
   const q = async (sql) => (await db.prepare(sql).all()).results || [];
-  const [transactions, meals, extraCooking, bazarItems, bazarLinks, homeSales, shoppingItems, settingsRows] =
+  const [transactions, meals, extraCooking, bazarItems, bazarLinks, homeSales, shoppingItems, loans, loanPayments, settingsRows] =
     await Promise.all([
       q("SELECT * FROM transactions ORDER BY id ASC"),
       q("SELECT * FROM meals ORDER BY date ASC"),
@@ -541,6 +557,8 @@ async function handleBackup(request, env) {
       q("SELECT * FROM bazar_links ORDER BY date ASC"),
       q("SELECT * FROM home_sales ORDER BY id ASC"),
       q("SELECT * FROM shopping_items ORDER BY id ASC"),
+      q("SELECT * FROM loans ORDER BY id ASC"),
+      q("SELECT * FROM loan_payments ORDER BY id ASC"),
       q("SELECT key, value FROM settings"),
     ]);
   const settings = {};
@@ -556,6 +574,8 @@ async function handleBackup(request, env) {
     bazar_links: bazarLinks,
     home_sales: homeSales,
     shopping_items: shoppingItems,
+    loans,
+    loan_payments: loanPayments,
     settings,
   });
 }
@@ -563,6 +583,7 @@ async function handleBackup(request, env) {
 async function handleImport(request, env) {
   const db = env.DB;
   await ensureDiaryTables(db);
+  await ensureLoansTables(db);
   await ensureSettingsTable(db);
   if (request.method !== "POST") return json(request, { error: "Method not allowed" }, { status: 405 });
   let body;
@@ -596,17 +617,19 @@ async function handleImport(request, env) {
     }
     return false;
   };
-  if (dupId(data.transactions) || dupId(data.extra_cooking) || dupId(data.bazar_items) || dupId(data.home_sales) || dupId(data.shopping_items) || dupDate(data.meals) || dupDate(data.bazar_links)) {
+  if (dupId(data.transactions) || dupId(data.extra_cooking) || dupId(data.bazar_items) || dupId(data.home_sales) || dupId(data.shopping_items) || dupId(data.loans) || dupId(data.loan_payments) || dupDate(data.meals) || dupDate(data.bazar_links)) {
     return json(request, { error: "ব্যাকআপ ফাইলে ডুপ্লিকেট রেকর্ড আছে — রিস্টোর বাতিল করা হয়েছে" }, { status: 400 });
   }
 
   const stmts = [];
-  const counts = { transactions: 0, meals: 0, extra_cooking: 0, bazar_items: 0, bazar_links: 0, home_sales: 0, shopping_items: 0, settings: 0 };
+  const counts = { transactions: 0, meals: 0, extra_cooking: 0, bazar_items: 0, bazar_links: 0, home_sales: 0, shopping_items: 0, loans: 0, loan_payments: 0, settings: 0 };
   let skipped = 0;
   const numOrNull = (v) => { const n = Number(v); return v === null || v === undefined || isNaN(n) ? null : n; };
 
   stmts.push(
     db.prepare("DELETE FROM bazar_links"),
+    db.prepare("DELETE FROM loan_payments"),
+    db.prepare("DELETE FROM loans"),
     db.prepare("DELETE FROM shopping_items"),
     db.prepare("DELETE FROM home_sales"),
     db.prepare("DELETE FROM bazar_items"),
@@ -680,6 +703,25 @@ async function handleImport(request, env) {
         .bind(numOrNull(r.id), r.date, item, r.qty || null, price, Number(r.done) === 1 ? 1 : 0, Number(r.transferred) === 1 ? 1 : 0)
     );
     counts.shopping_items++;
+  }
+  for (const r of data.loans || []) {
+    const person = (r?.person || "").trim();
+    const amount = Number(r?.amount);
+    if (!isValidDateStr(r?.loan_date) || !person || (r?.direction !== "took" && r?.direction !== "gave") || isNaN(amount) || amount <= 0) { skipped++; continue; }
+    stmts.push(
+      db.prepare("INSERT INTO loans (id, person, direction, amount, loan_date, note, txn_id) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .bind(numOrNull(r.id), person, r.direction, amount, r.loan_date, r.note || null, numOrNull(r.txn_id))
+    );
+    counts.loans++;
+  }
+  for (const r of data.loan_payments || []) {
+    const amount = Number(r?.amount);
+    if (!isValidDateStr(r?.pay_date) || isNaN(amount) || amount <= 0 || !Number(r?.loan_id)) { skipped++; continue; }
+    stmts.push(
+      db.prepare("INSERT INTO loan_payments (id, loan_id, amount, pay_date, note, txn_id) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(numOrNull(r.id), Number(r.loan_id), amount, r.pay_date, r.note || null, numOrNull(r.txn_id))
+    );
+    counts.loan_payments++;
   }
   if (data.settings && typeof data.settings === "object") {
     const stmt = db.prepare(
@@ -816,6 +858,116 @@ async function handleShoppingAddExpense(request, env) {
   return json(request, { ok: true, added: ready.length, amount, txn_id: txnId });
 }
 
+async function handleLoans(request, env) {
+  const db = env.DB;
+  await ensureLoansTables(db);
+
+  if (request.method === "GET") {
+    const { results: loanRows } = await db.prepare(
+      "SELECT * FROM loans ORDER BY loan_date DESC, id DESC"
+    ).all();
+    const { results: payRows } = await db.prepare(
+      "SELECT * FROM loan_payments ORDER BY pay_date ASC, id ASC"
+    ).all();
+    const byLoan = new Map();
+    (payRows || []).forEach((p) => {
+      if (!byLoan.has(p.loan_id)) byLoan.set(p.loan_id, []);
+      byLoan.get(p.loan_id).push(p);
+    });
+    const loans = (loanRows || []).map((l) => {
+      const payments = byLoan.get(l.id) || [];
+      const paid = payments.reduce((s, p) => s + Number(p.amount || 0), 0);
+      return { ...l, payments, paid, remaining: Math.max(0, Math.round((Number(l.amount || 0) - paid) * 100) / 100) };
+    });
+    return json(request, { loans });
+  }
+
+  if (request.method === "POST") {
+    let body;
+    try { body = await request.json(); }
+    catch { return json(request, { error: "অবৈধ JSON" }, { status: 400 }); }
+    const person = (body?.person || "").trim();
+    const direction = body?.direction;
+    const amount = Number(body?.amount);
+    const loanDate = body?.loan_date;
+    const note = (body?.note || "").trim();
+    if (!person) return json(request, { error: "কার নাম লিখুন" }, { status: 400 });
+    if (direction !== "took" && direction !== "gave") return json(request, { error: "ধার নিলাম নাকি দিলাম বেছে নিন" }, { status: 400 });
+    if (isNaN(amount) || amount <= 0 || amount > 1e12) return json(request, { error: "টাকার পরিমাণ ঠিক নেই" }, { status: 400 });
+    if (!isValidDateStr(loanDate)) return json(request, { error: "তারিখ অবৈধ" }, { status: 400 });
+    const t = direction === "took"
+      ? { type: "income", section: "আয়ের উৎস", category: "ধার", base: `ধার নেওয়া: ${person}` }
+      : { type: "expense", section: "ঋণ", category: "ধার দেওয়া", base: `ধার দেওয়া: ${person}` };
+    const txnId = await createTxn(db, t.type, t.section, t.category, note ? `${t.base} — ${note}` : t.base, amount, loanDate);
+    const info = await db.prepare(
+      "INSERT INTO loans (person, direction, amount, loan_date, note, txn_id) VALUES (?, ?, ?, ?, ?, ?)"
+    ).bind(person, direction, amount, loanDate, note || null, txnId).run();
+    return json(request, { id: info.meta.last_row_id, person, direction, amount, loan_date: loanDate, note: note || null, txn_id: txnId }, { status: 201 });
+  }
+
+  return json(request, { error: "Method not allowed" }, { status: 405 });
+}
+
+async function handleLoanById(request, env, id) {
+  const db = env.DB;
+  await ensureLoansTables(db);
+  const nid = Number(id);
+  if (request.method === "DELETE") {
+    const loan = await db.prepare("SELECT * FROM loans WHERE id = ?").bind(nid).first();
+    if (!loan) return json(request, { error: "রেকর্ড পাওয়া যায়নি" }, { status: 404 });
+    const { results: pays } = await db.prepare("SELECT txn_id FROM loan_payments WHERE loan_id = ?").bind(nid).all();
+    const txnIds = [loan.txn_id, ...(pays || []).map((p) => p.txn_id)].filter((x) => x != null);
+    const stmts = [
+      db.prepare("DELETE FROM loan_payments WHERE loan_id = ?").bind(nid),
+      db.prepare("DELETE FROM loans WHERE id = ?").bind(nid),
+      ...txnIds.map((tid) => db.prepare("DELETE FROM transactions WHERE id = ?").bind(tid)),
+    ];
+    await db.batch(stmts);
+    return json(request, { success: true });
+  }
+  return json(request, { error: "Method not allowed" }, { status: 405 });
+}
+
+async function handleLoanPayments(request, env, loanId) {
+  const db = env.DB;
+  await ensureLoansTables(db);
+  const nid = Number(loanId);
+  if (request.method !== "POST") return json(request, { error: "Method not allowed" }, { status: 405 });
+  let body;
+  try { body = await request.json(); }
+  catch { return json(request, { error: "অবৈধ JSON" }, { status: 400 }); }
+  const amount = Number(body?.amount);
+  const payDate = body?.pay_date;
+  if (isNaN(amount) || amount <= 0 || amount > 1e12) return json(request, { error: "শোধের টাকার পরিমাণ ঠিক নেই" }, { status: 400 });
+  if (!isValidDateStr(payDate)) return json(request, { error: "তারিখ অবৈধ" }, { status: 400 });
+  const loan = await db.prepare("SELECT * FROM loans WHERE id = ?").bind(nid).first();
+  if (!loan) return json(request, { error: "রেকর্ড পাওয়া যায়নি" }, { status: 404 });
+  const agg = await db.prepare("SELECT COALESCE(SUM(amount), 0) AS paid FROM loan_payments WHERE loan_id = ?").bind(nid).first();
+  const remaining = Math.max(0, Math.round((Number(loan.amount || 0) - Number(agg?.paid || 0)) * 100) / 100);
+  if (amount > remaining) return json(request, { error: `বাকি আছে ${remaining} টাকা — এর বেশি শোধ করা যাবে না` }, { status: 400 });
+  const t = loan.direction === "took"
+    ? { type: "expense", section: "ঋণ", category: "ঋণ পরিশোধ", note: `ধার শোধ: ${loan.person}` }
+    : { type: "income", section: "আয়ের উৎস", category: "অন্যান্য উৎস", note: `ধার ফেরত: ${loan.person}` };
+  const txnId = await createTxn(db, t.type, t.section, t.category, t.note, amount, payDate);
+  const info = await db.prepare(
+    "INSERT INTO loan_payments (loan_id, amount, pay_date, txn_id) VALUES (?, ?, ?, ?)"
+  ).bind(nid, amount, payDate, txnId).run();
+  return json(request, { id: info.meta.last_row_id, loan_id: nid, amount, pay_date: payDate, txn_id: txnId, remaining: remaining - amount }, { status: 201 });
+}
+
+async function handleLoanPaymentDelete(request, env, loanId, payId) {
+  const db = env.DB;
+  await ensureLoansTables(db);
+  if (request.method !== "DELETE") return json(request, { error: "Method not allowed" }, { status: 405 });
+  const pay = await db.prepare("SELECT * FROM loan_payments WHERE id = ? AND loan_id = ?")
+    .bind(Number(payId), Number(loanId)).first();
+  if (!pay) return json(request, { error: "রেকর্ড পাওয়া যায়নি" }, { status: 404 });
+  const stmts = [db.prepare("DELETE FROM loan_payments WHERE id = ?").bind(pay.id)];
+  if (pay.txn_id != null) stmts.push(db.prepare("DELETE FROM transactions WHERE id = ?").bind(pay.txn_id));
+  await db.batch(stmts);
+  return json(request, { success: true });
+}
+
 async function handleSettings(request, env) {
   const db = env.DB;
   // Lazy-create so no manual migration is required in production.
@@ -910,6 +1062,13 @@ export default {
       if (path === "/api/shopping" || path === "/api/shopping/") return handleShopping(request, env, url);
       const sm = path.match(/^\/api\/shopping\/(\d+)\/?$/);
       if (sm) return handleShoppingById(request, env, sm[1]);
+      if (path === "/api/loans" || path === "/api/loans/") return handleLoans(request, env);
+      const lpm = path.match(/^\/api\/loans\/(\d+)\/payments\/(\d+)\/?$/);
+      if (lpm) return handleLoanPaymentDelete(request, env, lpm[1], lpm[2]);
+      const lp = path.match(/^\/api\/loans\/(\d+)\/payments\/?$/);
+      if (lp) return handleLoanPayments(request, env, lp[1]);
+      const lm = path.match(/^\/api\/loans\/(\d+)\/?$/);
+      if (lm) return handleLoanById(request, env, lm[1]);
       const dm = path.match(/^\/api\/(extras|bazar|sales)\/(\d+)\/?$/);
       if (dm) return handleDiaryDelete(request, env, dm[1], dm[2]);
       return json(request, { error: "Not found" }, { status: 404 });
