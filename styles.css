@@ -452,6 +452,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .drawer.show .drawer-item:nth-child(3) { animation-delay: .08s; }
 .drawer.show .drawer-item:nth-child(4) { animation-delay: .12s; }
 .drawer.show .drawer-item:nth-child(5) { animation-delay: .16s; }
+.drawer.show .drawer-item:nth-child(6) { animation-delay: .2s; }
 @keyframes drawerIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
 
 /* ===== v16: অ্যানিমেশন (ট্যাব/সারি/হিরো/লোগো) ===== */
@@ -515,6 +516,35 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .drawer .opening-panel h2 { font-size: 16px; }
 .drawer .opening-add { flex-direction: column; }
 .drawer .opening-add input, .drawer .opening-add button { width: 100%; }
+/* ===== ধার-দেনা (loans) tab ===== */
+.bottomnav .navbtn { font-size: 11px; }
+.loan-form select, .loan-form > input {
+  width: 100%; padding: 11px; border: 1px solid var(--line); border-radius: 11px;
+  font: inherit; font-size: 15px; background: #f8fafc; margin-top: 8px; box-sizing: border-box; color: var(--ink);
+}
+[data-theme="dark"] .loan-form select, [data-theme="dark"] .loan-form > input { background: #0d1526; }
+.loan-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 4px; }
+.loan-sum-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.loan-sum-box span { font-size: 12px; color: var(--muted); }
+.loan-sum-box b { font-size: 19px; }
+[data-theme="dark"] .loan-sum-box { background: #0d1526; }
+.loan-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-top: 10px; background: var(--panel); box-shadow: 0 1px 3px rgba(15,23,42,.05); }
+.loan-card.settled { opacity: .72; }
+.loan-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.loan-badge { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 9px; margin-left: 6px; vertical-align: middle; }
+.loan-badge.took { background: #fef3c7; color: #92400e; }
+.loan-badge.gave { background: #dcfce7; color: #166534; }
+[data-theme="dark"] .loan-badge.took { background: #453a12; color: #fbbf24; }
+[data-theme="dark"] .loan-badge.gave { background: #123d24; color: #4ade80; }
+.loan-amounts { text-align: right; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.loan-amounts b.due { font-size: 16px; color: var(--expense); }
+.loan-amounts b.done { font-size: 13px; color: var(--income); }
+.loan-progress { height: 7px; background: var(--line); border-radius: 99px; margin: 10px 0 5px; overflow: hidden; }
+.loan-progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #34d399); border-radius: 99px; transition: width .3s ease; }
+.loan-paid-line { font-size: 12px; color: var(--income); }
+.loan-payments { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 4px; }
+.loan-payments .mini-row b { color: var(--income); }
+.loan-pay-row { grid-template-columns: 1fr auto !important; margin-top: 10px; }
 
 /* ===== Dark mode ===== */
 [data-theme="dark"] {
@@ -546,7 +576,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 [data-theme="dark"] .tip-card { background: #2a2113; color: #fcd34d; border-color: #57431c; }
 
 /* ===== Diary tab (খাবার / বাজার / বিক্রয়) ===== */
-.bottomnav { grid-template-columns: repeat(5, 1fr); }
+.bottomnav { grid-template-columns: repeat(6, 1fr); }
 .diary-sub-head { font-weight: 800; font-size: 14px; margin: 16px 0 8px; }
 .mini-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .mini-row {
