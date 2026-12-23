@@ -48,7 +48,10 @@
     const API_BASE = "https://month.ead123628.workers.dev";
     const TOKEN_KEY = "month_token";
 
-    if (localStorage.getItem(TOKEN_KEY)) location.replace("./index.html");
+    // প্রতিবার ঢুকলে পাসওয়ার্ড লাগবে — শুধু এই session-এর টোকেনই গণ্য হয়;
+    // পুরনো স্থায়ী (localStorage) টোকেন থাকলে মুছে দিন
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    try { if (sessionStorage.getItem(TOKEN_KEY)) location.replace("./index.html"); } catch (e) {}
 
     const form = document.getElementById('loginForm');
     const msg = document.getElementById('msg');
@@ -65,7 +68,8 @@
         });
         const d = await res.json().catch(() => ({}));
         if (res.ok && d.token) {
-          localStorage.setItem(TOKEN_KEY, d.token);
+          try { sessionStorage.setItem(TOKEN_KEY, d.token); } catch (e) {}
+          try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
           location.replace('./index.html');
           return;
         }

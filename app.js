@@ -3,6 +3,9 @@
 // ডেটা/API থাকে Cloudflare Worker-এ (D1 সহ) — নিচের API_BASE ঠিকানায়।
 const API_BASE = "https://month.ead123628.workers.dev";
 const TOKEN_KEY = "month_token";
+// প্রতিবার অ্যাপে ঢুকলে পাসওয়ার্ড লাগবে — টোকেন শুধু session-এ থাকে;
+// পুরনো স্থায়ী টোকেন (localStorage) থাকলে মুছে দিন
+try { localStorage.removeItem(TOKEN_KEY); } catch {}
 
 // পরিবারের সব ইনকাম ও এক্সপেন্স সেকশন + ক্যাটাগরি
 const TAXONOMY = {
@@ -276,7 +279,7 @@ function setRange(from, to, preset) {
 }
 
 // ---------- API (Cloudflare Worker, Bearer token) ----------
-function getToken() { return localStorage.getItem(TOKEN_KEY) || ""; }
+function getToken() { try { return sessionStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; } }
 
 async function apiFetch(path, options = {}) {
   const headers = { ...(options.headers || {}) };
@@ -284,7 +287,7 @@ async function apiFetch(path, options = {}) {
   if (t) headers["Authorization"] = "Bearer " + t;
   const res = await fetch(API_BASE + path, { ...options, headers });
   if (res.status === 401) {
-    localStorage.removeItem(TOKEN_KEY);
+    try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
     location.replace("./login.html");
     throw new Error("unauthorized");
   }
@@ -1232,7 +1235,7 @@ $("#exportBtn").addEventListener("click", async () => {
 
 $("#logoutBtn").addEventListener("click", async () => {
   try { await apiFetch("/api/logout", { method: "POST" }); } catch {}
-  localStorage.removeItem(TOKEN_KEY);
+  try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
   location.replace("./login.html");
 });
 
