@@ -165,7 +165,7 @@ function closeSheet(sel) {
   el._animSeq = (el._animSeq || 0) + 1;
   const seq = el._animSeq;
   el.classList.remove("show");
-  setTimeout(() => { if (el._animSeq === seq) el.hidden = true; }, 180);
+  setTimeout(() => { if (el._animSeq === seq) el.hidden = true; }, 340);
 }
 
 let confirmResolver = null;
@@ -219,7 +219,7 @@ function closeDrawer() {
   if (b) b.classList.remove("show");
   const mb = $("#menuBtn");
   if (mb) { mb.classList.remove("open"); mb.setAttribute("aria-expanded", "false"); }
-  setTimeout(() => { if (seq === drawerSeq) { d.hidden = true; if (b) b.hidden = true; } }, 230);
+  setTimeout(() => { if (seq === drawerSeq) { d.hidden = true; if (b) b.hidden = true; } }, 380);
 }
 $("#menuBtn").addEventListener("click", () => {
   const d = $("#sideDrawer");
