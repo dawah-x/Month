@@ -50,6 +50,17 @@
         <button class="drawer-item" data-tab="diary"><span class="drawer-ico">🍽</span><span class="drawer-txt"><b>ডায়েরি</b><small>প্রতিদিনের মেনু ও বিক্রয়</small></span></button>
         <button class="drawer-item" data-tab="bazar"><span class="drawer-ico">🧾</span><span class="drawer-txt"><b>বাজারের লিস্ট</b><small>কেনাকাটার লিস্ট ও বাজারের হিসাব</small></span></button>
       </nav>
+      <div class="panel opening-panel">
+        <h2>🏦 আগের সঞ্চয় যোগ করুন</h2>
+        <p class="panel-sub">অ্যাপের আগের জমানো টাকা একবারে যোগ করুন — মোট ব্যালেন্সে যুক্ত হয়ে যাবে।</p>
+        <div class="bazar-add opening-add">
+          <input type="text" id="openingAmount" inputmode="decimal" placeholder="কত টাকা ছিল ৳" />
+          <input type="date" id="openingDate" />
+          <button id="openingAddBtn" class="primary-btn sm">যোগ করুন</button>
+        </div>
+        <p class="sheet-sub" id="openingTotal" style="margin:8px 0 0"></p>
+        <p class="form-msg" id="openingMsg"></p>
+      </div>
       <p class="drawer-foot">সব হিসাব স্বয়ংক্রিয়ভাবে সেভ থাকে 💾</p>
     </aside>
 
@@ -91,18 +102,6 @@
       </div>
 
       <div id="compareStrip" class="compare-strip" hidden></div>
-
-      <div class="panel opening-panel">
-        <h2>🏦 আগের সঞ্চয় যোগ করুন</h2>
-        <p class="panel-sub">অ্যাপ চালু করার আগে জমানো টাকা থাকলে এখানে একবারে যোগ করে দিন — টাকাটা আপনার মোট ব্যালেন্স ও হিসাবের সাথে যুক্ত হয়ে যাবে। তারিখটা জমানোর সময়ের আগের কোনো দিন দিলে চলতি মাসের হিসাব পরিষ্কার থাকবে।</p>
-        <div class="bazar-add opening-add">
-          <input type="text" id="openingAmount" inputmode="decimal" placeholder="কত টাকা ছিল ৳" />
-          <input type="date" id="openingDate" />
-          <button id="openingAddBtn" class="primary-btn sm">যোগ করুন</button>
-        </div>
-        <p class="sheet-sub" id="openingTotal" style="margin:8px 0 0"></p>
-        <p class="form-msg" id="openingMsg"></p>
-      </div>
 
       <div class="today-strip">
         <span class="today-title">আজকের হিসাব <small class="today-date" id="todayLabel"></small></span>
