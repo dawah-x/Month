@@ -6,537 +6,56 @@
   <meta name="theme-color" content="#4f46e5" />
   <title>মাস — লগইন</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --accent: #4f46e5;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --err: #dc2626;
-      --ok: #16a34a;
-      --spring: cubic-bezier(.34, 1.56, .64, 1);
-      --ease-out: cubic-bezier(.22, .9, .32, 1);
-    }
-    html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+    * { box-sizing: border-box; }
     body {
-      position: fixed; inset: 0;
-      overflow: hidden;
-      overscroll-behavior: none;
-      touch-action: none;
-      -webkit-tap-highlight-color: transparent;
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
       font-family: system-ui, "Hind Siliguri", "SolaimanLipi", sans-serif;
-      color: var(--ink);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 20px; padding: 24px 18px;
-      background: #0f172a;
+      background: linear-gradient(160deg, #4f46e5, #0f172a); padding: 20px;
     }
-
-    /* animated gradient background + floating orbs + stars */
-    .bg {
-      position: absolute; inset: -20%; z-index: 0;
-      background: linear-gradient(140deg, #4f46e5, #7c3aed 45%, #2563eb 75%, #0ea5e9);
-      background-size: 220% 220%;
-      animation: bgShift 16s ease-in-out infinite alternate;
+    .box {
+      background: #fff; border-radius: 18px; padding: 30px 24px; width: 100%; max-width: 360px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35); text-align: center;
     }
-    @keyframes bgShift { from { transform: translate3d(-2.5%, -1.5%, 0) scale(1.06); } to { transform: translate3d(2.5%, 1.5%, 0) scale(1.12); } }
-    .orb { position: absolute; border-radius: 50%; z-index: 0; animation: floatY 7s ease-in-out infinite alternate; pointer-events: none; }
-    .orb.o1 { width: 240px; height: 240px; background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.5), rgba(255,255,255,0) 65%); top: -60px; left: -50px; }
-    .orb.o2 { width: 300px; height: 300px; background: radial-gradient(circle at 60% 40%, rgba(125,211,252,.45), rgba(125,211,252,0) 65%); bottom: -90px; right: -60px; animation-duration: 9s; }
-    .orb.o3 { width: 150px; height: 150px; background: radial-gradient(circle at 50% 50%, rgba(196,181,253,.5), rgba(196,181,253,0) 65%); top: 36%; left: 64%; animation-duration: 6s; }
-    .orb.o1 { --depth: 1; } .orb.o2 { --depth: -1.3; } .orb.o3 { --depth: .7; }
-    @keyframes floatY { from { transform: translate(calc(var(--px, 0) * var(--depth, 1) * 22px), calc(var(--py, 0) * var(--depth, 1) * 16px - 14px)); } to { transform: translate(calc(var(--px, 0) * var(--depth, 1) * 22px), calc(var(--py, 0) * var(--depth, 1) * 16px + 16px)); } }
-    .stars { position: absolute; inset: -24px; z-index: 0; overflow: hidden; pointer-events: none; transform: translate(calc(var(--px, 0) * -12px), calc(var(--py, 0) * -8px)); }
-    .stars span { position: absolute; border-radius: 50%; background: #fff; opacity: 0; animation: twinkle 3.4s ease-in-out infinite; }
-    @keyframes twinkle { 0%, 100% { opacity: 0; transform: translateY(0) scale(.7); } 50% { opacity: .9; transform: translateY(-10px) scale(1.15); } }
-
-    /* lock-screen clock */
-    .clock {
-      position: relative; z-index: 2; text-align: center; color: #fff;
-      text-shadow: 0 4px 24px rgba(15, 23, 42, .45);
-      animation: riseIn .7s var(--ease-out) both;
+    .logo { font-size: 48px; font-weight: 800; color: #4f46e5; }
+    h1 { margin: 6px 0 2px; font-size: 26px; color: #0f172a; }
+    p.sub { margin: 0 0 22px; color: #64748b; font-size: 14px; }
+    input {
+      width: 100%; padding: 13px 14px; border: 1px solid #e2e8f0; border-radius: 11px;
+      font-size: 16px; margin-bottom: 14px; background: #f8fafc;
     }
-    .clock .time { font-size: clamp(52px, 13vw, 82px); font-weight: 800; line-height: 1.05; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
-    .clock .date { font-size: clamp(15px, 4vw, 19px); font-weight: 700; opacity: .92; margin-top: 2px; }
-
-    /* 3D card entrance + pointer tilt */
-    .tilt-wrap { position: relative; z-index: 2; width: 100%; max-width: 382px; animation: cardIn .8s var(--spring) both; animation-delay: .12s; }
-    @keyframes cardIn {
-      from { opacity: 0; transform: perspective(1100px) rotateX(26deg) rotateY(-10deg) translateY(64px) scale(.93); }
-      to { opacity: 1; transform: perspective(1100px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1); }
+    input:focus { outline: none; border-color: #4f46e5; background: #fff; }
+    button {
+      width: 100%; padding: 13px; border: none; border-radius: 11px; background: #4f46e5;
+      color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
     }
-    .card {
-      position: relative; border-radius: 24px; padding: 28px 24px 20px;
-      background: rgba(255, 255, 255, .94);
-      box-shadow: 0 30px 70px rgba(15, 23, 42, .45), inset 0 1px 0 rgba(255, 255, 255, .7);
-      transition: transform .18s ease-out; will-change: transform; transform-style: preserve-3d;
-    }
-    /* v33: backdrop-filter ইচ্ছাকৃতভাবে নেই — অ্যানিমেটেড ব্যাকগ্রাউন্ডের ওপর প্রতি ফ্রেমে blur repaint করে ল্যাগ তৈরি করত */
-    .card > *:not(.success-check) { animation: riseIn .55s var(--ease-out) both; animation-delay: calc(.25s + var(--i, 0) * .09s); }
-    @keyframes riseIn { from { opacity: 0; transform: translateY(16px) translateZ(var(--z, 0px)); } to { opacity: 1; transform: translateZ(var(--z, 0px)); } }
-    body.error .card { animation: cardShake .45s ease; }
-    @keyframes cardShake {
-      0%, 100% { transform: translateX(0) rotate(0deg); }
-      15% { transform: translateX(-12px) rotate(-1.4deg) scale(.99); } 35% { transform: translateX(11px) rotate(1.2deg); }
-      55% { transform: translateX(-8px) rotate(-.8deg); } 75% { transform: translateX(6px) rotate(.6deg); } 90% { transform: translateX(-2px); }
-    }
-
-    /* flipping coin logo with orbiting dashed ring */
-    .logo-ring { width: 74px; height: 74px; margin: 0 auto 2px; position: relative; animation: logoFloat 3.2s ease-in-out infinite; }
-    @keyframes logoFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-    .logo-ring .coin {
-      position: absolute; inset: 8px; border-radius: 50%;
-      background: linear-gradient(145deg, #6366f1, #7c3aed);
-      color: #fff; font-size: 30px; font-weight: 800;
-      display: grid; place-items: center;
-      box-shadow: 0 12px 26px rgba(79, 70, 229, .45), inset 0 2px 6px rgba(255, 255, 255, .5), inset 0 -3px 8px rgba(0, 0, 0, .25);
-      animation: coinFlip 5s ease-in-out infinite; transform-style: preserve-3d;
-    }
-    @keyframes coinFlip { 0%, 72%, 100% { transform: rotateY(0deg); } 82% { transform: rotateY(180deg); } 92% { transform: rotateY(360deg); } }
-    .logo-ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px dashed rgba(255, 255, 255, .65); animation: spinSlow 14s linear infinite; }
-    @keyframes spinSlow { to { transform: rotate(360deg); } }
-
-    h1 { text-align: center; font-size: 27px; font-weight: 800; margin-top: 10px; }
-    .sub { text-align: center; color: var(--muted); font-size: 14px; margin-top: 3px; }
-
-    /* padlock: shakes on error, shackle pops open on success */
-    .lock-wrap { display: flex; justify-content: center; margin: 10px 0 2px; }
-    .lock { width: 58px; height: 58px; color: #4f46e5; transition: color .3s ease; animation: lockBob 2.6s ease-in-out infinite; }
-    @keyframes lockBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-    .lock .shackle { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; transform-box: fill-box; transform-origin: 0% 100%; transition: transform .55s var(--spring); }
-    .lock .lock-body { fill: currentColor; transition: fill .3s ease; }
-    .lock .keyhole { fill: #fff; }
-    body.unlocking .lock, body.success .lock { color: var(--ok); }
-    body.unlocking .shackle, body.success .shackle { transform: rotate(-42deg) translate(-1px, -1px); }
-    body.error .lock { color: var(--err); animation: lockShake .5s ease; }
-    @keyframes lockShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-5px) rotate(-3deg); } 40% { transform: translateX(5px) rotate(3deg); }
-      60% { transform: translateX(-4px); } 80% { transform: translateX(3px); }
-    }
-
-    form { margin-top: 8px; }
-    .input-wrap { position: relative; }
-    .input-wrap .fld-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 17px; opacity: .55; pointer-events: none; }
-    input[type="password"], input[type="text"] {
-      width: 100%; padding: 15px 48px 15px 42px; border: 2px solid #e2e8f0; border-radius: 14px;
-      font: inherit; font-size: 17px; background: #f8fafc; color: var(--ink);
-      transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
-    }
-    input:focus {
-      outline: none; border-color: var(--accent); background: #fff;
-      box-shadow: 0 0 0 5px rgba(79, 70, 229, .16), 0 10px 24px rgba(79, 70, 229, .18);
-    }
-    body.error input { border-color: var(--err); box-shadow: 0 0 0 5px rgba(220, 38, 38, .15); }
-    .eye-btn {
-      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-      width: 38px; height: 38px; border: none; border-radius: 10px; background: transparent;
-      font-size: 18px; cursor: pointer; display: grid; place-items: center;
-      transition: transform .15s ease, background-color .2s ease;
-    }
-    .eye-btn:hover { background: rgba(79, 70, 229, .1); }
-    .eye-btn:active { transform: translateY(-50%) scale(.9); }
-
-    button[type="submit"] {
-      position: relative; overflow: hidden; width: 100%; margin-top: 14px; padding: 15px;
-      border: none; border-radius: 14px; background: linear-gradient(135deg, #4f46e5, #7c3aed);
-      color: #fff; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer;
-      box-shadow: 0 12px 26px rgba(79, 70, 229, .4);
-      transition: transform .15s ease, box-shadow .25s ease;
-    }
-    button[type="submit"]::after {
-      content: ""; position: absolute; top: 0; left: -70%; width: 45%; height: 100%;
-      background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .45), transparent);
-      transform: skewX(-20deg); animation: shine 3.2s ease-in-out infinite; pointer-events: none;
-    }
-    @keyframes shine { 0%, 55% { left: -70%; } 85%, 100% { left: 130%; } }
-    button[type="submit"]:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(79, 70, 229, .48); }
-    button[type="submit"]:active:not(:disabled) { transform: scale(.98); }
-    button[type="submit"]:disabled { opacity: .78; cursor: wait; }
-    button[type="submit"].loading::before {
-      content: ""; display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: -2px;
-      border: 2.5px solid rgba(255, 255, 255, .4); border-top-color: #fff; border-radius: 50%;
-      animation: spinSlow .7s linear infinite;
-    }
-    .msg { min-height: 20px; color: var(--err); font-size: 13.5px; font-weight: 700; margin-top: 9px; text-align: center; transition: opacity .2s ease; }
-    .msg:empty { opacity: 0; }
-    .hint { text-align: center; margin-top: 4px; font-size: 12px; color: var(--muted); }
-
-    /* success: card swings open like a door + drawn checkmark */
-    body.success .card { animation: doorOpen 1s var(--ease-out) both; }
-    @keyframes doorOpen {
-      0% { transform: perspective(1100px) rotateY(0deg) scale(1); }
-      100% { transform: perspective(1100px) rotateY(-16deg) translateX(-14px) scale(.97); }
-    }
-    body.success .tilt-wrap { animation: zoomIn .9s ease both; }
-    @keyframes zoomIn { from { transform: scale(1); } to { transform: scale(1.06); } }
-    .success-check { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; }
-    .success-check svg { width: 96px; height: 96px; }
-    .success-check circle { fill: none; stroke: var(--ok); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 151; stroke-dashoffset: 151; }
-    .success-check path { fill: none; stroke: var(--ok); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; }
-    body.success .success-check { opacity: 1; }
-    body.success .success-check circle { animation: drawStroke .55s .05s ease-out both; }
-    body.success .success-check path { animation: drawStroke .35s .5s ease-out both; }
-    @keyframes drawStroke { to { stroke-dashoffset: 0; } }
-
-
-    /* ===== v32: আরো অনেক 3D অ্যানিমেশন ও এফেক্ট ===== */
-    @property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
-
-    /* aurora আলো */
-    .aurora { position: absolute; z-index: 0; border-radius: 50%; opacity: .5; pointer-events: none; animation: auroraMove 13s ease-in-out infinite alternate; }
-    .aurora.a1 { width: 46vmax; height: 46vmax; left: -14vmax; top: -18vmax; background: radial-gradient(circle at 40% 40%, #22d3ee, transparent 65%); }
-    .aurora.a2 { width: 42vmax; height: 42vmax; right: -16vmax; bottom: -20vmax; background: radial-gradient(circle at 60% 60%, #f472b6, transparent 65%); animation-duration: 17s; animation-delay: -6s; }
-    .aurora.a3 { width: 30vmax; height: 30vmax; left: 45%; top: 42%; background: radial-gradient(circle at 50% 50%, #a78bfa, transparent 65%); opacity: .38; animation-duration: 11s; animation-delay: -3s; }
-    @keyframes auroraMove { from { transform: translate3d(-4%, -3%, 0) rotate(0deg) scale(1); } to { transform: translate3d(7%, 9%, 0) rotate(50deg) scale(1.18); } }
-
-    /* ওপরে ওঠা বাবল */
-    .bubbles { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-    .bubbles span { position: absolute; bottom: -30px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, rgba(255,255,255,.75), rgba(255,255,255,.08) 60%); border: 1px solid rgba(255,255,255,.35); animation: bubbleRise linear infinite; }
-    @keyframes bubbleRise { 0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0; } 12% { opacity: .85; } 50% { transform: translate3d(var(--drift, 18px), -52vh, 0) scale(1.04); } 88% { opacity: .7; } 100% { transform: translate3d(calc(var(--drift, 18px) * -1), -108vh, 0) scale(1.1); opacity: 0; } }
-
-    /* শুটিং স্টার */
-    .skyfx { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-    .shoot { position: absolute; width: 130px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff, transparent); box-shadow: 0 0 10px rgba(255,255,255,.8); animation: shootAcross 1.05s ease-out forwards; }
-    @keyframes shootAcross { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-32deg); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate3d(-42vw, 24vh, 0) rotate(-32deg); } }
-
-    /* ঘূর্ণায়মান বর্ডার আলো + কার্ড sheen + পয়েন্টার glare */
-    .card { transition: transform .18s ease-out, box-shadow .35s ease; }
-    body:focus-within .card { box-shadow: 0 36px 84px rgba(15, 23, 42, .5), 0 0 0 5px rgba(103, 232, 249, .35), inset 0 1px 0 rgba(255,255,255,.7); }
-    .card::before { content: ""; position: absolute; inset: -2px; z-index: 6; border-radius: 26px; padding: 2px; background: conic-gradient(from var(--angle), transparent 0deg, transparent 248deg, rgba(255,255,255,.95) 298deg, rgba(103,232,249,.9) 332deg, transparent 360deg); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; animation: borderSpin 5.5s linear infinite; pointer-events: none; }
-    @keyframes borderSpin { to { --angle: 360deg; } }
-    .card::after { content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,.26) 48%, transparent 62%); background-size: 260% 100%; background-position: 135% 0; animation: cardSheen 7.5s ease-in-out infinite; pointer-events: none; }
-    @keyframes cardSheen { 0%, 52% { background-position: 135% 0; } 86%, 100% { background-position: -135% 0; } }
-    .glare { position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; background: radial-gradient(560px circle at var(--mx, 50%) var(--my, 42%), rgba(255,255,255,.38), transparent 46%); }
-
-    /* কয়েন: উল্টো ঘূর্ণি রিং + ঝিকমিক তারা */
-    .logo-ring::after { content: ""; position: absolute; inset: 15px; border-radius: 50%; border: 2px dotted rgba(255,255,255,.55); animation: spinRev 9s linear infinite; }
-    @keyframes spinRev { to { transform: rotate(-360deg); } }
-    .spark { position: absolute; color: #fde68a; font-size: 15px; line-height: 1; text-shadow: 0 0 10px rgba(253,230,138,.9); animation: sparkTwinkle 2.4s ease-in-out infinite; pointer-events: none; }
-    .spark.s1 { top: -4px; right: 2px; }
-    .spark.s2 { bottom: 0; left: -2px; font-size: 11px; animation-delay: -1.2s; }
-    .spark.s3 { top: 38%; left: -12px; font-size: 12px; animation-delay: -.6s; }
-    @keyframes sparkTwinkle { 0%, 100% { opacity: .15; transform: scale(.6) rotate(0deg); } 50% { opacity: 1; transform: scale(1.25) rotate(40deg); } }
-
-    /* শিরোনামে আলো খেলা */
-    @supports ((background-clip: text) or (-webkit-background-clip: text)) {
-      .card > h1:not(.success-check) { background: linear-gradient(90deg, #0f172a 10%, #4f46e5 38%, #c084fc 52%, #4f46e5 66%, #0f172a 90%); background-size: 220% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: riseIn .55s var(--ease-out) both, titleShine 6s linear infinite; animation-delay: calc(.25s + var(--i, 0) * .09s), 0s; }
-    }
-    @keyframes titleShine { to { background-position: 220% center; } }
-
-    /* লক: keyhole ঝলক, সফলে লাফ + ঢেউ রিং */
-    .lock .keyhole { animation: keyPulse 2.6s ease-in-out infinite; }
-    @keyframes keyPulse { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
-    .lock-wrap { position: relative; }
-    body.success .lock, body.unlocking .lock { animation: lockJump .65s var(--spring) both; }
-    @keyframes lockJump { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-14px) scale(1.08); } 65% { transform: translateY(2px) scale(.97); } 100% { transform: translateY(0) scale(1); } }
-    .burst { position: absolute; left: 50%; top: 46%; width: 70px; height: 70px; margin: -35px 0 0 -35px; pointer-events: none; }
-    .burst span { position: absolute; inset: 0; border-radius: 50%; opacity: 0; }
-    body.success .burst span, body.unlocking .burst span { animation: burstRing 1s ease-out both; }
-    body.success .burst span:nth-child(2), body.unlocking .burst span:nth-child(2) { animation-delay: .18s; }
-    @keyframes burstRing { 0% { transform: scale(.55); opacity: .9; border: 2px solid rgba(22,163,74,.85); } 100% { transform: scale(1.9); opacity: 0; border: 2px solid rgba(22,163,74,0); } }
-
-    /* সফলে কয়েন পার্টি ফ্লিপ */
-    body.success .coin { animation: coinParty .85s var(--ease-out) both; }
-    @keyframes coinParty { 0% { transform: rotateY(0deg) scale(1); } 45% { transform: rotateY(380deg) scale(1.22); } 100% { transform: rotateY(720deg) scale(1); } }
-
-    /* ঘড়ির সেকেন্ড টিক */
-    .clock .sec { font-size: .34em; font-weight: 700; opacity: .78; margin-left: 8px; vertical-align: super; letter-spacing: 0; display: inline-block; }
-    .clock .sec.tick { animation: secTick .45s ease both; }
-    @keyframes secTick { 0% { transform: translateY(-5px) scale(1.15); opacity: 1; } 100% { transform: translateY(0) scale(1); } }
-
-    /* এরর মেসেজ ঝাঁকি + বাটন ripple + কনফেটি */
-    .msg:not(:empty) { animation: msgShake .32s ease; }
-    @keyframes msgShake { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-3px); } 60% { transform: translateX(3px); } }
-    .ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,.5); transform: translate(-50%, -50%) scale(0); animation: rippleAnim .55s ease-out forwards; pointer-events: none; }
-    @keyframes rippleAnim { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
-    .confetti-box { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
-    .confetti-box span { position: absolute; left: 50%; top: 42%; width: 9px; height: 14px; border-radius: 2px; opacity: 0; animation: confettiFly var(--dur, 1s) cubic-bezier(.16,.84,.44,1) forwards; }
-    @keyframes confettiFly { 0% { opacity: 1; transform: translate(-50%, -50%) rotate(0deg); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)); } }
-
-    /* ===== v33: পারফরম্যান্স (হালকা ডিভাইস) + mistap প্রতিরোধ ===== */
-    body.lite .aurora, body.lite .bubbles { display: none; }
-    body.lite .card::before, body.lite .card::after { display: none; }
-    button, input { touch-action: manipulation; }
-    @media (max-height: 620px) {
-      .clock .time { font-size: clamp(34px, 9vw, 52px); }
-      body { gap: 10px; }
-      .card { padding-top: 20px; }
-    }
-
-    /* ===== v34: লক স্ক্রিন fixed (স্ক্রল/বাউন্স পুরোপুরি বন্ধ) + টাইপিংয়ের সময় অ্যানিমেশন pause ===== */
-    /* পাসওয়ার্ড ফিল্ডে ফোকাস থাকলে সব ambient অ্যানিমেশন থামে — টাইপ করা একদম মসৃণ, ফিল্ডও নড়ে না */
-    body:focus-within .bg, body:focus-within .orb, body:focus-within .aurora,
-    body:focus-within .bubbles span, body:focus-within .stars span,
-    body:focus-within .card::before, body:focus-within .card::after,
-    body:focus-within .coin, body:focus-within .lock, body:focus-within .logo-ring,
-    body:focus-within .spark, body:focus-within .shoot { animation-play-state: paused; }
-    /* ছোট/ল্যান্ডস্কেপ স্ক্রিন: ঘড়ি লুকিয়ে কম্প্যাক্ট (কীবোর্ড খোলা অবস্থাতেও বাটন দেখা যায়) */
-    @media (max-height: 480px) {
-      .clock { display: none; }
-      body { gap: 8px; padding: 12px 16px; }
-      .card { padding: 16px 20px 12px; }
-      .logo-ring { width: 52px; height: 52px; }
-      .logo-ring .coin { font-size: 21px; }
-      .lock { width: 42px; height: 42px; }
-      h1 { font-size: 22px; margin-top: 6px; }
-    }
-
-    /* ===== v35: কীবোর্ড খুললে পেজ visible area-তে ছোট হয় — পাসওয়ার্ড ফিল্ড কীবোর্ডের নিচে হারায় না ===== */
-    body { height: var(--vh, 100%); }
-    body.kb .clock { display: none; }
-    body.kb { gap: 8px; padding: 12px 16px; }
-    body.kb .card { padding: 16px 20px 12px; }
-    body.kb .logo-ring { width: 52px; height: 52px; }
-    body.kb .logo-ring .coin { font-size: 21px; }
-    body.kb .lock { width: 42px; height: 42px; }
-    body.kb h1 { font-size: 22px; margin-top: 6px; }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important; animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
-      }
-      .bg { animation: none; }
-    }
+    button:disabled { opacity: .6; }
+    .msg { min-height: 18px; color: #dc2626; font-size: 13px; margin-top: 6px; }
   </style>
 </head>
 <body>
-  <div class="bg" aria-hidden="true"></div>
-  <div class="orb o1" aria-hidden="true"></div>
-  <div class="orb o2" aria-hidden="true"></div>
-  <div class="orb o3" aria-hidden="true"></div>
-  <div class="stars" id="stars" aria-hidden="true"></div>
-  <div class="aurora a1" aria-hidden="true"></div>
-  <div class="aurora a2" aria-hidden="true"></div>
-  <div class="aurora a3" aria-hidden="true"></div>
-  <div class="bubbles" id="bubbles" aria-hidden="true"></div>
-  <div class="skyfx" id="skyfx" aria-hidden="true"></div>
-  <div class="confetti-box" id="confettiBox" aria-hidden="true"></div>
-
-  <!-- lock-screen clock -->
-  <div class="clock">
-    <div class="time"><span id="lockClock">--:--</span><span class="sec" id="lockSec">:০০</span></div>
-    <div class="date" id="lockDate">লোড হচ্ছে…</div>
+  <div class="box">
+    <div class="logo">৳</div>
+    <h1>মাস</h1>
+    <p class="sub">টাকা পয়সার হিসাব — লগইন করুন</p>
+    <form id="loginForm">
+      <input type="password" id="password" placeholder="পাসওয়ার্ড লিখুন" autofocus />
+      <button type="submit" id="btn">ঢুকুন</button>
+      <p class="msg" id="msg"></p>
+    </form>
   </div>
-
-  <div class="tilt-wrap" id="tiltWrap">
-    <div class="card" id="card">
-      <div class="glare" style="animation:none" aria-hidden="true"></div>
-      <div class="success-check" aria-hidden="true">
-        <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14.5 27.5 L22 35 L38 18"/></svg>
-      </div>
-      <div class="logo-ring" style="--i:1; --z:46px" aria-hidden="true"><div class="coin">৳</div><span class="spark s1">✦</span><span class="spark s2">✦</span><span class="spark s3">✦</span></div>
-      <h1 style="--i:2; --z:30px">মাস</h1>
-      <p class="sub" style="--i:3; --z:22px">টাকা পয়সার হিসাব — লক খুলুন</p>
-      <div class="lock-wrap" style="--i:4; --z:38px" aria-hidden="true">
-        <div class="burst" aria-hidden="true"><span></span><span></span></div>
-        <svg class="lock" id="lockIcon" viewBox="0 0 64 64">
-          <path class="shackle" d="M20 29 V20 a12 12 0 0 1 24 0 v9"/>
-          <rect class="lock-body" x="13" y="28" width="38" height="31" rx="8"/>
-          <circle class="keyhole" cx="32" cy="41" r="4.2"/>
-          <rect class="keyhole" x="30.4" y="42.5" width="3.2" height="7.5" rx="1.6"/>
-        </svg>
-      </div>
-      <form id="loginForm" style="--i:5; --z:18px">
-        <div class="input-wrap">
-          <span class="fld-icon" aria-hidden="true">🔐</span>
-          <input type="password" id="password" placeholder="পাসওয়ার্ড লিখুন" autocomplete="current-password" enterkeyhint="go" />
-          <button type="button" class="eye-btn" id="eyeBtn" aria-label="পাসওয়ার্ড দেখুন বা লুকান">👁</button>
-        </div>
-        <button type="submit" id="btn">🔓 ঢুকুন</button>
-        <p class="msg" id="msg"></p>
-        <p class="hint">প্রতিবার ঢুকতে পাসওয়ার্ড লাগবে 🔒</p>
-      </form>
-    </div>
-  </div>
-
   <script>
     // Cloudflare Worker API-র ঠিকানা (app.js-এর API_BASE-এর সাথে মিল রাখতে হবে)
     const API_BASE = "https://month.ead123628.workers.dev";
     const TOKEN_KEY = "month_token";
-    const REDUCED = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
-    // v33: কম-পাওয়ার ডিভাইসে ভারী এফেক্ট (aurora blur/বাবল/শুটিং স্টার) বন্ধ — ল্যাগ রোধ
-    const LITE = (() => { try { return (navigator.hardwareConcurrency || 8) <= 4; } catch (e) { return false; } })();
-    if (LITE) { try { document.body.classList.add("lite"); } catch (e) {} }
 
     // প্রতিবার ঢুকলে পাসওয়ার্ড লাগবে — শুধু এই session-এর টোকেনই গণ্য হয়;
     // পুরনো স্থায়ী (localStorage) টোকেন থাকলে মুছে দিন
     try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
-
-    // সফল হলে লক খোলা + দরজা-সুইং অ্যানিমেশন দেখিয়ে ভিতরে যাওয়া
-    function goInside(long) {
-      document.body.classList.add(long ? "success" : "unlocking");
-      try { burstConfetti(long ? 42 : 18); } catch (e) {}
-      setTimeout(() => location.replace("./index.html"), REDUCED ? 120 : (long ? 1150 : 650));
-    }
-    try {
-      if (sessionStorage.getItem(TOKEN_KEY)) goInside(false);
-    } catch (e) {}
-
-    // lock-screen clock (বাংলা সংখ্যায়)
-    const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
-    const BN_DAYS = ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"];
-    const BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
-    function bnDigits(s) { return String(s).replace(/[0-9]/g, (c) => BN_DIGITS[Number(c)]); }
-    function tickClock() {
-      const n = new Date();
-      const hh = String(n.getHours()).padStart(2, "0"), mm = String(n.getMinutes()).padStart(2, "0"), ss = String(n.getSeconds()).padStart(2, "0");
-      const c1 = document.getElementById("lockClock"), c2 = document.getElementById("lockDate"), c3 = document.getElementById("lockSec");
-      if (c1) c1.textContent = bnDigits(hh + ":" + mm);
-      if (c3) { c3.textContent = ":" + bnDigits(ss); if (!REDUCED) { c3.classList.remove("tick"); void c3.offsetWidth; c3.classList.add("tick"); } }
-      if (c2) c2.textContent = BN_DAYS[n.getDay()] + ", " + bnDigits(n.getDate()) + " " + BN_MONTHS[n.getMonth()] + " " + bnDigits(n.getFullYear());
-    }
-    tickClock();
-    setInterval(tickClock, 1000);
-
-    // v35: visualViewport অনুযায়ী পেজের উচ্চতা — কীবোর্ড খুললে (visible area ছোট হলে)
-    // পেজও ছোট হয়ে যায় ও compact হয়, ফলে পাসওয়ার্ড ফিল্ড কীবোর্ডের ওপরে দেখা যায়
-    (function fitViewport() {
-      const vv = window.visualViewport;
-      const root = document.documentElement;
-      function apply() {
-        const h = vv ? vv.height : window.innerHeight;
-        try { root.style.setProperty("--vh", h + "px"); } catch (e) {}
-        const kbOpen = window.innerHeight - h > 120;
-        try { document.body.classList.toggle("kb", kbOpen); } catch (e) {}
-      }
-      if (vv && vv.addEventListener) { vv.addEventListener("resize", apply); vv.addEventListener("scroll", apply); }
-      window.addEventListener("resize", apply);
-      apply();
-    })();
-
-
-    // background stars
-    (function makeStars() {
-      const box = document.getElementById("stars");
-      if (!box || REDUCED) return;
-      for (let i = 0; i < 26; i++) {
-        const s = document.createElement("span");
-        const sz = (2 + Math.random() * 3).toFixed(1);
-        s.style.width = sz + "px"; s.style.height = sz + "px";
-        s.style.left = (Math.random() * 100).toFixed(1) + "%";
-        s.style.top = (Math.random() * 100).toFixed(1) + "%";
-        s.style.animationDelay = (Math.random() * 3).toFixed(1) + "s";
-        s.style.animationDuration = (2.6 + Math.random() * 2.4).toFixed(1) + "s";
-        box.appendChild(s);
-      }
-    })();
-
-    // 3D card tilt (pointer move অনুযায়ী)
-    (function tilt() {
-      const card = document.getElementById("card");
-      if (!card || REDUCED) return;
-      let raf = null, tx = 0, ty = 0;
-      window.addEventListener("pointermove", (e) => {
-        // v33: টাচ/পেন নয় — শুধু মাউসে tilt (টাচ করলে কার্ড সরে গিয়ে mistap হতো এড়াতে)
-        if (e.pointerType && e.pointerType !== "mouse") return;
-        // v34: পাসওয়ার্ড ফোকাস থাকলে কার্ডের ওপরে মাউস থাকলে tilt বন্ধ — টাইপ/ক্লিকের জায়গা একদম স্থির
-        try { const ae = document.activeElement; if (ae && ae.id === "password" && e.target && e.target.closest && e.target.closest("#card")) return; } catch (err) {}
-        if (document.body.classList.contains("success") || document.body.classList.contains("unlocking")) return;
-        tx = e.clientX / window.innerWidth - 0.5;
-        ty = e.clientY / window.innerHeight - 0.5;
-        if (raf) return;
-        raf = requestAnimationFrame(() => {
-          raf = null;
-          card.style.transform = "perspective(1000px) rotateX(" + (-ty * 11).toFixed(2) + "deg) rotateY(" + (tx * 13).toFixed(2) + "deg)";
-          document.body.style.setProperty("--px", tx.toFixed(3));
-          document.body.style.setProperty("--py", ty.toFixed(3));
-          card.style.setProperty("--mx", ((tx + 0.5) * 100).toFixed(1) + "%");
-          card.style.setProperty("--my", ((ty + 0.5) * 100).toFixed(1) + "%");
-        });
-      }, { passive: true });
-      document.addEventListener("mouseleave", () => {
-        card.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg)";
-        document.body.style.setProperty("--px", "0"); document.body.style.setProperty("--py", "0");
-        card.style.setProperty("--mx", "50%"); card.style.setProperty("--my", "42%");
-      });
-    })();
-
-    // v32: আকাশের এফেক্ট — সফলে কনফেটি, মাঝে মাঝে শুটিং স্টার, ভাসমান বাবল
-    function burstConfetti(count) {
-      const box = document.getElementById("confettiBox");
-      if (!box || REDUCED) return;
-      const COLORS = ["#4f46e5", "#7c3aed", "#22d3ee", "#f472b6", "#fbbf24", "#34d399"];
-      for (let i = 0; i < count; i++) {
-        const s = document.createElement("span");
-        const ang = Math.random() * Math.PI * 2;
-        const dist = 90 + Math.random() * 240;
-        s.style.background = COLORS[i % COLORS.length];
-        s.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(0) + "px");
-        s.style.setProperty("--dy", (Math.sin(ang) * dist * 0.7 + 130).toFixed(0) + "px");
-        s.style.setProperty("--rot", (Math.random() * 720 - 360).toFixed(0) + "deg");
-        s.style.setProperty("--dur", (0.85 + Math.random() * 0.7).toFixed(2) + "s");
-        if (Math.random() < 0.3) s.style.borderRadius = "50%";
-        box.appendChild(s);
-      }
-      setTimeout(() => { box.innerHTML = ""; }, 1800);
-    }
-    function spawnShoot() {
-      const sky = document.getElementById("skyfx");
-      if (!sky || REDUCED) return;
-      const s = document.createElement("span");
-      s.className = "shoot";
-      s.style.left = (55 + Math.random() * 40).toFixed(0) + "%";
-      s.style.top = (4 + Math.random() * 22).toFixed(0) + "%";
-      sky.appendChild(s);
-      setTimeout(() => s.remove(), 1200);
-    }
-    window.__spawnShoot = spawnShoot;
-    (function skyFx() {
-      if (REDUCED || LITE) return;
-      const bub = document.getElementById("bubbles");
-      if (bub) {
-        for (let i = 0; i < 14; i++) {
-          const b = document.createElement("span");
-          const sz = (5 + Math.random() * 13).toFixed(0);
-          b.style.width = sz + "px"; b.style.height = sz + "px";
-          b.style.left = (Math.random() * 100).toFixed(1) + "%";
-          b.style.setProperty("--drift", (Math.random() * 60 - 30).toFixed(0) + "px");
-          b.style.animationDuration = (9 + Math.random() * 10).toFixed(1) + "s";
-          b.style.animationDelay = (-Math.random() * 14).toFixed(1) + "s";
-          bub.appendChild(b);
-        }
-      }
-      (function again() { setTimeout(() => { spawnShoot(); again(); }, 6000 + Math.random() * 7000); })();
-      setTimeout(spawnShoot, 3500);
-    })();
-
-
-    // password দেখা/লুকানো
-    // v32: বাটনে ক্লিক করলে ripple ঢেউ
-    document.getElementById("btn").addEventListener("pointerdown", (e) => {
-      if (REDUCED) return;
-      const b = e.currentTarget;
-      let r = { width: 100, height: 48, left: 0, top: 0 };
-      try { r = b.getBoundingClientRect() || r; } catch (err) {}
-      const size = Math.max(r.width, r.height) * 2;
-      const rip = document.createElement("span");
-      rip.className = "ripple";
-      rip.style.width = size + "px"; rip.style.height = size + "px";
-      rip.style.left = ((e.clientX || r.left + r.width / 2) - r.left).toFixed(0) + "px";
-      rip.style.top = ((e.clientY || r.top + r.height / 2) - r.top).toFixed(0) + "px";
-      b.appendChild(rip);
-      setTimeout(() => rip.remove(), 650);
-    });
-
-    document.getElementById("eyeBtn").addEventListener("click", () => {
-      const inp = document.getElementById("password");
-      const btn = document.getElementById("eyeBtn");
-      const show = inp.type === "password";
-      inp.type = show ? "text" : "password";
-      btn.textContent = show ? "🙈" : "👁";
-      try { inp.focus(); } catch (e) {}
-    });
+    try { if (sessionStorage.getItem(TOKEN_KEY)) location.replace("./index.html"); } catch (e) {}
 
     const form = document.getElementById('loginForm');
     const msg = document.getElementById('msg');
     const btn = document.getElementById('btn');
-
-    let errTimer = null;
-    function flashError(ms) {
-      document.body.classList.add("error");
-      clearTimeout(errTimer);
-      errTimer = setTimeout(() => document.body.classList.remove("error"), ms || 550);
-    }
 
     // v26: পরপর ৩ বার ভুল পাসওয়ার্ড → ৩০ সেকেন্ড কুলডাউন
     const FAIL_KEY = 'month_pw_fails', LOCK_KEY = 'month_pw_lock_until';
@@ -548,16 +67,15 @@
         btn.textContent = '⏳ ' + Math.ceil(left / 1000) + ' সেকেন্ড অপেক্ষা করুন';
         msg.textContent = 'অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে';
         setTimeout(refreshLockBtn, 250);
-      } else { btn.disabled = false; btn.textContent = '🔓 ঢুকুন'; }
+      } else { btn.disabled = false; btn.textContent = 'ঢুকুন'; }
     }
     refreshLockBtn();
-
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const pw = document.getElementById('password').value;
-      if (!pw) { msg.textContent = 'পাসওয়ার্ড লিখুন'; flashError(350); return; }
+      if (!pw) { msg.textContent = 'পাসওয়ার্ড লিখুন'; return; }
       if (lockLeft() > 0) { refreshLockBtn(); return; }
-      btn.disabled = true; btn.classList.add("loading"); btn.textContent = "যাচাই হচ্ছে…"; msg.textContent = '';
+      btn.disabled = true; msg.textContent = '';
       try {
         const res = await fetch(API_BASE + '/api/login', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -568,13 +86,10 @@
           try { sessionStorage.setItem(TOKEN_KEY, d.token); } catch (e) {}
           try { localStorage.removeItem(FAIL_KEY); localStorage.removeItem(LOCK_KEY); } catch (e) {}
           try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
-          btn.classList.remove("loading");
-          btn.textContent = "স্বাগতম! ✓";
-          goInside(true);
+          location.replace('./index.html');
           return;
         }
         msg.textContent = d.error || 'ভুল পাসওয়ার্ড';
-        flashError();
         try {
           const fails = Number(localStorage.getItem(FAIL_KEY) || 0) + 1;
           if (fails >= 3) {
@@ -583,14 +98,9 @@
             refreshLockBtn();
           } else localStorage.setItem(FAIL_KEY, String(fails));
         } catch (e) {}
-      } catch { msg.textContent = 'সার্ভারের সাথে যোগাযোগ ব্যর্থ'; flashError(400); }
-      finally {
-        btn.classList.remove("loading");
-        if (!document.body.classList.contains("success") && lockLeft() <= 0) { btn.disabled = false; btn.textContent = '🔓 ঢুকুন'; }
-      }
+      } catch { msg.textContent = 'সার্ভারের সাথে যোগাযোগ ব্যর্থ'; }
+      finally { if (lockLeft() <= 0) btn.disabled = false; }
     });
-    // v33: লোডে স্ক্রল-জাম্প ছাড়া ফোকাস (autofocus-এর বদলে preventScroll)
-    try { const pw0 = document.getElementById("password"); if (pw0) pw0.focus({ preventScroll: true }); } catch (e) { try { document.getElementById("password").focus(); } catch (e2) {} }
   </script>
 </body>
 </html>
