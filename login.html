@@ -280,6 +280,16 @@
       h1 { font-size: 22px; margin-top: 6px; }
     }
 
+    /* ===== v35: কীবোর্ড খুললে পেজ visible area-তে ছোট হয় — পাসওয়ার্ড ফিল্ড কীবোর্ডের নিচে হারায় না ===== */
+    body { height: var(--vh, 100%); }
+    body.kb .clock { display: none; }
+    body.kb { gap: 8px; padding: 12px 16px; }
+    body.kb .card { padding: 16px 20px 12px; }
+    body.kb .logo-ring { width: 52px; height: 52px; }
+    body.kb .logo-ring .coin { font-size: 21px; }
+    body.kb .lock { width: 42px; height: 42px; }
+    body.kb h1 { font-size: 22px; margin-top: 6px; }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: .01ms !important; animation-iteration-count: 1 !important;
@@ -377,6 +387,23 @@
     }
     tickClock();
     setInterval(tickClock, 1000);
+
+    // v35: visualViewport অনুযায়ী পেজের উচ্চতা — কীবোর্ড খুললে (visible area ছোট হলে)
+    // পেজও ছোট হয়ে যায় ও compact হয়, ফলে পাসওয়ার্ড ফিল্ড কীবোর্ডের ওপরে দেখা যায়
+    (function fitViewport() {
+      const vv = window.visualViewport;
+      const root = document.documentElement;
+      function apply() {
+        const h = vv ? vv.height : window.innerHeight;
+        try { root.style.setProperty("--vh", h + "px"); } catch (e) {}
+        const kbOpen = window.innerHeight - h > 120;
+        try { document.body.classList.toggle("kb", kbOpen); } catch (e) {}
+      }
+      if (vv && vv.addEventListener) { vv.addEventListener("resize", apply); vv.addEventListener("scroll", apply); }
+      window.addEventListener("resize", apply);
+      apply();
+    })();
+
 
     // background stars
     (function makeStars() {
