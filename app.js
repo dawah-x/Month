@@ -1964,18 +1964,29 @@ window.addEventListener("online", () => { syncOfflineQueue(); });
 
 // ---------- v26: আইডল অটো-লক (৫ মিনিট নিষ্ক্রিয় থাকলে লগআউট) ----------
 const IDLE_MS = 5 * 60 * 1000;
-let idleTimer = null, idleLastPoke = 0;
+let idleTimer = null, idleWarnTimer = null, idleLastPoke = 0;
 function armIdleLock() {
   clearTimeout(idleTimer);
+  clearTimeout(idleWarnTimer);
   idleTimer = setTimeout(() => {
     try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
     location.replace("./login.html");
   }, IDLE_MS);
+  // লগআউটের ৩০ সেকেন্ড আগে সতর্কতা — "আরও সময় দিন" চাপলে আবার পূর্ণ সময়
+  idleWarnTimer = setTimeout(() => {
+    toast("⏰ ৩০ সেকেন্ড পরে অটো-লগআউট হবে", "", {
+      label: "আরও সময় দিন",
+      timeoutMs: 30000,
+      onClick: () => pokeIdle(true),
+    });
+  }, Math.max(IDLE_MS - 30000, 1000));
 }
-function pokeIdle() {
+function pokeIdle(force) {
   const now = Date.now();
-  if (now - idleLastPoke < 1000) return;
+  if (!force && now - idleLastPoke < 1000) return;
   idleLastPoke = now;
+  const t = $("#toast");
+  if (t && t.classList.contains("show") && /লগআউট/.test(t.textContent)) { t.classList.remove("show"); clearTimeout(toast._timer); }
   armIdleLock();
 }
 ["mousemove", "touchstart", "keydown", "click", "scroll"].forEach((ev) => document.addEventListener(ev, pokeIdle, { passive: true }));
@@ -1985,6 +1996,7 @@ armIdleLock();
 let ptrStartY = null, ptrReady = false;
 document.addEventListener("touchstart", (e) => {
   ptrReady = false;
+  if (e.target && e.target.closest && e.target.closest(".sheet, .drawer")) { ptrStartY = null; return; }
   ptrStartY = (window.scrollY <= 0 && e.touches && e.touches[0]) ? e.touches[0].clientY : null;
 }, { passive: true });
 document.addEventListener("touchmove", (e) => {
@@ -2141,8 +2153,8 @@ function bumpMonth(delta) {
   setRange(r.from, r.to, "monthpicker");
   loadAll();
 }
-$("#monthPrevBtn").addEventListener("click", () => bumpMonth(-1));
-$("#monthNextBtn").addEventListener("click", () => bumpMonth(1));
+$("#monthPrevBtn").addEventListener("click", (e) => { e.preventDefault(); bumpMonth(-1); });
+$("#monthNextBtn").addEventListener("click", (e) => { e.preventDefault(); bumpMonth(1); });
 
 // ---------- v27: উপরে যাওয়ার বাটন ----------
 const topBtn = $("#topBtn");
