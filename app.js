@@ -304,6 +304,21 @@ function fillCategories(type, section, selected) {
 }
 
 // ---------- data ----------
+async function loadOpeningTotal() {
+  const el = $("#openingTotal");
+  if (!el) return;
+  try {
+    const rows = await (await apiFetch("/api/transactions")).json();
+    const list = (Array.isArray(rows) ? rows : []).filter(
+      (r) => r.type === "income" && (r.note || "").trim() === "আগের সঞ্চয়"
+    );
+    const total = list.reduce((s, r) => s + Number(r.amount || 0), 0);
+    el.textContent = list.length
+      ? `এখন পর্যন্ত আগের সঞ্চয় হিসেবে যোগ করা আছে: ${fmt(total)} (${bnNum(list.length)} বার)`
+      : "";
+  } catch { /* ignore */ }
+}
+
 async function loadAll() {
   await Promise.all([
     loadSummary(), loadTrend(), loadTransactions(),
@@ -312,6 +327,7 @@ async function loadAll() {
   renderBudget();
   await loadCompare();
   if (state.lastSummary) renderDonut(state.lastSummary.bySection || []);
+  loadOpeningTotal();
 }
 
 async function loadSummary() {
@@ -1323,6 +1339,51 @@ $("#bnBtn").addEventListener("click", async () => {
   loadDiaryDay(); loadRecentMeals();
 });
 
+// ---------- আগের সঞ্চয় যোগ ----------
+$("#openingAddBtn").addEventListener("click", async () => {
+  const msg = $("#openingMsg");
+  const amount = Number(cleanAmt($("#openingAmount").value) || 0);
+  const date = $("#openingDate").value;
+  if (!(amount > 0)) { msg.textContent = "কত টাকা ছিল লিখুন"; msg.className = "form-msg err"; return; }
+  if (!date) { msg.textContent = "তারিখ দিন"; msg.className = "form-msg err"; return; }
+  const btn = $("#openingAddBtn");
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = "যোগ হচ্ছে…";
+  try {
+    const res = await apiFetch("/api/transactions", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "income", section: "আয়ের উৎস", category: "অন্যান্য উৎস",
+        amount, note: "আগের সঞ্চয়", txn_date: date,
+      }),
+    });
+    const created = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(created.error || "যোগ করা যায়নি");
+    msg.textContent = "আগের সঞ্চয় যোগ হয়েছে ✓";
+    msg.className = "form-msg ok";
+    $("#openingAmount").value = "";
+    buzz(15);
+    await loadAll();
+    if (created && created.id) {
+      const newId = created.id;
+      toast("আগের সঞ্চয় যোগ হয়েছে ✓", "", {
+        label: "🚫 বাতিল করুন",
+        timeoutMs: 8000,
+        onClick: async () => {
+          try {
+            const dr = await apiFetch(`/api/transactions/${newId}`, { method: "DELETE" });
+            if (dr.ok) { toast("বাতিল করা হয়েছে ✓"); buzz(20); await loadAll(); }
+            else toast("বাতিল করা যায়নি", "err");
+          } catch { /* 401 handled by apiFetch redirect */ }
+        },
+      });
+    } else toast("আগের সঞ্চয় যোগ হয়েছে ✓");
+  } catch (err) {
+    msg.textContent = err.message === "unauthorized" ? "" : (err instanceof TypeError ? "ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করুন" : err.message);
+    msg.className = "form-msg err";
+  } finally { btn.disabled = false; btn.textContent = old; }
+});
+
 // ---------- backup / restore ----------
 function renderBackupHint() {
   const el = $("#backupHint");
@@ -1571,6 +1632,7 @@ renderBackupHint();
 $("#diaryDate").value = diaryDate;
 syncDateUIs();
 syncDrawerActive("dashboard");
+{ const odInit = $("#openingDate"); if (odInit) odInit.value = todayStr(); }
 if (!getToken()) {
   // পাসওয়ার্ড গেট: টোকেন না থাকলে লগইন পেজে পাঠাও
   location.replace("./login.html");
