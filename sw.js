@@ -1,6 +1,6 @@
-const CACHE = "month-v22";
+const CACHE = "month-v23";
 const SHELL = [
-  "./", "./index.html", "./login.html", "./styles.css", "./app.js",
+  "./", "./index.html", "./login.html", "./styles.css?v=23", "./app.js?v=23",
   "./manifest.json", "./icon.svg", "./favicon.svg",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
 ];
@@ -8,7 +8,11 @@ const LOGIN_URL = new URL("./login.html", self.location.href).href;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())
+    caches
+      .open(CACHE)
+      // একটি ফাইল ব্যর্থ হলেও বাকিগুলো cache হবে — পুরো আপডেট আটকাবে না
+      .then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {}))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -43,19 +47,18 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // Static assets: cache-first, refresh in background
+  // Static assets: network-first — সবসময় সর্বশেষ ভার্সনই চলবে (পুরনো HTML +
+  // পুরনো JS মিশ্রণের সুযোগ নেই); offline হলে cache থেকে fallback
+  if (req.method !== "GET") return;
   e.respondWith(
-    caches.match(req).then((cached) => {
-      const network = fetch(req)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || network;
-    })
+    fetch(req)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });

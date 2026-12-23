@@ -1818,10 +1818,25 @@ if (!getToken()) {
   if (location.hash) history.replaceState(null, "", location.pathname);
 }
 
-// PWA: service worker register
+// PWA: service worker register + আপডেট চেক
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () =>
     navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  // অ্যাপে ফিরে এলেই নতুন ভার্সন আছে কিনা দেখে নিন (পুরনো cache আটকে থাকলে ছাড়বে)
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      navigator.serviceWorker.getRegistration()
+        .then((r) => { if (r) r.update().catch(() => {}); })
+        .catch(() => {});
+    }
+  });
+  // নতুন SW নিয়ন্ত্রণ নিলে একবার রিলোড — পুরনো HTML/JS মিশ্রণ সঙ্গে সঙ্গে দূর হয়
+  let swReloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (swReloaded) return;
+    swReloaded = true;
+    location.reload();
+  });
 }
 
 // PWA: install button (Android/Chrome prompt, iOS guidance)
