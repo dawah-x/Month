@@ -1,6 +1,6 @@
-const CACHE = "month-v30";
+const CACHE = "month-v31";
 const SHELL = [
-  "./", "./index.html", "./login.html", "./styles.css?v=30", "./app.js?v=30",
+  "./", "./index.html", "./login.html", "./styles.css?v=31", "./app.js?v=31",
   "./manifest.json", "./icon.svg", "./favicon.svg",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
 ];
