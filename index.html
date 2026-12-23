@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <title>মাস — টাকা পয়সার হিসাব</title>
-  <link rel="stylesheet" href="./styles.css?v=24" />
+  <link rel="stylesheet" href="./styles.css?v=25" />
 </head>
 <body>
   <div class="app">
@@ -125,7 +125,7 @@
           <button id="recentAllBtn" class="ghost sm">সব দেখুন</button>
         </div>
         <p class="panel-sub">সর্বশেষ যোগ করা এন্ট্রি — ভুল হলে ✕ চাপ দিয়ে সাথে সাথে বাতিল করুন</p>
-        <div id="recentTxns" class="mini-list"><p class="empty">কোনো এন্ট্রি নেই</p></div>
+        <div id="recentTxns" class="mini-list"><div class="skl" aria-hidden="true"></div><div class="skl" aria-hidden="true"></div><div class="skl" aria-hidden="true"></div></div>
       </div>
 
       <div class="panel">
@@ -260,7 +260,7 @@
           <input type="search" id="search" placeholder="খুঁজুন..." />
         </div>
         <div id="txnList">
-          <p class="empty">কোনো রেকর্ড নেই</p>
+          <div class="skl" aria-hidden="true"></div><div class="skl" aria-hidden="true"></div><div class="skl" aria-hidden="true"></div>
         </div>
         <p class="count-line" id="countLine"></p>
       </div>
@@ -434,7 +434,7 @@
           <div class="loan-sum-box"><span>🟢 মোট পাওনা (দেওয়া ধারের বাকি)</span><b id="loanGaveTotal">৳0</b></div>
         </div>
         <div id="loanList" class="mini-list" style="margin-top:6px">
-          <p class="empty">এখনো কোনো ধারের হিসাব নেই</p>
+          <div class="skl" aria-hidden="true"></div><div class="skl" aria-hidden="true"></div><div class="skl" aria-hidden="true"></div>
         </div>
       </div>
     </section>
@@ -508,6 +508,6 @@
     <div id="toast" class="toast"></div>
   </div>
 
-  <script src="./app.js?v=24"></script>
+  <script src="./app.js?v=25"></script>
 </body>
 </html>

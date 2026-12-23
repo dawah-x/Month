@@ -741,3 +741,107 @@ button#submitBtn { border-radius: 14px; padding: 15px; box-shadow: 0 8px 18px rg
   .panel { padding: 15px; }
   .topbar p { display: none; }
 }
+
+/* ===== v25: 3D অ্যানিমেশন + প্রফেশনাল পলিশ ===== */
+html { scroll-behavior: smooth; }
+::selection { background: var(--accent); color: #fff; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, .45); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, .7); }
+* { scrollbar-width: thin; scrollbar-color: rgba(100, 116, 139, .45) transparent; }
+
+/* ট্যাব বদলে 3D flip-in এন্ট্রি */
+.tab.active { animation: tabIn3d .4s cubic-bezier(.22, .9, .32, 1) both; }
+@keyframes tabIn3d {
+  from { opacity: 0; transform: perspective(1000px) rotateX(2.5deg) translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+/* প্যানেলগুলো পরপর ভেসে ওঠে (stagger) */
+.tab.active .panel { animation: panelIn .45s cubic-bezier(.22, .9, .32, 1) backwards; }
+.tab.active .panel:nth-child(2) { animation-delay: .03s; }
+.tab.active .panel:nth-child(3) { animation-delay: .06s; }
+.tab.active .panel:nth-child(4) { animation-delay: .09s; }
+.tab.active .panel:nth-child(5) { animation-delay: .12s; }
+.tab.active .panel:nth-child(6) { animation-delay: .15s; }
+.tab.active .panel:nth-child(n+7) { animation-delay: .18s; }
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(14px) scale(.995); }
+  to { opacity: 1; transform: none; }
+}
+
+/* হিরোতে দ্বিতীয় আলংকারিক রিং */
+.hero::before {
+  content: ""; position: absolute; left: -45px; bottom: -78px; width: 155px; height: 155px;
+  border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .16);
+}
+
+/* ড্রয়ার খোলা — door-swing 3D */
+.drawer {
+  transform: perspective(1200px) rotateY(7deg) translateX(-104%);
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+.drawer.show { transform: perspective(1200px) rotateY(0deg) translateX(0); }
+
+/* বটম শিট 3D উঠে আসা */
+.sheet-backdrop { perspective: 900px; }
+.sheet {
+  transform: translateY(30px) rotateX(5deg);
+  transform-origin: 50% 100%;
+  transition: transform .3s cubic-bezier(.22, .9, .32, 1), opacity .22s ease;
+}
+.sheet-backdrop.show .sheet { transform: none; opacity: 1; }
+
+/* বাটন micro-interaction */
+.primary-btn, .danger-btn, .ghost, .icon-btn, .install-btn, .hero-share {
+  transition: transform .12s ease, box-shadow .2s ease, background-color .2s ease;
+}
+.primary-btn:hover, .danger-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(79, 70, 229, .28); }
+.primary-btn:active, .danger-btn:active, .ghost:active, .icon-btn:active,
+.install-btn:active, .hero-share:active { transform: scale(.97); }
+.icon-btn:hover { background: rgba(255, 255, 255, .3); }
+.install-btn:hover { box-shadow: 0 6px 14px rgba(0, 0, 0, .18); }
+@media (hover: hover) {
+  .drawer-item:hover { background: var(--accent-soft); }
+}
+
+/* ফোকাস থাকা প্যানেলের হালকা glow */
+.panel:focus-within { box-shadow: 0 0 0 2px var(--accent-soft), 0 2px 12px rgba(15, 23, 42, .06); }
+
+/* লোন কার্ড — এন্ট্রি + 3D hover tilt */
+.loan-card { animation: rowIn .32s ease backwards; }
+#loanList .loan-card:nth-child(2) { animation-delay: .05s; }
+#loanList .loan-card:nth-child(3) { animation-delay: .1s; }
+#loanList .loan-card:nth-child(4) { animation-delay: .15s; }
+#loanList .loan-card:nth-child(n+5) { animation-delay: .2s; }
+.legend-row { animation: rowIn .3s ease both; }
+@media (hover: hover) {
+  .loan-card { transition: transform .25s ease, box-shadow .25s ease; }
+  .loan-card:hover {
+    transform: perspective(850px) rotateX(1.4deg) rotateY(-1.4deg) translateY(-2px);
+    box-shadow: 0 14px 26px rgba(15, 23, 42, .10);
+  }
+}
+
+/* টপবার স্ক্রল শ্যাডো */
+.topbar { transition: box-shadow .25s ease; }
+.topbar.scrolled { box-shadow: 0 8px 22px rgba(15, 23, 42, .30); }
+
+/* লোডিং স্কেলিটন */
+.skl {
+  height: 54px; border-radius: 13px; margin-bottom: 8px;
+  background: linear-gradient(100deg, var(--line) 40%, #f8fafc 50%, var(--line) 60%);
+  background-size: 200% 100%;
+  animation: sklShimmer 1.15s linear infinite;
+}
+[data-theme="dark"] .skl {
+  background: linear-gradient(100deg, #1e293b 40%, #0d1526 50%, #1e293b 60%);
+  background-size: 200% 100%;
+}
+@keyframes sklShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+

@@ -673,7 +673,6 @@ $("#loanAddBtn").addEventListener("click", async () => {
     msg.className = "form-msg ok";
     toast("ধারের হিসাব যোগ হয়েছে ✓");
     buzz(15);
-    await loadLoans();
     await loadAll();
   } catch (err) {
     msg.textContent = err.message === "unauthorized" ? "" : "যোগ করা যায়নি";
@@ -701,7 +700,6 @@ $("#loanList").addEventListener("click", async (e) => {
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "pay failed");
       toast("শোধের হিসাব যোগ হয়েছে ✓");
       buzz(15);
-      await loadLoans();
       await loadAll();
     } catch (err) {
       if (msg) {
@@ -716,7 +714,7 @@ $("#loanList").addEventListener("click", async (e) => {
     try {
       await apiFetch(`/api/loans/${payDel.dataset.loanId}/payments/${payDel.dataset.payDel}`, { method: "DELETE" });
       toast("শোধটি মোছা হয়েছে ✓");
-      await loadLoans(); await loadAll();
+      await loadAll();
     } catch (err) { if (err.message !== "unauthorized") toast("মোছা যায়নি", "err"); }
     return;
   }
@@ -725,7 +723,7 @@ $("#loanList").addEventListener("click", async (e) => {
     try {
       await apiFetch(`/api/loans/${loanDel.dataset.loanDel}`, { method: "DELETE" });
       toast("ধারের হিসাব মোছা হয়েছে ✓");
-      await loadLoans(); await loadAll();
+      await loadAll();
     } catch (err) { if (err.message !== "unauthorized") toast("মোছা যায়নি", "err"); }
   }
 });
@@ -1820,6 +1818,12 @@ if (!getToken()) {
   if (hashTab) activateTab(hashTab);
   if (location.hash) history.replaceState(null, "", location.pathname);
 }
+
+// টপবার স্ক্রল শ্যাডো (প্রফেশনাল পলিশ)
+window.addEventListener("scroll", () => {
+  const tb = document.querySelector(".topbar");
+  if (tb) tb.classList.toggle("scrolled", window.scrollY > 8);
+}, { passive: true });
 
 // PWA: service worker register + আপডেট চেক
 if ("serviceWorker" in navigator) {
