@@ -44,7 +44,7 @@ function secIcon(s) { return SECTION_ICONS[s] || "•"; }
 const $ = (s) => document.querySelector(s);
 const state = {
   rangeFrom: "", rangeTo: "", preset: "month",
-  filterType: "", filterSection: "", search: "", editing: null,
+  filterType: "", filterSection: "", search: "", editing: null, filterPerson: "",
   lastSummary: null,
   lastRows: [],
   recentRows: [],
@@ -449,6 +449,7 @@ async function loadTransactions() {
   const p = rangeParams();
   if (state.filterType) p.set("type", state.filterType);
   if (state.filterSection) p.set("section", state.filterSection);
+  if (state.filterPerson) p.set("person", state.filterPerson);
   try {
     let rows = await (await apiFetch(`/api/transactions?${p}`)).json();
     if (state.search) {
@@ -461,6 +462,7 @@ async function loadTransactions() {
         String(r.amount).includes(q) || String(r.amount).includes(qn));
     }
     state.lastRows = rows;
+    syncPersonLists(rows);
     renderGrouped(rows);
   } catch (e) { console.error(e); }
 }
@@ -479,7 +481,7 @@ async function loadRecentTxns() {
 function recentRowHtml(r) {
   const inc = r.type === "income";
   return `<div class="mini-row">
-    <span class="recent-txn-main"><b>${esc(r.category) || "—"}</b><br><span class="row-sec">${r.section ? `${secIcon(r.section)} ${esc(r.section)}` : "—"} · ${esc(fmtDateBn(r.txn_date))}${r.note ? ` · ${esc(r.note)}` : ""}</span></span>
+    <span class="recent-txn-main"><b>${esc(r.category) || "—"}</b><br><span class="row-sec">${r.section ? `${secIcon(r.section)} ${esc(r.section)}` : "—"} · ${esc(fmtDateBn(r.txn_date))}${r.note ? ` · ${esc(r.note)}` : ""}${r.person ? ` · 👤 ${esc(r.person)}` : ""}</span></span>
     <span><b class="${inc ? "amt-income" : "amt-expense"}">${inc ? "+" : "-"}${fmt(r.amount).slice(1)}</b> <button class="repeat-btn" data-recent-repeat="${r.id}" title="এক ট্যাপে আবার যোগ করুন" aria-label="আবার যোগ করুন">↻</button> <button class="del-btn" data-recent-del="${r.id}" title="এন্ট্রি বাতিল করুন" aria-label="বাতিল করুন">✕</button></span>
   </div>`;
 }
@@ -523,6 +525,7 @@ function shopRowHtml(i) {
 }
 
 function renderShopping(s) {
+  state.lastShopping = s;
   const el = $("#shopList");
   if (!el) return;
   const items = Array.isArray(s.items) ? s.items : [];
@@ -645,6 +648,7 @@ function renderLoans(loans) {
     loanBadge.hidden = od === 0;
     loanBadge.textContent = bnNum(od);
   }
+  renderDueLine(enriched);
   const people = [...new Set(enriched.map((l) => l.person).filter(Boolean))];
   const dl = $("#loanPeople");
   if (dl) dl.innerHTML = people.map((p) => `<option value="${esc(p)}"></option>`).join("");
@@ -953,11 +957,12 @@ function rowHtml(r) {
     <span class="txn-ico ${inc ? "inc" : "exp"}">${inc ? "↙" : "↗"}</span>
     <div class="txn-main">
       <div class="txn-cat">${esc(r.category) || "—"}</div>
-      <div class="txn-meta">${r.section ? `${secIcon(r.section)} ${esc(r.section)}` : "—"}${r.note ? ` · ${esc(r.note)}` : ""}</div>
+      <div class="txn-meta">${r.section ? `${secIcon(r.section)} ${esc(r.section)}` : "—"}${r.note ? ` · ${esc(r.note)}` : ""}${r.person ? ` · 👤 ${esc(r.person)}` : ""}</div>
     </div>
     <div class="txn-side">
       <div class="txn-amt ${inc ? "amt-income" : "amt-expense"}">${sign}${fmt(r.amount).slice(1)}</div>
       <div class="txn-actions">
+        <button class="repeat-btn" data-repeat="${r.id}" title="এক ট্যাপে আবার যোগ করুন" aria-label="আবার যোগ করুন">↻</button>
         <button class="edit-btn" data-edit="${r.id}" title="এডিট" aria-label="এডিট">✎</button>
         <button class="del-btn" data-del="${r.id}" title="মুছুন" aria-label="মুছুন">✕</button>
       </div>
@@ -1024,6 +1029,7 @@ $("#txnForm").addEventListener("submit", async (e) => {
     category: $("#category").value,
     amount: cleanAmt($("#amount").value),
     note: $("#note").value,
+    person: $("#txnPerson").value.trim(),
     txn_date: $("#txn_date").value,
   };
   const btn = $("#submitBtn");
@@ -1046,11 +1052,18 @@ $("#txnForm").addEventListener("submit", async (e) => {
         localStorage.setItem("month_last_entry", JSON.stringify({
           type: payload.type, section: payload.section, category: payload.category,
         }));
+        rememberPerson(payload.person);
       } catch {}
     }
+    const stayForm = $("#stayForm") && $("#stayForm").checked && !wasEditing;
     resetForm();
     await loadAll();
-    activateTab("dashboard");
+    if (stayForm) {
+      const sf = $("#stayForm"); if (sf) sf.checked = true;
+      setTimeout(() => { const a = $("#amount"); if (a) a.focus(); }, 60);
+    } else {
+      activateTab("dashboard");
+    }
     if (!wasEditing && created && created.id) {
       const newId = created.id;
       toast("এন্ট্রি যোগ হয়েছে ✓", "", {
@@ -1102,6 +1115,12 @@ function resetForm() {
 }
 
 $("#txnList").addEventListener("click", async (e) => {
+  const rep = e.target.closest("[data-repeat]");
+  if (rep) {
+    const row = (state.lastRows || []).find((x) => String(x.id) === rep.dataset.repeat) || null;
+    if (row) await repeatRow(row);
+    return;
+  }
   const del = e.target.closest(".del-btn");
   const edit = e.target.closest(".edit-btn");
   if (del) {
@@ -1146,6 +1165,7 @@ $("#txnList").addEventListener("click", async (e) => {
       $("#category").value = item.category || "";
       $("#amount").value = item.amount;
       $("#note").value = item.note || "";
+      $("#txnPerson").value = item.person || "";
       $("#txn_date").value = item.txn_date;
       activateTab("add");
     } catch { /* 401 handled by apiFetch redirect */ }
@@ -1174,6 +1194,7 @@ $("#monthPicker").addEventListener("change", (e) => {
 });
 
 $("#filterType").addEventListener("change", (e) => { state.filterType = e.target.value; loadTransactions(); });
+$("#filterPerson").addEventListener("change", (e) => { state.filterPerson = e.target.value; loadTransactions(); });
 $("#filterSection").addEventListener("change", (e) => { state.filterSection = e.target.value; loadTransactions(); });
 $("#search").addEventListener("input", debounce((e) => { state.search = e.target.value.trim(); loadTransactions(); }, 250));
 
@@ -1474,21 +1495,65 @@ const QUICK = [
   { label: "📱 রিচার্জ", type: "expense", section: "যোগাযোগ", category: "মোবাইল রিচার্জ" },
   { label: "💼 ব্যবসা", type: "income", section: "আয়ের উৎস", category: "ব্যবসা" },
 ];
-(function buildQuickRow() {
-  const wrap = $("#quickRow");
-  if (!wrap) return;
-  wrap.innerHTML = QUICK.map((q, i) => `<button class="quick-chip" data-quick="${i}">${q.label}</button>`).join("");
-})();
-$("#quickRow").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-quick]");
-  if (!b) return;
-  const q = QUICK[Number(b.dataset.quick)];
+function loadCustomQuick() { try { const a = JSON.parse(localStorage.getItem("month_custom_quick") || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } }
+function saveCustomQuick(a) { try { localStorage.setItem("month_custom_quick", JSON.stringify(a)); } catch {} }
+function applyQuick(q) {
+  if (!q) return;
   resetForm();
   $(`input[name="type"][value="${q.type}"]`).checked = true;
   fillSections(q.type, q.section);
   if (categoriesFor(q.type, q.section).includes(q.category)) $("#category").value = q.category;
+  if (q.amount) $("#amount").value = q.amount;
+  if (q.note) $("#note").value = q.note;
   activateTab("add");
   setTimeout(() => $("#amount").focus(), 60);
+}
+function renderQuickRow() {
+  const wrap = $("#quickRow");
+  if (!wrap) return;
+  const customs = loadCustomQuick();
+  wrap.innerHTML = QUICK.map((q, i) => `<button class="quick-chip" data-quick="${i}">${esc(q.label)}</button>`).join("")
+    + customs.map((q, i) => `<button class="quick-chip custom" data-custom-quick="${i}" title="আমার দ্রুত বাটন">${esc(q.label)}<span class="qc-x" data-custom-del="${i}" title="এই বাটন মোছুন">✕</span></button>`).join("")
+    + `<button class="quick-chip add-quick" id="addQuickBtn">＋ নিজের বাটন</button>`;
+}
+renderQuickRow();
+$("#quickRow").addEventListener("click", async (e) => {
+  const delX = e.target.closest("[data-custom-del]");
+  if (delX) {
+    const customs = loadCustomQuick();
+    const idx = Number(delX.dataset.customDel);
+    if (!(await askConfirm("নিজের এই দ্রুত বাটনটি মুছে ফেলব?"))) return;
+    customs.splice(idx, 1);
+    saveCustomQuick(customs);
+    renderQuickRow();
+    toast("বাটন মোছা হয়েছে");
+    return;
+  }
+  if (e.target.closest("#addQuickBtn")) {
+    const label = (prompt("বাটনের নাম লিখুন (যেমন: সকালের চা)") || "").trim();
+    if (!label) return;
+    const amtRaw = (prompt("টাকার পরিমাণ লিখুন (না লিখলে খালি থাকবে)") || "").trim();
+    const amt = amtRaw ? cleanAmt(amtRaw) : "";
+    let last = null;
+    try { last = JSON.parse(localStorage.getItem("month_last_entry") || "null"); } catch {}
+    const customs = loadCustomQuick();
+    customs.push({
+      label,
+      type: last && TAXONOMY[last.type] ? last.type : "expense",
+      section: last && TAXONOMY[last.type] ? last.section : "খাদ্য",
+      category: last && TAXONOMY[last.type] ? (last.category || "") : "চা/নাস্তা",
+      amount: amt, note: "",
+    });
+    saveCustomQuick(customs);
+    renderQuickRow();
+    toast("নিজের বাটন তৈরি হয়েছে ✓ — ড্যাশবোর্ডে পাবেন");
+    return;
+  }
+  const cq = e.target.closest("[data-custom-quick]");
+  if (cq) { applyQuick(loadCustomQuick()[Number(cq.dataset.customQuick)]); return; }
+  const b = e.target.closest("[data-quick]");
+  if (!b) return;
+  applyQuick(QUICK[Number(b.dataset.quick)]);
 });
 
 // ---------- বাংলা সংখ্যা টগল ----------
@@ -2032,6 +2097,234 @@ $("#trashRefreshBtn").addEventListener("click", () => loadTrash());
 $("#bazarTarget").addEventListener("change", () => {
   try { localStorage.setItem("month_bazar_target", $("#bazarTarget").value || ""); } catch {}
   loadShopping();
+});
+
+
+// ---------- v27: সহজ মোড (বড় লেখা ও বড় বাটন) ----------
+function applyEasy(on) {
+  document.body.classList.toggle("easy-mode", on);
+  const b = $("#easyBtn");
+  if (b) b.classList.toggle("active", on);
+}
+try { if (localStorage.getItem("month_easy") === "1") applyEasy(true); } catch {}
+$("#easyBtn").addEventListener("click", () => {
+  const on = !document.body.classList.contains("easy-mode");
+  applyEasy(on);
+  try { localStorage.setItem("month_easy", on ? "1" : "0"); } catch {}
+  toast(on ? "সহজ মোড চালু — বড় লেখা ও বড় বাটন ✓" : "সহজ মোড বন্ধ");
+  buzz(10);
+});
+
+// ---------- v27: অ্যাপের রঙ ----------
+function applyAccent(name) {
+  document.documentElement.dataset.accent = name;
+  document.querySelectorAll(".accent-dot").forEach((dd) => dd.classList.toggle("sel", dd.dataset.accent === name));
+}
+try { applyAccent(localStorage.getItem("month_accent") || "indigo"); } catch { applyAccent("indigo"); }
+document.querySelectorAll(".accent-dot").forEach((dd) => dd.addEventListener("click", () => {
+  applyAccent(dd.dataset.accent);
+  try { localStorage.setItem("month_accent", dd.dataset.accent); } catch {}
+  toast("রঙ বদলে গেছে 🎨");
+  buzz(10);
+}));
+
+// ---------- v27: মাস বদলের ◀ ▶ ----------
+function bumpMonth(delta) {
+  const inp = $("#monthPicker");
+  if (!inp) return;
+  const cur = inp.value && /^\d{4}-\d{2}$/.test(inp.value) ? inp.value : currentMonthKey(0);
+  const [y, m] = cur.split("-").map(Number);
+  const base = new Date(Date.UTC(y, m - 1 + delta, 1));
+  const mk = `${base.getUTCFullYear()}-${String(base.getUTCMonth() + 1).padStart(2, "0")}`;
+  inp.value = mk;
+  const r = monthRangeOf(mk);
+  setRange(r.from, r.to, "monthpicker");
+  loadAll();
+}
+$("#monthPrevBtn").addEventListener("click", () => bumpMonth(-1));
+$("#monthNextBtn").addEventListener("click", () => bumpMonth(1));
+
+// ---------- v27: উপরে যাওয়ার বাটন ----------
+const topBtn = $("#topBtn");
+if (topBtn) {
+  topBtn.hidden = true;
+  window.addEventListener("scroll", () => { topBtn.hidden = window.scrollY <= 400; }, { passive: true });
+  topBtn.addEventListener("click", () => {
+    const rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: rm ? "auto" : "smooth" });
+  });
+}
+
+// ---------- v27: কথা বলে এন্ট্রি (ভয়েস) ----------
+const BN_WORDS = { "শূন্য": 0, "এক": 1, "দুই": 2, "তিন": 3, "চার": 4, "পাঁচ": 5, "ছয়": 6, "সাত": 7, "আট": 8, "নয়": 9, "দশ": 10, "এগারো": 11, "বারো": 12, "তেরো": 13, "চৌদ্দ": 14, "পনেরো": 15, "ষোল": 16, "ষোলো": 16, "সতেরো": 17, "আঠারো": 18, "উনিশ": 19, "বিশ": 20, "ত্রিশ": 30, "চল্লিশ": 40, "পঞ্চাশ": 50, "ষাট": 60, "সত্তর": 70, "আশি": 80, "নব্বই": 90 };
+function parseBnAmount(text) {
+  const t = String(text || "").replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c)));
+  const dig = t.match(/\d+(?:\.\d+)?/);
+  if (dig) return Number(dig[0]);
+  const words = t.split(/[\s,]+/).filter(Boolean);
+  let result = 0, current = 0, seen = false;
+  const SCALES = [["কোটি", 10000000], ["লক্ষ", 100000], ["লাখ", 100000], ["হাজার", 1000], ["শতক", 100], ["শত", 100], ["শো", 100], ["শ", 100]];
+  for (const w of words) {
+    if (w in BN_WORDS) { current += BN_WORDS[w]; seen = true; continue; }
+    for (const [suf, mult] of SCALES) {
+      if (w === suf) {
+        if (mult >= 1000) { result += (current || 1) * mult; current = 0; }
+        else current = (current || 1) * mult;
+        seen = true; break;
+      }
+      // fused forms like পাঁচশ / দুইহাজার / তিনলাখ
+      if (w.length > suf.length && w.endsWith(suf)) {
+        const pre = w.slice(0, w.length - suf.length);
+        if (pre in BN_WORDS) {
+          const val = BN_WORDS[pre] * mult;
+          if (mult >= 1000) { result += val; current = 0; } else current += val;
+          seen = true;
+        }
+        break;
+      }
+    }
+  }
+  const total = result + current;
+  return seen && total > 0 ? total : 0;
+}
+const VOICE_HINTS = [
+  ["বাজার", "expense", "খাদ্য", "বাজার/কাঁচামাল"],
+  ["চা", "expense", "খাদ্য", "চা/নাস্তা"],
+  ["নাস্তা", "expense", "খাদ্য", "চা/নাস্তা"],
+  ["ভাড়া", "expense", "বাসা/আবাসন", "বাড়ি ভাড়া"],
+  ["বিদ্যুৎ", "expense", "বাসা/আবাসন", "বিদ্যুৎ"],
+  ["কারেন্ট", "expense", "বাসা/আবাসন", "বিদ্যুৎ"],
+  ["গ্যাস", "expense", "বাসা/আবাসন", "গ্যাস"],
+  ["ইন্টারনেট", "expense", "বাসা/আবাসন", "ইন্টারনেট"],
+  ["ওষুধ", "expense", "স্বাস্থ্য", "ওষুধ"],
+  ["ডাক্তার", "expense", "স্বাস্থ্য", "ডাক্তার"],
+  ["রিচার্জ", "expense", "যোগাযোগ", "মোবাইল রিচার্জ"],
+  ["মোবাইল", "expense", "যোগাযোগ", "মোবাইল রিচার্জ"],
+  ["পেট্রোল", "expense", "যাতায়াত", "ফুয়েল/পেট্রোল"],
+  ["ফুয়েল", "expense", "যাতায়াত", "ফুয়েল/পেট্রোল"],
+  ["তেল", "expense", "যাতায়াত", "ফুয়েল/পেট্রোল"],
+  ["বেতন", "income", "আয়ের উৎস", "বেতন"],
+  ["ব্যবসা", "income", "আয়ের উৎস", "ব্যবসা"],
+];
+$("#voiceBtn").addEventListener("click", () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast("দুঃখিত, এই ব্রাউজারে ভয়েস লেখা চলবে না — Chrome-এ চেষ্টা করুন", "err"); return; }
+  const btn = $("#voiceBtn");
+  let rec;
+  try { rec = new SR(); } catch { toast("ভয়েস শুরু করা যায়নি", "err"); return; }
+  rec.lang = "bn-BD";
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  btn.classList.add("listening");
+  const origLabel = btn.textContent;
+  btn.textContent = "🎤 শুনছি… বলুন";
+  const done = () => { btn.classList.remove("listening"); btn.textContent = origLabel; };
+  rec.onresult = (e) => {
+    let transcript = "";
+    try { transcript = e.results[0][0].transcript || ""; } catch {}
+    transcript = transcript.trim();
+    if (!transcript) return;
+    const amt = parseBnAmount(transcript);
+    resetForm();
+    for (const [kw, type, section, category] of VOICE_HINTS) {
+      if (transcript.includes(kw)) {
+        $(`input[name="type"][value="${type}"]`).checked = true;
+        fillSections(type, section);
+        if (categoriesFor(type, section).includes(category)) $("#category").value = category;
+        break;
+      }
+    }
+    if (amt > 0) $("#amount").value = amt;
+    $("#note").value = transcript;
+    toast(`শুনেছি: "${transcript}" — দেখে সেভ করুন`);
+    buzz(15);
+    setTimeout(() => { const a = $("#amount"); if (a) a.focus(); }, 60);
+  };
+  rec.onerror = () => toast("ভয়েস শোনা যায়নি — আবার চেষ্টা করুন", "err");
+  rec.onend = done;
+  try { rec.start(); } catch { done(); toast("ভয়েস শুরু করা যায়নি", "err"); }
+});
+
+// ---------- v27: লিস্ট থেকে এক ট্যাপে রিপিট ----------
+async function repeatRow(row) {
+  const payload = {
+    type: row.type, section: row.section || "", category: row.category || "",
+    amount: row.amount, note: row.note || "", person: row.person || "", txn_date: todayStr(),
+  };
+  try {
+    const res = await apiFetch("/api/transactions", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+    });
+    if (res.ok) { toast("একই এন্ট্রি আবার যোগ হয়েছে ✓"); buzz(15); await loadAll(); }
+    else toast("যোগ করা যায়নি", "err");
+  } catch (err) {
+    if (isNetErr(err)) {
+      enqueueTxn(payload);
+      toast("📴 নেট নেই — এন্ট্রিটি কিউতে রাখা হয়েছে, নেট এলেই যোগ হবে", "err");
+    }
+  }
+}
+
+// ---------- v27: কার জন্য খরচ (person tag) ----------
+function rememberPerson(name) {
+  const n = (name || "").trim();
+  if (!n) return;
+  try {
+    const a = JSON.parse(localStorage.getItem("month_people") || "[]");
+    if (!a.includes(n)) { a.unshift(n); localStorage.setItem("month_people", JSON.stringify(a.slice(0, 20))); }
+    syncPersonLists(state.lastRows || []);
+  } catch {}
+}
+function syncPersonLists(rows) {
+  const names = new Set();
+  try { (JSON.parse(localStorage.getItem("month_people") || "[]")).forEach((x) => names.add(x)); } catch {}
+  (rows || []).forEach((r) => { if (r.person) names.add(r.person); });
+  const dl = $("#personSuggest");
+  if (dl) dl.innerHTML = [...names].map((n) => `<option value="${esc(n)}"></option>`).join("");
+  const sel = $("#filterPerson");
+  if (sel) {
+    const cur = state.filterPerson || "";
+    sel.innerHTML = ["", ...names].map((n) => `<option value="${esc(n)}"${n === cur ? " selected" : ""}>${n ? esc(n) : "সবার জন্য"}</option>`).join("");
+  }
+}
+
+// ---------- v27: আজকের ধারের মেয়াদ সতর্কতা ----------
+function renderDueLine(enriched) {
+  const el = $("#dueTodayLine");
+  if (!el) return;
+  const today = todayStr();
+  const dueToday = enriched.filter((l) => l.due_date === today && l.remaining > 0);
+  const overdue = enriched.filter((l) => l.due_date && l.due_date < today && l.remaining > 0);
+  if (!dueToday.length && !overdue.length) { el.hidden = true; return; }
+  const parts = [];
+  if (dueToday.length) parts.push(`আজ মেয়াদ: ${dueToday.map((l) => esc(l.person)).join(", ")}`);
+  if (overdue.length) parts.push(`মেয়াদ পেরিয়েছে: ${bnNum(overdue.length)}টি ধার`);
+  el.innerHTML = "⏰ " + parts.join(" · ") + " — দেখতে চাপ দিন";
+  el.hidden = false;
+}
+$("#dueTodayLine").addEventListener("click", () => activateTab("loans"));
+
+// ---------- v27: বাজারের লিস্ট পাঠানো ----------
+$("#shopShareBtn").addEventListener("click", async () => {
+  const s = state.lastShopping;
+  const items = s && Array.isArray(s.items) ? s.items : [];
+  if (!items.length) { toast("পাঠানোর মতো কোনো জিনিস নেই", "err"); return; }
+  const lines = items.map((i) => {
+    const mark = Number(i.transferred) === 1 ? "✓ খরচে গেছে" : Number(i.done) === 1 ? "☑ কেনা" : "☐";
+    const price = Number(i.price) > 0 ? ` — ${fmt(i.price)}` : "";
+    return `${mark} ${i.item}${i.qty ? ` × ${i.qty}` : ""}${price}`;
+  });
+  const text = `🧾 বাজারের লিস্ট (${fmtDateBn(diaryDate)})\n${lines.join("\n")}\nমোট কেনা: ${fmt(s.ready_total || 0)}`;
+  try {
+    if (navigator.share) { await navigator.share({ title: "বাজারের লিস্ট", text }); return; }
+    throw new Error("no-share");
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    try {
+      await navigator.clipboard.writeText(text);
+      toast("লিস্ট কপি হয়েছে ✓ — যেখানে খুশি পেস্ট করে পাঠান");
+    } catch { toast("শেয়ার করা যায়নি", "err"); }
+  }
 });
 
 // টপবার স্ক্রল শ্যাডো (প্রফেশনাল পলিশ)
