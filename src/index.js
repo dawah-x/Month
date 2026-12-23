@@ -65,7 +65,8 @@ function validateTransaction(body) {
     body?.amount === undefined ||
     body?.amount === null ||
     isNaN(amount) ||
-    amount <= 0
+    amount <= 0 ||
+    amount > 1e12
   )
     errors.push("amount অবৈধ");
   if (!isValidDateStr(txn_date)) errors.push("txn_date অবৈধ");
@@ -91,6 +92,7 @@ async function handleTransactions(request, env, url) {
     const to = url.searchParams.get("to");
     const type = url.searchParams.get("type");
     const section = url.searchParams.get("section");
+    const note = url.searchParams.get("note");
 
     let sql = "SELECT * FROM transactions WHERE 1=1";
     const params = [];
@@ -99,6 +101,7 @@ async function handleTransactions(request, env, url) {
     if (type) { sql += " AND type = ?"; params.push(type); }
     if (section === "অন্যান্য") { sql += " AND (section = 'অন্যান্য' OR section IS NULL OR section = '')"; }
     else if (section) { sql += " AND section = ?"; params.push(section); }
+    if (note) { sql += " AND note = ?"; params.push(note); }
     sql += " ORDER BY txn_date DESC, id DESC";
     const limit = Math.min(Number(url.searchParams.get("limit")) || 0, 200);
     if (limit > 0) sql += " LIMIT " + limit;

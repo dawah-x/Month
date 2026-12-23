@@ -51,8 +51,11 @@ let diaryDate = todayStr();
 let knownToday = todayStr();
 let diaryFollowToday = true;
 
-function toMonthKey(d) { return d.toISOString().slice(0, 7); }
-function todayStr() { return new Date().toISOString().slice(0, 10); }
+function toMonthKey(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
 // বাংলা সংখ্যা (০১২৩...) টগল — localStorage-এ মনে থাকে
 let bnOn = false;
 try { bnOn = localStorage.getItem("month_bn_num") === "1"; } catch {}
@@ -149,13 +152,17 @@ $("#themeBtn").addEventListener("click", () => {
 // ---------- bottom sheets (confirm / budget) ----------
 function openSheet(sel) {
   const el = $(sel);
+  el._animSeq = (el._animSeq || 0) + 1;
+  const seq = el._animSeq;
   el.hidden = false;
-  requestAnimationFrame(() => el.classList.add("show"));
+  requestAnimationFrame(() => { if (el._animSeq === seq) el.classList.add("show"); });
 }
 function closeSheet(sel) {
   const el = $(sel);
+  el._animSeq = (el._animSeq || 0) + 1;
+  const seq = el._animSeq;
   el.classList.remove("show");
-  setTimeout(() => { el.hidden = true; }, 180);
+  setTimeout(() => { if (el._animSeq === seq) el.hidden = true; }, 180);
 }
 
 let confirmResolver = null;
@@ -190,23 +197,26 @@ function syncDrawerActive(tab) {
   document.querySelectorAll(".drawer-item").forEach((it) =>
     it.classList.toggle("active", it.dataset.tab === tab));
 }
+let drawerSeq = 0;
 function openDrawer() {
   const d = $("#sideDrawer"), b = $("#drawerBackdrop");
   if (!d) return;
+  const seq = ++drawerSeq;
   d.hidden = false;
   if (b) b.hidden = false;
   const mb = $("#menuBtn");
   if (mb) { mb.classList.add("open"); mb.setAttribute("aria-expanded", "true"); }
-  requestAnimationFrame(() => { d.classList.add("show"); if (b) b.classList.add("show"); });
+  requestAnimationFrame(() => { if (seq === drawerSeq) { d.classList.add("show"); if (b) b.classList.add("show"); } });
 }
 function closeDrawer() {
   const d = $("#sideDrawer"), b = $("#drawerBackdrop");
   if (!d || d.hidden) return;
+  const seq = ++drawerSeq;
   d.classList.remove("show");
   if (b) b.classList.remove("show");
   const mb = $("#menuBtn");
   if (mb) { mb.classList.remove("open"); mb.setAttribute("aria-expanded", "false"); }
-  setTimeout(() => { d.hidden = true; if (b) b.hidden = true; }, 230);
+  setTimeout(() => { if (seq === drawerSeq) { d.hidden = true; if (b) b.hidden = true; } }, 230);
 }
 $("#menuBtn").addEventListener("click", () => {
   const d = $("#sideDrawer");
@@ -308,7 +318,7 @@ async function loadOpeningTotal() {
   const el = $("#openingTotal");
   if (!el) return;
   try {
-    const rows = await (await apiFetch("/api/transactions")).json();
+    const rows = await (await apiFetch(`/api/transactions?note=${encodeURIComponent("আগের সঞ্চয়")}`)).json();
     const list = (Array.isArray(rows) ? rows : []).filter(
       (r) => r.type === "income" && (r.note || "").trim() === "আগের সঞ্চয়"
     );
@@ -378,7 +388,7 @@ async function loadTodayMenu() {
     }
     el.innerHTML =
       lines.map(([k, v]) => `<div class="menu-line"><span>${k}</span><span>${esc(v)}</span></div>`).join("") +
-      (extras ? `<div class="menu-line"><span>🍳 অতিরিক্ত</span><span>${extras}টি রান্না</span></div>` : "");
+      (extras ? `<div class="menu-line"><span>🍳 অতিরিক্ত</span><span>${bnNum(extras)}টি রান্না</span></div>` : "");
   } catch (e) { console.error(e); }
 }
 
@@ -1450,11 +1460,11 @@ $("#copyYdayBtn").addEventListener("click", async () => {
   try {
     const y = addDays(diaryDate, -1);
     const m = await (await apiFetch(`/api/meals?date=${y}`)).json();
-    if (!m.breakfast && !m.lunch && !m.dinner) { toast("গতকালের মেনু পাওয়া যায়নি", "err"); return; }
+    if (!m.breakfast && !m.lunch && !m.dinner) { toast("আগের দিনের মেনু পাওয়া যায়নি", "err"); return; }
     $("#mealBreakfast").value = m.breakfast || "";
     $("#mealLunch").value = m.lunch || "";
     $("#mealDinner").value = m.dinner || "";
-    toast("গতকালের মেনু বসানো হয়েছে — চাইলে এডিট করে সেভ করুন ✓");
+    toast("আগের দিনের মেনু বসানো হয়েছে — চাইলে এডিট করে সেভ করুন ✓");
   } catch { toast("কপি করা যায়নি", "err"); }
 });
 [["#extraTitle", "#extraAddBtn"], ["#bazarItem", "#bazarAddBtn"], ["#bazarQty", "#bazarAddBtn"],
@@ -1538,6 +1548,40 @@ $("#shopList").addEventListener("click", async (e) => {
   } catch { /* 401 handled by apiFetch redirect */ }
 });
 
+$("#shopCopyPrevBtn").addEventListener("click", async () => {
+  const btn = $("#shopCopyPrevBtn");
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = "খোঁজা হচ্ছে…";
+  try {
+    // গত ৭ দিনের মধ্যে সবচেয়ে সাম্প্রতিক যে দিনে কেনা-বাকি জিনিস আছে সেখান থেকে নিন
+    let pending = null;
+    for (let i = 1; i <= 7 && !pending; i++) {
+      const d = addDays(diaryDate, -i);
+      const s = await (await apiFetch(`/api/shopping?date=${d}`)).json();
+      const items = s && Array.isArray(s.items) ? s.items : [];
+      const pend = items.filter((x) => Number(x.done) !== 1 && Number(x.transferred) !== 1);
+      if (pend.length) pending = pend;
+    }
+    if (!pending) { toast("আগের ৭ দিনে কেনা-বাকি কোনো জিনিস পাওয়া যায়নি", "err"); return; }
+    const cur = await (await apiFetch(`/api/shopping?date=${diaryDate}`)).json();
+    const existing = new Set(((cur && cur.items) || []).map((x) => (x.item || "").trim().toLowerCase()));
+    const fresh = pending.filter((x) => !existing.has((x.item || "").trim().toLowerCase()));
+    if (!fresh.length) { toast("সব বাকি জিনিস আজকের লিস্টেই আছে ✓"); return; }
+    for (const it of fresh) {
+      const res = await apiFetch("/api/shopping", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ date: diaryDate, item: it.item, qty: it.qty || "", price: Number(it.price || 0) }),
+      });
+      if (!res.ok) throw new Error("copy failed");
+    }
+    toast(`${bnNum(fresh.length)}টি বাকি জিনিস আজকের লিস্টে যোগ হয়েছে ✓`);
+    buzz(15);
+    await loadShopping();
+  } catch (err) {
+    if (err.message !== "unauthorized") toast("কপি করা যায়নি", "err");
+  } finally { btn.disabled = false; btn.textContent = old; }
+});
+
 $("#shopExpenseBtn").addEventListener("click", async () => {
   const btn = $("#shopExpenseBtn");
   const old = btn.textContent;
@@ -1613,6 +1657,7 @@ function onDateRollover() {
   else if (state.preset === "week") setRange(addDays(t, -6), t, "week");
   else if (state.preset === "month") { const r = monthRangeOf(currentMonthKey(0)); setRange(r.from, r.to, "month"); }
   loadAll();
+  toast("🌅 নতুন দিন শুরু! তারিখ ও হিসাব আপডেট হয়েছে");
 }
 function scheduleMidnightCheck() {
   const now = new Date();
