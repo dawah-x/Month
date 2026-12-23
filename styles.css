@@ -893,22 +893,6 @@ html { scroll-behavior: smooth; }
 #bazarTargetBar.over { background: var(--expense); }
 
 /* ===== v27: সহজ মোড, রঙের থিম, ভয়েস ও নতুন অপশন ===== */
-/* সহজ মোড — বড় লেখা ও বড় বাটন */
-body.easy-mode { font-size: 18px; }
-body.easy-mode .panel { padding: 20px; }
-body.easy-mode .panel-sub, body.easy-mode .row-sec, body.easy-mode .sheet-sub { font-size: 15.5px; }
-body.easy-mode input, body.easy-mode select, body.easy-mode textarea { font-size: 18px; min-height: 54px; }
-body.easy-mode .primary-btn, body.easy-mode .ghost, body.easy-mode .danger-btn { min-height: 52px; font-size: 17px; }
-body.easy-mode .icon-btn, body.easy-mode .del-btn, body.easy-mode .edit-btn, body.easy-mode .repeat-btn, body.easy-mode .menu-btn { min-width: 44px; min-height: 44px; }
-body.easy-mode .drawer-item { padding: 16px 14px; }
-body.easy-mode .drawer-item small { font-size: 13.5px; }
-body.easy-mode .mini-row { font-size: 16.5px; padding: 12px 4px; }
-body.easy-mode .hero-balance { font-size: 42px; }
-body.easy-mode .tab-head h2 { font-size: 24px; }
-body.easy-mode .quick-chip { font-size: 16px; padding: 12px 16px; }
-body.easy-mode .txn-cat { font-size: 17px; }
-body.easy-mode .txn-meta { font-size: 14.5px; }
-#easyBtn.active { background: var(--accent-soft); color: var(--accent); }
 /* রঙের থিম */
 html[data-accent="green"] { --accent: #059669; --accent-soft: rgba(5, 150, 105, .12); }
 html[data-accent="blue"] { --accent: #0284c7; --accent-soft: rgba(2, 132, 199, .12); }

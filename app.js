@@ -2112,20 +2112,6 @@ $("#bazarTarget").addEventListener("change", () => {
 });
 
 
-// ---------- v27: সহজ মোড (বড় লেখা ও বড় বাটন) ----------
-function applyEasy(on) {
-  document.body.classList.toggle("easy-mode", on);
-  const b = $("#easyBtn");
-  if (b) b.classList.toggle("active", on);
-}
-try { if (localStorage.getItem("month_easy") === "1") applyEasy(true); } catch {}
-$("#easyBtn").addEventListener("click", () => {
-  const on = !document.body.classList.contains("easy-mode");
-  applyEasy(on);
-  try { localStorage.setItem("month_easy", on ? "1" : "0"); } catch {}
-  toast(on ? "সহজ মোড চালু — বড় লেখা ও বড় বাটন ✓" : "সহজ মোড বন্ধ");
-  buzz(10);
-});
 
 // ---------- v27: অ্যাপের রঙ ----------
 function applyAccent(name) {
