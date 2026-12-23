@@ -415,7 +415,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .drawer-backdrop.show { opacity: 1; }
 .drawer {
   position: fixed; top: 0; left: 0; bottom: 0; width: min(300px, 82vw);
-  background: var(--card, #fff); z-index: 61;
+  background: var(--panel, #fff); z-index: 61;
   transform: translateX(-103%);
   transition: transform .25s cubic-bezier(.22,.9,.32,1);
   box-shadow: 8px 0 32px rgba(15,23,42,.25);
