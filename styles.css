@@ -287,3 +287,63 @@ h1, h2, h3 { margin: 0; }
 .routine-home-top b { font-size: 20px; }
 #routineNextBox { margin-top: 8px; font-size: 13.5px; line-height: 1.6; }
 @media (max-width: 380px) { .nav-btn { font-size: 10.5px; } .nav-btn .nav-ico { font-size: 18px; } }
+
+/* ---------- laptop-first layout (>=1024px) + phone polish (<=640px)
+   Laptop is the primary target: left sidebar nav + wide multi-column
+   dashboard. Phones keep the bottom tab bar, tightened up. ---------- */
+@media (min-width: 1024px) {
+  .tabbar {
+    position: fixed; top: 64px; bottom: 0; left: 0; width: 228px;
+    flex-direction: column; justify-content: flex-start; gap: 6px;
+    padding: 18px 14px; border-top: none; border-bottom: none;
+    border-right: 1px solid var(--line2);
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+  }
+  .nav-btn { flex: 0 0 auto; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 12px 16px; border-radius: 14px; font-size: 14.5px; text-align: left; }
+  .nav-btn .nav-ico { font-size: 20px; }
+  .nav-btn.active { background: var(--accent-soft); }
+  .main { margin-left: 228px; max-width: 1180px; padding: 24px 28px 48px; }
+  .topbar { padding: 0 24px; }
+  .card { padding: 20px; }
+  .hero-overlay { min-height: 220px; padding: 28px 26px; }
+  .ring-wrap { width: 148px; height: 148px; }
+  .brand-text b { font-size: 17px; }
+
+  /* dashboard: hero full width, readiness + routine side by side,
+     stats full width, then weekly/exam, then subjects + today's tasks */
+  #view-home:not([hidden]) { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; align-items: start; }
+  #view-home > .hero-card { grid-column: 1 / -1; order: 0; }
+  #view-home > .readiness-card { order: 1; }
+  #view-home > .routine-home-card { order: 2; }
+  #view-home > .stats-grid { grid-column: 1 / -1; order: 3; }
+  #view-home > .grid-2 { grid-column: 1 / -1; order: 4; }
+  #view-home > :nth-child(6) { order: 5; }
+  #view-home > :nth-child(7) { order: 6; }
+
+  /* focus: big timer on the left, manual log + recent logs on the right */
+  #view-focus:not([hidden]) { display: grid; grid-template-columns: minmax(0,5fr) minmax(0,4fr); gap: 14px; align-items: start; }
+  #view-focus > .focus-card { grid-row: span 2; }
+
+  /* profile: two columns under the profile header */
+  #view-profile:not([hidden]) { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; align-items: start; }
+  #view-profile > .profile-head-card { grid-column: 1 / -1; }
+
+  /* routine: code groups in two columns inside each subject card */
+  .rt-subject { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 14px; align-items: start; }
+  .rt-subject > .card-head, .rt-subject > .bar { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .main { padding: 12px 12px calc(88px + env(safe-area-inset-bottom)); }
+  .tabbar { padding-left: 4px; padding-right: 4px; }
+  .nav-btn { font-size: 11px; padding: 8px 1px 7px; }
+  .nav-btn .nav-ico { font-size: 19px; }
+  .today-chip { display: none; }
+  .brand-text span { display: none; }
+  .hero-overlay { min-height: 0; padding: 18px 16px; }
+  .card { padding: 14px; }
+  .card-head h2 { font-size: 15.5px; }
+  .rt-check { width: 32px; height: 32px; }
+  .chips-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .chips-row::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; }
+}
