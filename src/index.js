@@ -96,6 +96,7 @@ async function getState(env) {
   };
   if (meta.exam_schedule_v1) state.examScheduleV1 = 1;
   if (meta.exam_schedule_v2) state.examScheduleV2 = 1;
+  if (meta.exam_schedule_v3) state.examScheduleV3 = 1;
   return { state, updatedAt: meta.updated_at || "" };
 }
 
@@ -123,6 +124,11 @@ async function putState(env, state) {
     stmts.push(env.DB.prepare("INSERT INTO meta (key, value) VALUES ('exam_schedule_v2', '1') ON CONFLICT(key) DO UPDATE SET value = '1'"));
   } else {
     stmts.push(env.DB.prepare("DELETE FROM meta WHERE key = 'exam_schedule_v2'"));
+  }
+  if (state.examScheduleV3) {
+    stmts.push(env.DB.prepare("INSERT INTO meta (key, value) VALUES ('exam_schedule_v3', '1') ON CONFLICT(key) DO UPDATE SET value = '1'"));
+  } else {
+    stmts.push(env.DB.prepare("DELETE FROM meta WHERE key = 'exam_schedule_v3'"));
   }
   (state.subjects || []).forEach((s) => stmts.push(env.DB.prepare("INSERT INTO subjects (id, name, name_bn, color_hex, target_hours_weekly) VALUES (?, ?, ?, ?, ?)").bind(s.id, s.name || "", s.nameBn || "", s.colorHex || "#6366F1", num0(s.targetHoursWeekly))));
   (state.topics || []).forEach((t) => stmts.push(env.DB.prepare("INSERT INTO topics (id, subject_id, chapter_name, title, status, revision_count, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(t.id, t.subjectId || "", t.chapterName || "", t.title || "", t.status || "NOT_STARTED", num0(t.revisionCount), t.notes || "", num0(t.createdAtMillis))));
