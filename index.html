@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <header class="topbar">
@@ -120,6 +120,12 @@
       <div class="card">
         <div class="card-head"><h2 data-i18n="subjectProgressLabel">বিষয়ভিত্তিক অগ্রগতি</h2><button class="link-btn" type="button" data-goto="planner" data-i18n="syllabusLink">সিলেবাস →</button></div>
         <div id="subjectList"></div>
+      </div>
+
+      <div class="card" id="planCard">
+        <div class="card-head"><h2 data-i18n="planTitle">🎯 ২০ দিনের সিলেবাস প্ল্যান</h2><button class="link-btn" type="button" id="btnPlanRestart" data-i18n="planStartToday">আজ থেকে শুরু করুন</button></div>
+        <div id="planStats"></div>
+        <div id="planDays" class="plan-days"></div>
       </div>
 
       <div class="card">
@@ -243,11 +249,18 @@
           <div class="card-head"><h2 data-i18n="manualLogTitle">ম্যানুয়াল পড়ার সময় লিখুন</h2></div>
           <form id="manualForm" class="form-grid">
             <label class="field"><span data-i18n="subjectField">বিষয়</span><select id="m_subject"></select></label>
-            <label class="field"><span data-i18n="minutesField">মিনিট</span><input id="m_minutes" type="number" min="1" max="1440" value="30" required /></label>
+            <label class="field"><span data-i18n="manualTopicField">টপিক</span><select id="m_topic"></select></label>
+            <label class="field"><span data-i18n="logStartField">শুরু (ঐচ্ছিক)</span><input id="m_start" type="time" /></label>
+            <label class="field"><span data-i18n="logEndField">শেষ (ঐচ্ছিক)</span><input id="m_end" type="time" /></label>
+            <label class="field"><span data-i18n="minutesField">মিনিট</span><input id="m_minutes" type="number" min="1" max="1440" placeholder="30" /></label>
             <label class="field"><span data-i18n="dateField">তারিখ</span><input id="m_date" type="date" required /></label>
             <label class="field grow"><span data-i18n="notesField">নোট (ঐচ্ছিক)</span><input id="m_note" placeholder="যেমন: বইয়ের উদাহরণ সমাধান" /></label>
             <button class="btn primary" type="submit">➕ <span data-i18n="logEntry">লগ যোগ করুন</span></button>
           </form>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="topicTimeTitle">আজকের টপিক অনুযায়ী সময়</h2></div>
+          <div id="topicTimeToday"></div>
         </div>
         <div class="card">
           <div class="card-head"><h2 data-i18n="recentLogsTitle">সাম্প্রতিক লগ</h2></div>
@@ -462,6 +475,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="./app.js?v=9"></script>
+  <script src="./app.js?v=10"></script>
 </body>
 </html>

@@ -46,7 +46,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS topics (id TEXT PRIMARY KEY, subject_id TEXT, chapter_name TEXT, title TEXT, status TEXT, revision_count INTEGER, notes TEXT, created_at INTEGER)",
   "CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, title TEXT, subject_id TEXT, topic_id TEXT, priority TEXT, status TEXT, planned_minutes INTEGER, scheduled_date TEXT, deadline_date TEXT, created_at INTEGER)",
   "CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, subject_id TEXT, topic_id TEXT, mode TEXT, duration_seconds INTEGER, date_key TEXT, status TEXT, created_at INTEGER)",
-  "CREATE TABLE IF NOT EXISTS manual_logs (id TEXT PRIMARY KEY, subject_id TEXT, topic_id TEXT, duration_minutes INTEGER, date_key TEXT, source_label TEXT, note TEXT, created_at INTEGER)",
+  "CREATE TABLE IF NOT EXISTS manual_logs (id TEXT PRIMARY KEY, subject_id TEXT, topic_id TEXT, duration_minutes INTEGER, date_key TEXT, source_label TEXT, note TEXT, start_time TEXT, end_time TEXT, created_at INTEGER)",
   "CREATE TABLE IF NOT EXISTS exams (id TEXT PRIMARY KEY, name TEXT, category TEXT, exam_date TEXT, target_score REAL, notes TEXT, created_at INTEGER)",
   "CREATE TABLE IF NOT EXISTS mocks (id TEXT PRIMARY KEY, exam_id TEXT, subject_id TEXT, title TEXT, date_key TEXT, total_marks REAL, obtained_marks REAL, total_questions INTEGER, correct_count INTEGER, wrong_count INTEGER, mistake_notes TEXT, created_at INTEGER)",
   "CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, date_key TEXT UNIQUE, mood_rating INTEGER, goal_met INTEGER, completed_chapter_note TEXT, pending_summary TEXT, tomorrow_top_goal TEXT, created_at INTEGER)",
@@ -55,7 +55,13 @@ const SCHEMA = [
 let schemaPromise = null;
 function ensureSchema(env) {
   if (!schemaPromise) {
-    schemaPromise = env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s))).catch((e) => { schemaPromise = null; throw e; });
+    schemaPromise = (async () => {
+      await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
+      // Add start/end time columns to pre-existing manual_logs tables.
+      for (const col of ["start_time", "end_time"]) {
+        try { await env.DB.prepare("ALTER TABLE manual_logs ADD COLUMN " + col + " TEXT").run(); } catch (e) {}
+      }
+    })().catch((e) => { schemaPromise = null; throw e; });
   }
   return schemaPromise;
 }
@@ -88,7 +94,7 @@ async function getState(env) {
     topics: (res[2].results || []).map((r) => ({ id: r.id, subjectId: r.subject_id || "", chapterName: r.chapter_name || "", title: r.title || "", status: r.status || "NOT_STARTED", revisionCount: num0(r.revision_count), notes: r.notes || "", createdAtMillis: num0(r.created_at) })),
     tasks: (res[3].results || []).map((r) => ({ id: r.id, title: r.title || "", subjectId: r.subject_id || "", topicId: r.topic_id || "", priority: r.priority || "MEDIUM", status: r.status || "PENDING", plannedMinutes: num0(r.planned_minutes), scheduledDate: r.scheduled_date || "", deadlineDate: r.deadline_date || "", createdAtMillis: num0(r.created_at) })),
     sessions: (res[4].results || []).map((r) => ({ id: r.id, subjectId: r.subject_id || "", topicId: r.topic_id || "", mode: r.mode || "STOPWATCH", durationSeconds: num0(r.duration_seconds), dateKey: r.date_key || "", status: r.status || "COMPLETED", createdAtMillis: num0(r.created_at) })),
-    manual: (res[5].results || []).map((r) => ({ id: r.id, subjectId: r.subject_id || "", topicId: r.topic_id || "", durationMinutes: num0(r.duration_minutes), dateKey: r.date_key || "", sourceLabel: r.source_label || "Self Study", note: r.note || "", createdAtMillis: num0(r.created_at) })),
+    manual: (res[5].results || []).map((r) => ({ id: r.id, subjectId: r.subject_id || "", topicId: r.topic_id || "", durationMinutes: num0(r.duration_minutes), dateKey: r.date_key || "", sourceLabel: r.source_label || "Self Study", note: r.note || "", startTime: r.start_time || "", endTime: r.end_time || "", createdAtMillis: num0(r.created_at) })),
     exams: (res[6].results || []).map((r) => ({ id: r.id, name: r.name || "", category: r.category || "OTHER", examDate: r.exam_date || "", targetScore: num0(r.target_score), notes: r.notes || "", createdAtMillis: num0(r.created_at) })),
     mocks: (res[7].results || []).map((r) => ({ id: r.id, examId: r.exam_id || "", subjectId: r.subject_id || "", title: r.title || "", dateKey: r.date_key || "", totalMarks: num0(r.total_marks), obtainedMarks: num0(r.obtained_marks), totalQuestions: num0(r.total_questions), correctCount: num0(r.correct_count), wrongCount: num0(r.wrong_count), mistakeNotes: r.mistake_notes || "", createdAtMillis: num0(r.created_at) })),
     reviews: (res[8].results || []).map((r) => ({ id: r.id, dateKey: r.date_key || "", moodRating: num0(r.mood_rating), goalMet: !!r.goal_met, completedChapterNote: r.completed_chapter_note || "", pendingSummary: r.pending_summary || "", tomorrowTopGoal: r.tomorrow_top_goal || "", createdAtMillis: num0(r.created_at) })),
@@ -134,7 +140,7 @@ async function putState(env, state) {
   (state.topics || []).forEach((t) => stmts.push(env.DB.prepare("INSERT INTO topics (id, subject_id, chapter_name, title, status, revision_count, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(t.id, t.subjectId || "", t.chapterName || "", t.title || "", t.status || "NOT_STARTED", num0(t.revisionCount), t.notes || "", num0(t.createdAtMillis))));
   (state.tasks || []).forEach((t) => stmts.push(env.DB.prepare("INSERT INTO tasks (id, title, subject_id, topic_id, priority, status, planned_minutes, scheduled_date, deadline_date, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(t.id, t.title || "", t.subjectId || "", t.topicId || "", t.priority || "MEDIUM", t.status || "PENDING", num0(t.plannedMinutes), t.scheduledDate || "", t.deadlineDate || "", num0(t.createdAtMillis))));
   (state.sessions || []).forEach((s) => stmts.push(env.DB.prepare("INSERT INTO sessions (id, subject_id, topic_id, mode, duration_seconds, date_key, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(s.id, s.subjectId || "", s.topicId || "", s.mode || "STOPWATCH", num0(s.durationSeconds), s.dateKey || "", s.status || "COMPLETED", num0(s.createdAtMillis))));
-  (state.manual || []).forEach((m) => stmts.push(env.DB.prepare("INSERT INTO manual_logs (id, subject_id, topic_id, duration_minutes, date_key, source_label, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(m.id, m.subjectId || "", m.topicId || "", num0(m.durationMinutes), m.dateKey || "", m.sourceLabel || "Self Study", m.note || "", num0(m.createdAtMillis))));
+  (state.manual || []).forEach((m) => stmts.push(env.DB.prepare("INSERT INTO manual_logs (id, subject_id, topic_id, duration_minutes, date_key, source_label, note, start_time, end_time, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(m.id, m.subjectId || "", m.topicId || "", num0(m.durationMinutes), m.dateKey || "", m.sourceLabel || "Self Study", m.note || "", m.startTime || "", m.endTime || "", num0(m.createdAtMillis))));
   (state.exams || []).forEach((e) => stmts.push(env.DB.prepare("INSERT INTO exams (id, name, category, exam_date, target_score, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(e.id, e.name || "", e.category || "OTHER", e.examDate || "", num0(e.targetScore), e.notes || "", num0(e.createdAtMillis))));
   (state.mocks || []).forEach((m) => stmts.push(env.DB.prepare("INSERT INTO mocks (id, exam_id, subject_id, title, date_key, total_marks, obtained_marks, total_questions, correct_count, wrong_count, mistake_notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(m.id, m.examId || "", m.subjectId || "", m.title || "", m.dateKey || "", num0(m.totalMarks), num0(m.obtainedMarks), num0(m.totalQuestions), num0(m.correctCount), num0(m.wrongCount), m.mistakeNotes || "", num0(m.createdAtMillis))));
   (state.reviews || []).forEach((r) => stmts.push(env.DB.prepare("INSERT INTO reviews (id, date_key, mood_rating, goal_met, completed_chapter_note, pending_summary, tomorrow_top_goal, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(r.id, r.dateKey || "", num0(r.moodRating), r.goalMet ? 1 : 0, r.completedChapterNote || "", r.pendingSummary || "", r.tomorrowTopGoal || "", num0(r.createdAtMillis))));

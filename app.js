@@ -25,7 +25,7 @@ const I18N = {
     cloudApiSaved: "API ঠিকানা সেভ হয়েছে",
     routineAddTask: "আজকের টাস্ক বানান", routineSearchPh: "রুটিনে খুঁজুন… (যেমন: ভেক্টর, P-05)", routineLast7: "শেষ ৭ দিনে রুটিন লেসন সম্পন্ন",
     printRoutine: "প্রিন্ট", cloudLoginTitle: "☁️ ক্লাউডে লগইন করুন",
-    cloudLoginSheetDesc: "আপনার পাসওয়ার্ড দিন — ডেটা Cloudflare `monthly` ডাটাবেসে সিঙ্ক হবে। চাইলে পরে করি বাটনেও চলা যাবে।", cloudSkip: "পরে করি", clockTitle: "ফ্লিপ ক্লক", clockHint: "F11 চাপলে ফুল-স্ক্রিন · Esc চাপলে বন্ধ · স্ক্রিন স্লিপ হবে না", clockStatsTasks: "আজ বাকি টাস্ক: {n}টি", clockStatsRoutine: "আজকের রুটিন সম্পন্ন: {n}টি",
+    cloudLoginSheetDesc: "আপনার পাসওয়ার্ড দিন — ডেটা Cloudflare `monthly` ডাটাবেসে সিঙ্ক হবে। চাইলে পরে করি বাটনেও চলা যাবে।", cloudSkip: "পরে করি", planTitle: "🎯 ২০ দিনের সিলেবাস প্ল্যান", planDay: "দিন {n}", planDayOf: "প্ল্যানের দিন {n}", planToday: "আজ", planDoneBadge: "✓ সম্পন্ন", planStartToday: "আজ থেকে শুরু করুন", planRestarted: "প্ল্যান আজ থেকে শুরু হয়েছে ✓", planRestartConfirm: "প্ল্যানটি আজ থেকে নতুন করে শুরু করতে চান? আগের ✓ গুলো থেকে যাবে।", planRemaining: "{n}টি লেসন বাকি", planAvg: "গড়ে প্রতিদিন {n}টি করে শেষ", planNeed: "শেষ করতে প্রতিদিন {n}টি করে লাগবে", planFinished: "🎉 ২০ দিনের প্ল্যান সম্পন্ন! সব লেসন শেষ", logStartField: "শুরু (ঐচ্ছিক)", logEndField: "শেষ (ঐচ্ছিক)", manualTopicField: "টপিক", topicTimeTitle: "আজকের টপিক অনুযায়ী সময়", topicTimeEmpty: "আজ এখনো কোনো টপিক লগ হয়নি — টাইমার বা ম্যানুয়াল লগে টপিক সিলেক্ট করুন", clockTitle: "ফ্লিপ ক্লক", clockHint: "F11 চাপলে ফুল-স্ক্রিন · Esc চাপলে বন্ধ · স্ক্রিন স্লিপ হবে না", clockStatsTasks: "আজ বাকি টাস্ক: {n}টি", clockStatsRoutine: "আজকের রুটিন সম্পন্ন: {n}টি",
     heroSub: "আজকের লক্ষ্য পূরণে এগিয়ে যান এক ধাপ করে", startFocusCta: "ফোকাস শুরু করুন",
     readinessLabel: "প্রস্তুতি স্কোর", readinessBreakdownTitle: "স্কোরের বিভাজন",
     todayOverview: "আজকের পড়া", tasksDoneLabel: "আজকের টাস্ক", weeklyTotalLabel: "এই সপ্তাহের মোট",
@@ -101,7 +101,7 @@ const I18N = {
     deleteSubjectConfirm: "\"{s}\" বিষয়টি মুছলে এর সব টপিক, টাস্ক ও লগও মুছে যাবে। নিশ্চিত?",
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
-    versionFooter: "Admission Tracker Web v9 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    versionFooter: "Admission Tracker Web v10 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
@@ -120,7 +120,7 @@ const I18N = {
     cloudApiSaved: "API URL saved",
     routineAddTask: "Add today's task", routineSearchPh: "Search routine… (e.g. vector, P-05)", routineLast7: "Routine lessons done (last 7 days)",
     printRoutine: "Print", cloudLoginTitle: "☁️ Log in to cloud",
-    cloudLoginSheetDesc: "Enter your password — your data will sync to the Cloudflare `monthly` database. You can also continue offline and log in later.", cloudSkip: "Later", clockTitle: "Flip Clock", clockHint: "Press F11 for fullscreen · Esc to close · screen stays awake", clockStatsTasks: "Tasks left today: {n}", clockStatsRoutine: "Routine lessons done today: {n}",
+    cloudLoginSheetDesc: "Enter your password — your data will sync to the Cloudflare `monthly` database. You can also continue offline and log in later.", cloudSkip: "Later", planTitle: "🎯 20-Day Syllabus Plan", planDay: "Day {n}", planDayOf: "Plan day {n}", planToday: "Today", planDoneBadge: "✓ Done", planStartToday: "Restart from today", planRestarted: "Plan restarted from today ✓", planRestartConfirm: "Restart the plan from today? Your ✓ marks stay.", planRemaining: "{n} lessons left", planAvg: "Avg {n}/day done", planNeed: "Need {n}/day to finish on time", planFinished: "🎉 20-day plan complete!", logStartField: "Start (optional)", logEndField: "End (optional)", manualTopicField: "Topic", topicTimeTitle: "Time by topic today", topicTimeEmpty: "No topic logged today yet — pick a topic in the timer/manual log", clockTitle: "Flip Clock", clockHint: "Press F11 for fullscreen · Esc to close · screen stays awake", clockStatsTasks: "Tasks left today: {n}", clockStatsRoutine: "Routine lessons done today: {n}",
     heroSub: "Hit today's target, one step at a time", startFocusCta: "Start Focusing",
     readinessLabel: "Readiness", readinessBreakdownTitle: "Score breakdown",
     todayOverview: "Studied today", tasksDoneLabel: "Today's tasks", weeklyTotalLabel: "This week total",
@@ -196,7 +196,7 @@ const I18N = {
     deleteSubjectConfirm: "Deleting \"{s}\" also deletes its topics, tasks and logs. Sure?",
     allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
     focusDoneNext: "Focus done! {n}-minute break running 🍵",
-    versionFooter: "Admission Tracker Web v9 · Data stays in this browser",
+    versionFooter: "Admission Tracker Web v10 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -212,6 +212,7 @@ function num(v) {
   const s = String(v);
   return isBn() ? s.replace(/[0-9]/g, (c) => BN_DIGITS[Number(c)]) : s;
 }
+function fmtClockHM(ms) { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
 function fmtMin(min) {
   min = Math.round(Number(min) || 0);
   const h = Math.floor(min / 60), m = min % 60;
@@ -385,7 +386,7 @@ async function cloudPull() {
       save();
       cloudApplying = false;
       meta.updatedAt = cloudAt; meta.localUpdatedAt = cloudAt; saveCloudMeta(meta);
-      if (ensureExamSchedule()) save();
+      { const __ep = ensurePlanStart(), __ee = ensureExamSchedule(); if (__ep || __ee) save(); }
       M = computeMetrics();
       renderAll();
       return { hasState: true, applied: true };
@@ -436,7 +437,7 @@ function maybePromptCloudLogin() {
         closeSheet();
         const r = await cloudPull();
         if (!r.hasState) await cloudPushNow();
-        if (ensureExamSchedule()) save();
+        { const __ep = ensurePlanStart(), __ee = ensureExamSchedule(); if (__ep || __ee) save(); }
         renderAll();
         toast(t("cloudLoginOk"));
       } catch (err) { toast(t("cloudLoginBad")); }
@@ -659,6 +660,7 @@ function fillAllSelects() {
   fillSubjectSelect($("#t_subject")); fillSubjectSelect($("#top_subject"));
   fillSubjectSelect($("#timerSubject")); fillSubjectSelect($("#m_subject"));
   fillTopicSelect();
+  fillManualTopics();
 }
 function fillTopicSelect() {
   const subj = $("#timerSubject"), top = $("#timerTopic");
@@ -772,7 +774,7 @@ function renderRoutine() {
   if (hp) {
     hp.textContent = num(st.pct) + "%";
     $("#routineHomeBar").style.width = st.pct + "%";
-    $("#routineHomeText").textContent = t("routineHomeText", { d: num(st.done), t: num(st.total), n: num(st.today) });
+    $("#routineHomeText").textContent = t("routineHomeText", { d: num(st.done), t: num(st.total), n: num(st.today) }) + planHomeSuffix();
     $("#routineNextText").innerHTML = st.next
       ? `${esc(t("routineNext"))}: <b>${esc(st.next.code)} ${esc(st.next.partLabel)}</b> — ${esc(st.next.topic)}`
       : esc(t("routineAllDone"));
@@ -975,6 +977,7 @@ function saveSession(auto) {
     topicId: timer.topicId || "", mode: timer.mode, durationSeconds: secs,
     dateKey: todayKey(), status: complete ? "COMPLETED" : "INCOMPLETE", createdAtMillis: Date.now(),
   });
+  if (timer.topicId) { const _tp = S.topics.find((x) => x.id === timer.topicId); if (_tp && _tp.status === "NOT_STARTED") _tp.status = "IN_PROGRESS"; }
   save(); refreshMetrics();
   if (!auto || timer.mode !== "POMODORO") toast(t("savedSession"));
   return true;
@@ -999,15 +1002,15 @@ function timerSaveDiscard(saveIt) {
 }
 function renderRecentLogs() {
   const items = [];
-  S.sessions.forEach((s) => items.push({ kind: "session", id: s.id, subjectId: s.subjectId, topicId: s.topicId, dateKey: s.dateKey, minutes: (s.durationSeconds || 0) / 60, label: s.mode, createdAtMillis: s.createdAtMillis, status: s.status }));
-  S.manual.forEach((m) => items.push({ kind: "manual", id: m.id, subjectId: m.subjectId, topicId: m.topicId, dateKey: m.dateKey, minutes: m.durationMinutes || 0, label: m.note || m.sourceLabel || "", createdAtMillis: m.createdAtMillis, status: "" }));
+  S.sessions.forEach((s) => items.push({ kind: "session", id: s.id, subjectId: s.subjectId, topicId: s.topicId, dateKey: s.dateKey, minutes: (s.durationSeconds || 0) / 60, label: s.mode, createdAtMillis: s.createdAtMillis, status: s.status, range: (s.durationSeconds ? fmtClockHM(s.createdAtMillis - s.durationSeconds * 1000) + "–" + fmtClockHM(s.createdAtMillis) : "") }));
+  S.manual.forEach((m) => items.push({ kind: "manual", id: m.id, subjectId: m.subjectId, topicId: m.topicId, dateKey: m.dateKey, minutes: m.durationMinutes || 0, label: m.note || m.sourceLabel || "", createdAtMillis: m.createdAtMillis, status: "", range: (m.startTime && m.endTime) ? m.startTime + "–" + m.endTime : "" }));
   items.sort((a, b) => b.createdAtMillis - a.createdAtMillis);
   const top = items.slice(0, 10);
   $("#recentLogs").innerHTML = top.length ? top.map((it) => {
     const sub = subjectById(it.subjectId), top2 = topicById(it.topicId);
     return `<div class="row-item"><span class="pill ${it.kind === "session" ? "prog" : ""}">${it.kind === "session" ? esc(t("sourceTimer")) : esc(t("sourceManual"))}</span>
       <div class="row-main"><div class="row-title">${esc(sub ? subjectName(sub) : "—")}${top2 ? " · " + esc(top2.title) : ""}</div>
-      <div class="row-sub">${esc(it.dateKey === todayKey() ? t("todayWord") : it.dateKey)} · ${esc(fmtMin(it.minutes))}${it.label && it.kind === "manual" ? " · " + esc(it.label) : ""}${it.status === "INCOMPLETE" ? " · " + esc(t("taskPending")) : ""}</div></div>
+      <div class="row-sub">${esc(it.dateKey === todayKey() ? t("todayWord") : it.dateKey)} · ${esc(fmtMin(it.minutes))}${it.range ? " · 🕐 " + esc(it.range) : ""}${it.label && it.kind === "manual" ? " · " + esc(it.label) : ""}${it.status === "INCOMPLETE" ? " · " + esc(t("taskPending")) : ""}</div></div>
       <div class="row-actions"><button class="mini-btn del" type="button" data-action="log-delete" data-kind="${it.kind}" data-id="${esc(it.id)}">🗑️</button></div></div>`;
   }).join("") : `<p class="empty">${esc(t("noLogsYet"))}</p>`;
 }
@@ -1208,12 +1211,90 @@ function renderProfile() {
   }
 }
 
+/* ---------------- 20-day plan + topic time ---------------- */
+function ensurePlanStart() {
+  if (!S.profile) S.profile = {};
+  if (!S.profile.planStart) { S.profile.planStart = todayKey(); return true; }
+  return false;
+}
+function planLessonsForDay(d) {
+  const out = [];
+  ROUTINE_SUBJECTS.forEach((sb) => {
+    const ls = ROUTINE_LESSONS.filter((l) => l.subjectId === sb.id);
+    if (ls[d - 1]) out.push(ls[d - 1]);
+  });
+  return out;
+}
+function planInfo() {
+  const start = (S.profile && S.profile.planStart) || todayKey();
+  const dayNum = daysBetween(start, todayKey()) + 1;
+  const done = ROUTINE_LESSONS.filter((l) => S.routine && S.routine[l.id]).length;
+  const elapsed = Math.max(1, Math.min(20, dayNum));
+  const daysLeft = Math.max(0, 21 - Math.max(1, dayNum));
+  const remaining = ROUTINE_LESSONS.length - done;
+  const todayLessons = dayNum >= 1 && dayNum <= 20 ? planLessonsForDay(dayNum) : [];
+  const todayDone = todayLessons.filter((l) => S.routine && S.routine[l.id]).length;
+  return { start, dayNum, done, remaining, elapsed, daysLeft, todayLessons, todayDone, avg: done / elapsed, need: daysLeft > 0 ? Math.ceil(remaining / daysLeft) : remaining };
+}
+function planHomeSuffix() {
+  const pi = planInfo();
+  if (pi.dayNum < 1 || pi.dayNum > 20) return "";
+  return " · " + t("planDay", { n: num(pi.dayNum) }) + " " + num(pi.todayDone) + "/" + num(pi.todayLessons.length);
+}
+function renderPlan() {
+  const wrap = $("#planDays"), stats = $("#planStats");
+  if (!wrap || !stats) return;
+  const pi = planInfo();
+  const pct = ROUTINE_LESSONS.length ? Math.round((pi.done / ROUTINE_LESSONS.length) * 100) : 0;
+  stats.innerHTML = `<div class="plan-bar"><div class="plan-bar-fill" style="width:${pct}%"></div></div>
+    <p class="plan-stats-line"><b>${esc(num(pi.done))}/${esc(num(ROUTINE_LESSONS.length))}</b> · ${esc(t("planRemaining", { n: num(pi.remaining) }))} · ${esc(t("planAvg", { n: num(Math.round(pi.avg * 10) / 10) }))} · ${esc(t("planNeed", { n: num(pi.need) }))}</p>
+    ${pi.remaining === 0 ? `<p class="plan-finished">${esc(t("planFinished"))}</p>` : ""}`;
+  let html = "";
+  for (let d = 1; d <= 20; d++) {
+    const dayKey = addDaysKey(pi.start, d - 1);
+    const lessons = planLessonsForDay(d);
+    const doneN = lessons.filter((l) => S.routine && S.routine[l.id]).length;
+    const isToday = d === pi.dayNum;
+    const cls = isToday ? " today" : (d < pi.dayNum ? " past" : "");
+    const badge = isToday ? `<span class="pill prog">${esc(t("planToday"))}</span>` : (lessons.length && doneN === lessons.length ? `<span class="pill done">${esc(t("planDoneBadge"))}</span>` : "");
+    html += `<div class="plan-day${cls}">
+      <div class="plan-day-head"><b>${esc(t("planDay", { n: num(d) }))}</b><span class="muted small">${esc(dateLong(dayKey))}</span>${badge}<span class="pill">${esc(num(doneN))}/${esc(num(lessons.length))}</span></div>
+      ${lessons.map((l) => { const sub = routineSubject(l.subjectId); const dn = !!(S.routine && S.routine[l.id]); return `<div class="plan-row"><button type="button" class="rt-check sm${dn ? " on" : ""}" data-action="routine-toggle" data-id="${esc(l.id)}" aria-label="${esc(l.code)}">${dn ? "✓" : ""}</button><div class="plan-row-main"><b><span class="dot" style="display:inline-block;background:${esc(sub.color)}"></span> ${esc(l.code)} · ${esc(l.partLabel)}</b> <span class="muted">— ${esc(routineSubjectName(sub))}: ${esc(l.topic)}</span></div><button type="button" class="mini-btn" data-action="routine-task" data-id="${esc(l.id)}" title="${esc(t("routineAddTask"))}">＋</button></div>`; }).join("")}
+    </div>`;
+  }
+  wrap.innerHTML = html;
+}
+function renderTopicTimeToday() {
+  const el = $("#topicTimeToday"); if (!el) return;
+  const tk = todayKey();
+  const map = {};
+  const add = (topicId, subjectId, mins) => { const k = topicId || ("sub:" + (subjectId || "")); map[k] = map[k] || { topicId: topicId || "", subjectId: subjectId || "", mins: 0 }; map[k].mins += mins || 0; };
+  S.sessions.forEach((x) => { if (x.dateKey === tk) add(x.topicId, x.subjectId, (x.durationSeconds || 0) / 60); });
+  S.manual.forEach((x) => { if (x.dateKey === tk) add(x.topicId, x.subjectId, x.durationMinutes || 0); });
+  const rows = Object.values(map).filter((r) => r.mins > 0.5).sort((a, b) => b.mins - a.mins);
+  if (!rows.length) { el.innerHTML = `<p class="empty">${esc(t("topicTimeEmpty"))}</p>`; return; }
+  el.innerHTML = rows.map((r) => {
+    const tp = r.topicId ? topicById(r.topicId) : null;
+    const sub = subjectById(r.subjectId) || (tp ? subjectById(tp.subjectId) : null);
+    const title = tp ? tp.title : (sub ? subjectName(sub) : "—");
+    return `<div class="row-item"><span class="dot" style="background:${esc(sub ? sub.colorHex : "#94a3b8")}"></span><div class="row-main"><div class="row-title">${esc(title)}</div>${sub && tp ? `<div class="row-sub">${esc(subjectName(sub))}</div>` : ""}</div><span class="pill">${esc(fmtMin(r.mins))}</span></div>`;
+  }).join("");
+}
+function fillManualTopics() {
+  const sel = $("#m_topic"); if (!sel) return;
+  const subjId = $("#m_subject") ? $("#m_subject").value : "";
+  const cur = sel.value;
+  const list = subjId ? S.topics.filter((x) => x.subjectId === subjId) : S.topics.slice();
+  sel.innerHTML = `<option value="">${esc(t("selectTopicOptional"))}</option>` + list.map((x) => `<option value="${esc(x.id)}">${esc(x.title)}</option>`).join("");
+  if (list.some((x) => x.id === cur)) sel.value = cur;
+}
+
 /* ---------------- render all ---------------- */
 function refreshMetrics() { M = computeMetrics(); }
 function renderAll() {
   refreshMetrics();
   applyI18n(); fillAllSelects();
-  renderDashboard(); renderTasks(); renderSyllabus(); renderRoutine(); renderReports(); renderProfile(); renderRecentLogs();
+  renderDashboard(); renderTasks(); renderSyllabus(); renderRoutine(); renderReports(); renderProfile(); renderRecentLogs(); renderTopicTimeToday(); renderPlan();
   updateTimerUI();
 }
 function showView(name) {
@@ -1262,7 +1343,7 @@ function buildCsv() {
     lines.push(`Timer,${s.dateKey},"${(subMap[s.subjectId] || s.subjectId || "").replace(/"/g, "'")}",${Math.round((s.durationSeconds || 0) / 60)},"${s.mode}/${s.status}",""`);
   });
   S.manual.slice().sort((a, b) => b.dateKey.localeCompare(a.dateKey)).forEach((m) => {
-    lines.push(`Manual,${m.dateKey},"${(subMap[m.subjectId] || m.subjectId || "").replace(/"/g, "'")}",${m.durationMinutes || 0},"${(m.sourceLabel || "").replace(/"/g, "'")}","${(m.note || "").replace(/"/g, "'")}"`);
+    lines.push(`Manual,${m.dateKey},"${(subMap[m.subjectId] || m.subjectId || "").replace(/"/g, "'")}",${m.durationMinutes || 0},"${(m.sourceLabel || "").replace(/"/g, "'")}","${(((m.startTime && m.endTime) ? "🕐" + m.startTime + "-" + m.endTime + " " : "") + (m.note || "")).replace(/"/g, "'")}"`);
   });
   if (S.mocks.length) {
     lines.push("", "MockTest,Date,Title,ObtainedMarks,TotalMarks,AccuracyPercent,Mistakes");
@@ -1444,6 +1525,13 @@ function bindEvents() {
   if (rSearch) rSearch.addEventListener("input", (e) => { routineQuery = e.target.value.trim().toLowerCase(); renderRoutine(); });
   const bp = $("#btnRoutinePrint");
   if (bp) bp.addEventListener("click", () => { try { window.print(); } catch (err) {} });
+  const bpr = $("#btnPlanRestart");
+  if (bpr) bpr.addEventListener("click", async () => {
+    if (await openConfirm(t("planRestartConfirm"))) {
+      S.profile.planStart = todayKey(); save(); renderAll(); toast(t("planRestarted"));
+    }
+  });
+  const _ms = $("#m_subject"); if (_ms) _ms.addEventListener("change", fillManualTopics);
   const bclk = $("#btnClock"); if (bclk) bclk.addEventListener("click", openClock);
   const bxc = $("#btnClockClose"); if (bxc) bxc.addEventListener("click", closeClock);
   const bfs = $("#btnClockFs"); if (bfs) bfs.addEventListener("click", () => {
@@ -1519,7 +1607,12 @@ function bindEvents() {
       else if (act === "routine-toggle") {
         if (!S.routine || typeof S.routine !== "object") S.routine = {};
         if (S.routine[id]) { delete S.routine[id]; save(); renderAll(); }
-        else { S.routine[id] = { dateKey: todayKey() }; save(); renderAll(); toast(t("routineMarked")); }
+        else {
+          S.routine[id] = { dateKey: todayKey() };
+          const _l = ROUTINE_LESSONS.find((x) => x.id === id);
+          if (_l) { const _code = _l.code + " " + _l.partLabel; S.tasks.forEach((x) => { if (x.status === "PENDING" && String(x.title || "").startsWith(_code)) x.status = "COMPLETED"; }); }
+          save(); renderAll(); toast(t("routineMarked"));
+        }
       }
             else if (act === "task-edit") openTaskEditSheet(id);
       else if (act === "topic-edit") openTopicEditSheet(id);
@@ -1595,8 +1688,14 @@ function bindEvents() {
   // manual form
   $("#manualForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const mins = Math.max(1, Number($("#m_minutes").value) || 0); if (!mins) return;
-    S.manual.push({ id: uid("man"), subjectId: $("#m_subject").value || "", topicId: "", durationMinutes: mins, dateKey: $("#m_date").value || todayKey(), sourceLabel: "Self Study", note: $("#m_note").value.trim(), createdAtMillis: Date.now() });
+    const _st = $("#m_start") ? $("#m_start").value : "";
+    const _en = $("#m_end") ? $("#m_end").value : "";
+    let mins = Math.max(0, Number($("#m_minutes").value) || 0);
+    if (!mins && _st && _en) { const _p = _st.split(":"), _q = _en.split(":"); mins = ((+_q[0]) * 60 + (+_q[1])) - ((+_p[0]) * 60 + (+_p[1])); }
+    if (!(mins > 0)) return;
+    const _topId = $("#m_topic") ? $("#m_topic").value || "" : "";
+    S.manual.push({ id: uid("man"), subjectId: $("#m_subject").value || "", topicId: _topId, durationMinutes: mins, dateKey: $("#m_date").value || todayKey(), sourceLabel: "Self Study", note: $("#m_note").value.trim(), startTime: _st || "", endTime: _en || "", createdAtMillis: Date.now() });
+    if (_topId) { const _tp = S.topics.find((x) => x.id === _topId); if (_tp && _tp.status === "NOT_STARTED") _tp.status = "IN_PROGRESS"; }
     $("#m_note").value = ""; save(); renderAll(); toast(t("savedManual"));
   });
   // reports: add buttons open sheets
@@ -1701,7 +1800,7 @@ function bindEvents() {
       $("#cl_pass").value = "";
       const r = await cloudPull();
       if (!r.hasState) await cloudPushNow();
-      if (ensureExamSchedule()) save();
+      { const __ep = ensurePlanStart(), __ee = ensureExamSchedule(); if (__ep || __ee) save(); }
       renderAll();
       toast(t("cloudLoginOk"));
     } catch (e) { toast(t("cloudLoginBad")); renderProfile(); }
@@ -1738,7 +1837,7 @@ function bindEvents() {
 (function init() {
   S = load() || seedState();
   if (!load()) save();
-  if (ensureExamSchedule()) save();
+  { const __ep = ensurePlanStart(), __ee = ensureExamSchedule(); if (__ep || __ee) save(); }
   M = computeMetrics();
   const tk = todayKey();
   $("#t_date").value = tk; $("#m_date").value = tk;
