@@ -32,8 +32,13 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE TABLE IF NOT EXISTS manual_logs (
   id TEXT PRIMARY KEY, subject_id TEXT, topic_id TEXT,
   duration_minutes INTEGER, date_key TEXT, source_label TEXT, note TEXT,
-  created_at INTEGER
+  start_time TEXT, end_time TEXT, created_at INTEGER
 );
+
+-- For databases created before start/end times existed (run once; the
+-- Worker also adds these columns automatically on first sync):
+-- ALTER TABLE manual_logs ADD COLUMN start_time TEXT;
+-- ALTER TABLE manual_logs ADD COLUMN end_time TEXT;
 
 CREATE TABLE IF NOT EXISTS exams (
   id TEXT PRIMARY KEY, name TEXT, category TEXT, exam_date TEXT,

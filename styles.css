@@ -394,3 +394,18 @@ h1, h2, h3 { margin: 0; }
 .clock-stats { font-size: clamp(13px, 2.2vmin, 18px); color: #94a3b8; text-align: center; }
 .clock-hint { color: #64748b; font-size: 13px; margin-top: 4px; text-align: center; }
 @media print { #clockOverlay { display: none !important; } }
+
+/* ---------- 20-day plan + topic time ---------- */
+.plan-days { display: grid; gap: 12px; margin-top: 14px; }
+.plan-day { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.plan-day.today { border: 2px solid var(--accent-solid); }
+.plan-day.past { opacity: .72; }
+.plan-day-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.plan-day-head .pill:last-child { margin-left: auto; }
+.plan-row { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; }
+.plan-row-main { flex: 1; font-size: 14px; }
+.plan-bar { height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 10px; }
+.plan-bar-fill { height: 100%; background: linear-gradient(90deg, #059669, #10b981); border-radius: 999px; transition: width .4s ease; }
+.plan-stats-line { margin-top: 10px; font-size: 14px; }
+.plan-finished { margin-top: 8px; font-weight: 800; color: #059669; }
+@media (min-width: 1024px) { .plan-days { grid-template-columns: 1fr 1fr; } }
