@@ -101,7 +101,7 @@ const I18N = {
     deleteSubjectConfirm: "\"{s}\" বিষয়টি মুছলে এর সব টপিক, টাস্ক ও লগও মুছে যাবে। নিশ্চিত?",
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
-    versionFooter: "Admission Tracker Web v7 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    versionFooter: "Admission Tracker Web v8 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
@@ -196,7 +196,7 @@ const I18N = {
     deleteSubjectConfirm: "Deleting \"{s}\" also deletes its topics, tasks and logs. Sure?",
     allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
     focusDoneNext: "Focus done! {n}-minute break running 🍵",
-    versionFooter: "Admission Tracker Web v7 · Data stays in this browser",
+    versionFooter: "Admission Tracker Web v8 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -248,33 +248,52 @@ const TIMER_KEY = "admission_tracker_timer_v1";
 
 /* ---------------- admission exam schedule 2026-27 (user's chart + BUTEX) ---------------- */
 const EXAM_SCHEDULE = [
-  ["মেডিকেল-ডেন্টাল", "2026-12-18", "MEDICAL", "10:00 AM"],
-  ["জাবি(A)- বিজ্ঞান", "2027-01-01", "PUBLIC_UNI", "10:00 AM"],
-  ["কৃষি গুচ্ছ", "2027-01-02", "OTHER", "11:00 AM"],
-  ["KUET", "2027-01-08", "ENGINEERING", "9:30 AM"],
-  ["জাবি (১০-১১ জানুয়ারি)", "2027-01-10", "PUBLIC_UNI", "10:00 AM"],
-  ["SUST A", "2027-01-17", "PUBLIC_UNI", "3:00 PM"],
-  ["RUET", "2027-01-28", "ENGINEERING", "10:00 AM"],
+  // Verified against official circulars/portals on 2026-12-26.
+  ["মেডিকেল-ডেন্টাল", "2026-12-18", "MEDICAL", "10:00 AM – 11:15 AM"],
+  ["জাবি(A)- বিজ্ঞান", "2027-01-12", "PUBLIC_UNI", "সকাল ৯টা থেকে শিফটে · ছাত্রী ১২ জানু, ছাত্র ১৩ জানু"],
+  ["কৃষি গুচ্ছ", "2027-01-02", "OTHER", "11:00 AM – 12:00 PM"],
+  ["KUET", "2027-01-08", "ENGINEERING", "9:30 AM – 12:30 PM"],
+  ["জাবি D Unit (১০-১১ জানুয়ারি)", "2027-01-10", "PUBLIC_UNI", "সকাল ৯টা থেকে শিফটে"],
+  ["SUST A", "2027-01-17", "PUBLIC_UNI", "2:30 PM – 4:00 PM"],
+  ["CUET", "2027-01-23", "ENGINEERING", "সময় বিজ্ঞপ্তিতে জানাবে"],
+  ["RUET", "2027-01-28", "ENGINEERING", "9:30 AM – 12:00 PM"],
   ["বুটেক্স (BUTEX)", "2027-01-29", "PUBLIC_UNI", "10:00 AM – 12:00 PM"],
   ["চবি(A)- বিজ্ঞান", "2027-01-30", "PUBLIC_UNI", "10:30 AM"],
-  ["হাবিপ্রবি (২-৫ ফেব্রুয়ারি)", "2027-02-02", "PUBLIC_UNI", "10:00 AM"],
-  ["খুবি(A)- বিজ্ঞান", "2027-02-04", "PUBLIC_UNI", "10:00 AM"],
-  ["কৃষি(A)", "2027-02-05", "OTHER", "11:00 AM"],
-  ["রাবি(C)- বিজ্ঞান", "2027-02-13", "PUBLIC_UNI", "11:00 AM"],
-  ["গুচ্ছ(A)- বিজ্ঞান", "2027-03-27", "OTHER", "11:00 AM"],
+  ["BUET (বুয়েট)", "2027-02-01", "BUET", "9:00 AM – 12:00 PM"],
+  ["হাবিপ্রবি (২-৫ ফেব্রুয়ারি)", "2027-02-02", "PUBLIC_UNI", "শিফট অনুযায়ী (কার্ডে দেখুন)"],
+  ["খুবি(A)- বিজ্ঞান", "2027-02-04", "PUBLIC_UNI", "10:00 AM – 11:30 AM"],
+  ["রাবি(C)- বিজ্ঞান", "2027-02-13", "PUBLIC_UNI", "11:00 AM – 12:00 PM (শিফট ১)"],
+  ["গুচ্ছ(A)- বিজ্ঞান", "2027-03-27", "OTHER", "11:00 AM – 12:00 PM"],
 ];
+// Preset names from v1 that were renamed/removed in the v2 verification —
+// used by ensureExamSchedule() to clean old rows on existing installs.
+const OLD_PRESET_EXAM_NAMES = ["জাবি (১০-১১ জানুয়ারি)", "কৃষি(A)"];
 function ensureExamSchedule() {
-  if (!S || S.examScheduleV1) return false;
+  if (!S) return false;
   const norm = (x) => String(x || "").toLowerCase().replace(/\s+/g, " ").trim();
-  const have = new Set(S.exams.map((e) => norm(e.name)));
-  let added = false;
-  EXAM_SCHEDULE.forEach((x) => {
-    if (have.has(norm(x[0]))) return;
-    S.exams.push({ id: uid("exam"), name: x[0], category: x[2], examDate: x[1], targetScore: 80, notes: "⏰ " + x[3], createdAtMillis: Date.now() });
-    added = true;
-  });
-  S.examScheduleV1 = 1;
-  return added;
+  let changed = false;
+  const refreshing = !S.examScheduleV2;
+  if (refreshing) {
+    // v2 (verified 2026-12-26): drop preset rows (old + new names) and re-add
+    // corrected dates below; user-added exams are untouched.
+    const drop = new Set(EXAM_SCHEDULE.map((e) => norm(e[0])));
+    OLD_PRESET_EXAM_NAMES.forEach((n) => drop.add(norm(n)));
+    const kept = S.exams.filter((e) => !drop.has(norm(e.name)));
+    if (kept.length !== S.exams.length) changed = true;
+    S.exams = kept;
+    S.examScheduleV2 = 1;
+    changed = true;
+  }
+  if (refreshing || !S.examScheduleV1) {
+    const have = new Set(S.exams.map((e) => norm(e.name)));
+    EXAM_SCHEDULE.forEach((x) => {
+      if (have.has(norm(x[0]))) return;
+      S.exams.push({ id: uid("exam"), name: x[0], category: x[2], examDate: x[1], targetScore: 80, notes: "⏰ " + x[3], createdAtMillis: Date.now() });
+      changed = true;
+    });
+  }
+  if (!S.examScheduleV1) { S.examScheduleV1 = 1; changed = true; }
+  return changed;
 }
 function seedState() {
   // Clean start — no demo entries. The exam schedule (EXAM_SCHEDULE) is
@@ -289,7 +308,7 @@ function emptyState() {
   return {
     v: 1,
     profile: { displayName: "শিক্ষার্থী", targetExam: "BUET", dailyTargetMinutes: 360, language: "bn", themeMode: "dark" },
-    subjects: [], topics: [], tasks: [], sessions: [], manual: [], exams: [], mocks: [], reviews: [], routine: {}, examScheduleV1: 1,
+    subjects: [], topics: [], tasks: [], sessions: [], manual: [], exams: [], mocks: [], reviews: [], routine: {}, examScheduleV1: 1, examScheduleV2: 1,
   };
 }
 function save() {
@@ -311,6 +330,7 @@ function normalizeState(p) {
     routine: (p.routine && typeof p.routine === "object") ? p.routine : {},
   };
   if (p.examScheduleV1) out.examScheduleV1 = 1;
+  if (p.examScheduleV2) out.examScheduleV2 = 1;
   return out;
 }
 function load() {
