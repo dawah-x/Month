@@ -1,0 +1,204 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student profile and study preferences scoped to the authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Student display name." },
+        "targetExam": { "type": "string", "description": "Primary admission target, e.g., BUET." },
+        "dailyTargetMinutes": { "type": "integer", "description": "Daily study goal in minutes (30-960)." },
+        "language": { "type": "string", "enum": ["en", "bn"], "description": "UI language preference." },
+        "themeMode": { "type": "string", "enum": ["system", "dark", "light"], "description": "Theme preference." },
+        "reminderEnabled": { "type": "boolean", "description": "Whether daily reminders are enabled." },
+        "reminderHour": { "type": "integer", "description": "Reminder hour (0-23)." },
+        "reminderMinute": { "type": "integer", "description": "Reminder minute (0-59)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "targetExam", "dailyTargetMinutes", "language", "themeMode", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Academic subject tracked for admission prep.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "nameBn": { "type": "string" },
+        "colorHex": { "type": "string" },
+        "targetHoursWeekly": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "colorHex", "targetHoursWeekly", "createdAt", "updatedAt"]
+    },
+    "SyllabusTopic": {
+      "title": "SyllabusTopic",
+      "description": "Chapter topic progress within a subject.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "chapterName": { "type": "string" },
+        "title": { "type": "string" },
+        "status": { "type": "string", "enum": ["NOT_STARTED", "IN_PROGRESS", "COMPLETED", "REVISION_REQUIRED"] },
+        "revisionCount": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subjectId", "chapterName", "title", "status", "revisionCount", "createdAt", "updatedAt"]
+    },
+    "StudyTask": {
+      "title": "StudyTask",
+      "description": "Scheduled daily or weekly study task.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "topicId": { "type": "string" },
+        "title": { "type": "string" },
+        "priority": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "status": { "type": "string", "enum": ["PENDING", "COMPLETED", "MISSED"] },
+        "plannedMinutes": { "type": "integer" },
+        "scheduledDate": { "type": "string" },
+        "deadlineDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subjectId", "title", "priority", "status", "plannedMinutes", "scheduledDate", "createdAt", "updatedAt"]
+    },
+    "StudySession": {
+      "title": "StudySession",
+      "description": "Automatic timer study session saved separately from manual entries.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "topicId": { "type": "string" },
+        "mode": { "type": "string", "enum": ["STOPWATCH", "COUNTDOWN", "POMODORO"] },
+        "durationSeconds": { "type": "integer" },
+        "startedAtMillis": { "type": "integer" },
+        "endedAtMillis": { "type": "integer" },
+        "dateKey": { "type": "string" },
+        "status": { "type": "string", "enum": ["COMPLETED", "INCOMPLETE"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subjectId", "mode", "durationSeconds", "startedAtMillis", "endedAtMillis", "dateKey", "status", "createdAt", "updatedAt"]
+    },
+    "ManualEntry": {
+      "title": "ManualEntry",
+      "description": "Manually logged study duration saved separately to prevent double counting.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "topicId": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "dateKey": { "type": "string" },
+        "sourceLabel": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subjectId", "durationMinutes", "dateKey", "sourceLabel", "createdAt", "updatedAt"]
+    },
+    "AdmissionExam": {
+      "title": "AdmissionExam",
+      "description": "Upcoming university admission exam for countdown tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string", "enum": ["BUET", "ENGINEERING", "PUBLIC_UNI", "MEDICAL", "OTHER"] },
+        "examDate": { "type": "string" },
+        "targetScore": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "category", "examDate", "targetScore", "createdAt", "updatedAt"]
+    },
+    "MockTestResult": {
+      "title": "MockTestResult",
+      "description": "Model test score, accuracy, and mistake analysis.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "examId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "title": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "totalMarks": { "type": "number" },
+        "obtainedMarks": { "type": "number" },
+        "totalQuestions": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "wrongCount": { "type": "integer" },
+        "mistakeNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "dateKey", "totalMarks", "obtainedMarks", "totalQuestions", "correctCount", "wrongCount", "createdAt", "updatedAt"]
+    },
+    "DailyReview": {
+      "title": "DailyReview",
+      "description": "End-of-day accountability check-in record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "actualMinutes": { "type": "integer" },
+        "targetMinutes": { "type": "integer" },
+        "goalMet": { "type": "boolean" },
+        "completedChapterNote": { "type": "string" },
+        "pendingSummary": { "type": "string" },
+        "tomorrowTopGoal": { "type": "string" },
+        "moodRating": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "actualMinutes", "targetMinutes", "goalMet", "moodRating", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated student profile and preferences."
+    },
+    "/users/{userId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Subjects managed by the student."
+    },
+    "/users/{userId}/topics/{topicId}": {
+      "schema": { "$ref": "#/entities/SyllabusTopic" },
+      "description": "Syllabus chapters and topics owned by the student."
+    },
+    "/users/{userId}/study_tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyTask" },
+      "description": "Daily and weekly study tasks."
+    },
+    "/users/{userId}/study_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudySession" },
+      "description": "Automatic timer study sessions."
+    },
+    "/users/{userId}/manual_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/ManualEntry" },
+      "description": "Manual study duration entries."
+    },
+    "/users/{userId}/exams/{examId}": {
+      "schema": { "$ref": "#/entities/AdmissionExam" },
+      "description": "Target university admission exams."
+    },
+    "/users/{userId}/mock_tests/{testId}": {
+      "schema": { "$ref": "#/entities/MockTestResult" },
+      "description": "Model test scores and mistake logs."
+    },
+    "/users/{userId}/daily_reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/DailyReview" },
+      "description": "Nightly accountability reviews."
+    }
+  }
+}
