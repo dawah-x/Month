@@ -93,7 +93,7 @@ const I18N = {
     deleteSubjectConfirm: "\"{s}\" বিষয়টি মুছলে এর সব টপিক, টাস্ক ও লগও মুছে যাবে। নিশ্চিত?",
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
-    versionFooter: "Admission Tracker Web v2 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    versionFooter: "Admission Tracker Web v3 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
@@ -180,7 +180,7 @@ const I18N = {
     deleteSubjectConfirm: "Deleting \"{s}\" also deletes its topics, tasks and logs. Sure?",
     allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
     focusDoneNext: "Focus done! {n}-minute break running 🍵",
-    versionFooter: "Admission Tracker Web v2 · Data stays in this browser",
+    versionFooter: "Admission Tracker Web v3 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -230,6 +230,36 @@ function dayShort(k) { return t("dayShort").split(",")[parseKey(k).getDay()]; }
 const LS_KEY = "admission_tracker_v1";
 const TIMER_KEY = "admission_tracker_timer_v1";
 
+/* ---------------- admission exam schedule 2026-27 (user's chart + BUTEX) ---------------- */
+const EXAM_SCHEDULE = [
+  ["মেডিকেল-ডেন্টাল", "2026-12-18", "MEDICAL", "10:00 AM"],
+  ["জাবি(A)- বিজ্ঞান", "2027-01-01", "PUBLIC_UNI", "10:00 AM"],
+  ["কৃষি গুচ্ছ", "2027-01-02", "OTHER", "11:00 AM"],
+  ["KUET", "2027-01-08", "ENGINEERING", "9:30 AM"],
+  ["জাবি (১০-১১ জানুয়ারি)", "2027-01-10", "PUBLIC_UNI", "10:00 AM"],
+  ["SUST A", "2027-01-17", "PUBLIC_UNI", "3:00 PM"],
+  ["RUET", "2027-01-28", "ENGINEERING", "10:00 AM"],
+  ["বুটেক্স (BUTEX)", "2027-01-29", "PUBLIC_UNI", "10:00 AM – 12:00 PM"],
+  ["চবি(A)- বিজ্ঞান", "2027-01-30", "PUBLIC_UNI", "10:30 AM"],
+  ["হাবিপ্রবি (২-৫ ফেব্রুয়ারি)", "2027-02-02", "PUBLIC_UNI", "10:00 AM"],
+  ["খুবি(A)- বিজ্ঞান", "2027-02-04", "PUBLIC_UNI", "10:00 AM"],
+  ["কৃষি(A)", "2027-02-05", "OTHER", "11:00 AM"],
+  ["রাবি(C)- বিজ্ঞান", "2027-02-13", "PUBLIC_UNI", "11:00 AM"],
+  ["গুচ্ছ(A)- বিজ্ঞান", "2027-03-27", "OTHER", "11:00 AM"],
+];
+function ensureExamSchedule() {
+  if (!S || S.examScheduleV1) return false;
+  const norm = (x) => String(x || "").toLowerCase().replace(/\s+/g, " ").trim();
+  const have = new Set(S.exams.map((e) => norm(e.name)));
+  let added = false;
+  EXAM_SCHEDULE.forEach((x) => {
+    if (have.has(norm(x[0]))) return;
+    S.exams.push({ id: uid("exam"), name: x[0], category: x[2], examDate: x[1], targetScore: 80, notes: "⏰ " + x[3], createdAtMillis: Date.now() });
+    added = true;
+  });
+  S.examScheduleV1 = 1;
+  return added;
+}
 function seedState() {
   const tk = todayKey();
   const subjects = [
@@ -282,7 +312,7 @@ function seedState() {
     { id: uid("man"), subjectId: "sub_chemistry", topicId: "", durationMinutes: 40, dateKey: addDaysKey(tk, -3), sourceLabel: "Self Study", note: "সূত্র মুখস্থ", createdAtMillis: Date.now() - 4000 },
   ];
   const exams = [
-    { id: uid("exam"), name: "BUET Admission Test", category: "BUET", examDate: addDaysKey(tk, 68), targetScore: 80, notes: "লক্ষ্য: প্রথম ১০০-তে থাকা", createdAtMillis: Date.now() - 5000 },
+    { id: uid("exam"), name: "BUET Admission Test", category: "BUET", examDate: "2027-02-01", targetScore: 80, notes: "লক্ষ্য: প্রথম ১০০-তে থাকা", createdAtMillis: Date.now() - 5000 },
     { id: uid("exam"), name: "HSC Test Exam", category: "OTHER", examDate: addDaysKey(tk, 24), targetScore: 85, notes: "", createdAtMillis: Date.now() - 4900 },
   ];
   const mocks = [
@@ -303,7 +333,7 @@ function emptyState() {
   return {
     v: 1,
     profile: { displayName: "শিক্ষার্থী", targetExam: "BUET", dailyTargetMinutes: 360, language: "bn", themeMode: "dark" },
-    subjects: [], topics: [], tasks: [], sessions: [], manual: [], exams: [], mocks: [], reviews: [], routine: {},
+    subjects: [], topics: [], tasks: [], sessions: [], manual: [], exams: [], mocks: [], reviews: [], routine: {}, examScheduleV1: 1,
   };
 }
 function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
@@ -1381,6 +1411,7 @@ function bindEvents() {
 (function init() {
   S = load() || seedState();
   if (!load()) save();
+  if (ensureExamSchedule()) save();
   M = computeMetrics();
   const tk = todayKey();
   $("#t_date").value = tk; $("#m_date").value = tk;
