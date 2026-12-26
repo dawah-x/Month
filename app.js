@@ -1,0 +1,1227 @@
+"use strict";
+/* Admission Tracker — web version (based on the Android app in android-app/)
+   Data is stored locally in this browser (localStorage). No server needed. */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = (p) => p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+/* ---------------- i18n ---------------- */
+const I18N = {
+  bn: {
+    appTitle: "Admission Tracker", appSubtitle: "এডমিশন প্রস্তুতির ড্যাশবোর্ড",
+    navHome: "হোম", navPlanner: "প্ল্যানার", navFocus: "ফোকাস", navReports: "রিপোর্ট", navProfile: "প্রোফাইল", navPlanner2: "প্ল্যানার দেখুন",
+    heroSub: "আজকের লক্ষ্য পূরণে এগিয়ে যান এক ধাপ করে", startFocusCta: "ফোকাস শুরু করুন",
+    readinessLabel: "প্রস্তুতি স্কোর", readinessBreakdownTitle: "স্কোরের বিভাজন",
+    todayOverview: "আজকের পড়া", tasksDoneLabel: "আজকের টাস্ক", weeklyTotalLabel: "এই সপ্তাহের মোট",
+    consistencyLabel: "৭ দিনের ধারাবাহিকতা", weeklyTrendLabel: "সাপ্তাহিক ট্রেন্ড", seeAll: "সব দেখুন",
+    upcomingExamLabel: "আসন্ন পরীক্ষা", addExamShort: "+ পরীক্ষা", subjectProgressLabel: "বিষয়ভিত্তিক অগ্রগতি",
+    syllabusLink: "সিলেবাস →", todayTasksLabel: "আজকের টাস্ক", addTaskShort: "+ টাস্ক",
+    plannerTabDaily: "দৈনিক টাস্ক", plannerTabSyllabus: "সিলেবাস", addTask: "নতুন টাস্ক যোগ করুন",
+    titleField: "শিরোনাম", subjectField: "বিষয়", plannedMinField: "পরিকল্পিত মিনিট", dateField: "তারিখ",
+    deadlineField: "ডেডলাইন (ঐচ্ছিক)", priorityField: "অগ্রাধিকার", priorityHigh: "বেশি", priorityMedium: "মাঝারি", priorityLow: "কম",
+    add: "যোগ করুন", moveMissedTomorrow: "আগামীকাল সরান", addTopic: "নতুন টপিক যোগ করুন", chapterField: "অধ্যায়",
+    starterHint: "প্রোফাইলে গিয়ে \"BUET স্টার্টার সিলেবাস লোড করুন\" চাপলে উচ্চতর গণিত, পদার্থবিজ্ঞান, রসায়ন ও ইংরেজির ক্লাসিক টপিকগুলো অটো যোগ হয়ে যাবে।",
+    modePomodoro: "পোমোডোরো", modeCountdown: "কাউন্টডাউন", modeStopwatch: "স্টপওয়াচ",
+    selectSubject: "বিষয় নির্বাচন করুন", selectTopicOptional: "টপিক (ঐচ্ছিক)", cdMinutes: "মিনিট",
+    pomoFocusMin: "ফোকাস মিনিট", pomoBreakMin: "বিরতি মিনিট",
+    timerStart: "শুরু করুন", timerPause: "থামুন", timerResume: "চালিয়ে যান", timerSave: "সেভ করুন", timerDiscard: "বাতিল",
+    manualLogTitle: "ম্যানুয়াল পড়ার সময় লিখুন", minutesField: "মিনিট", notesField: "নোট (ঐচ্ছিক)", logEntry: "লগ যোগ করুন",
+    recentLogsTitle: "সাম্প্রতিক লগ",
+    reportsTabAnalytics: "অ্যানালিটিক্স", reportsTabAdmission: "ভর্তি ও মক টেস্ট", reportsTabAi: "AI কোচ 🤖",
+    dailyAvgLabel: "দৈনিক গড় (৭ দিন)", monthlyTotalLabel: "মাসিক মোট (৩০ দিন)", last14DaysLabel: "শেষ ১৪ দিনের পড়া",
+    targetVsActualLabel: "বিষয় অনুযায়ী লক্ষ্য বনাম বাস্তব (৭ দিন)", examsTitle: "ভর্তি পরীক্ষাসমূহ",
+    addExam: "পরীক্ষা যোগ করুন", averageScoreLabel: "গড় স্কোর (%)", accuracyLabel: "গড় accuracy", mockCountLabel: "মোট মক টেস্ট",
+    addMockTest: "মক টেস্টের ফলাফল", addMockTestBtn: "টেস্ট যোগ করুন",
+    aiCoachTitle: "AI স্টাডি কোচ", aiClear: "সাফ করুন", aiCoachSubtitle: "আপনার আসল পড়ার ডেটা (সিলেবাস, টাস্ক, মক স্কোর, স্ট্রিক) বিশ্লেষণ করে পরামর্শ দেবে।",
+    aiPromptWeak: "আমার দুর্বলতা কী?", aiPromptTomorrow: "আগামীকালের প্ল্যান দাও", aiPromptAudit: "এই সপ্তাহের অডিট করো", aiPromptBuet: "BUET টিপস দাও",
+    aiInputPlaceholder: "কোচকে জিজ্ঞাসা করুন…", aiSend: "পাঠান",
+    dailyReviewTitle: "আজকের রিভিউ", dailyReviewSubtitle: "ঘুমানোর আগে ১ মিনিট — আজ কী শেষ করলেন, কাল কী করবেন লিখে রাখুন।",
+    moodField: "মুড", completedChaptersLabel: "আজ শেষ করা অধ্যায়/টপিক", pendingSummaryLabel: "বাকি আছে",
+    tomorrowGoalLabel: "আগামীকালের টপ গোল", saveReview: "রিভিউ সেভ করুন",
+    settingsTitle: "সেটিংস", displayNameField: "আপনার নাম", targetExamField: "লক্ষ্য পরীক্ষা",
+    dailyTargetSetting: "দৈনিক পড়ার লক্ষ্য (ঘণ্টা)", languageLabel: "ভাষা", themeLabel: "থিম", themeDark: "ডার্ক", themeLight: "লাইট",
+    save: "সেভ করুন", cancel: "বাতিল", delete: "মুছুন", loadStarterCta: "BUET স্টার্টার সিলেবাস লোড করুন",
+    manageSubjectsLabel: "বিষয়সমূহ", subjectNameEn: "নাম (English)", subjectNameBn: "নাম (বাংলা)",
+    weeklyHoursField: "সাপ্তাহিক ঘণ্টা", colorField: "রঙ", addSubject: "বিষয় যোগ করুন",
+    exportReportLabel: "ডেটা এক্সপোর্ট / রিসেট", dataNote: "সব ডেটা এই ব্রাউজারেই (localStorage) সেভ থাকে। ব্যাকআপ নিতে JSON ডাউনলোড করে রাখুন।",
+    exportJson: "JSON ব্যাকআপ", importJson: "JSON ইমপোর্ট", resetDemo: "ডেমো ডেটা রিসেট", clearAll: "সব ডেটা মুছুন",
+    greetMorning: "সুপ্রভাত", greetAfternoon: "শুভ অপরাহ্ন", greetEvening: "শুভ সন্ধ্যা", greetNight: "শুভ রাত্রি",
+    targetToday: "লক্ষ্যের {p}%", remainingToday: "আরো {m} বাকি", goalDoneToday: "লক্ষ্য পূরণ! 🎉",
+    tasksSub: "{d}টি শেষ · {t}টি বাকি", weekAvgSub: "গড় {m}/দিন", streakSub: "🔥 {n} দিনের স্ট্রিক", noStreak: "আজ পড়লেই স্ট্রিক শুরু!",
+    noExam: "এখনো কোনো পরীক্ষা যোগ হয়নি। \"ভর্তি পরীক্ষা\" ট্যাব থেকে যোগ করুন।",
+    daysLeft: "{n} দিন বাকি", examToday: "আজই পরীক্ষা! 🔥", examPast: "পরীক্ষা শেষ",
+    noTasksToday: "আজকের কোনো টাস্ক নেই — প্ল্যানার থেকে যোগ করুন।", noTasks: "কোনো টাস্ক নেই।",
+    taskDone: "শেষ", taskPending: "বাকি", taskMissed: "মিস", moveTomorrow: "আগামীকাল", markDone: "শেষ হয়েছে",
+    noTopicsYet: "এই বিষয়ে এখনো টপিক নেই — উপরে যোগ করুন।", markRevised: "রিভিশন ✓",
+    statusNotStarted: "শুরু হয়নি", statusInProgress: "চলছে", statusCompleted: "শেষ", statusRevisionRequired: "রিভিশন দরকার",
+    noLogsYet: "এখনো কোনো লগ নেই। ফোকাস টাইমার চালান বা ম্যানুয়াল লগ যোগ করুন।",
+    noSubjectsYet: "এখনো কোনো বিষয় নেই — নিচে যোগ করুন।", noMocksYet: "এখনো কোনো মক টেস্ট যোগ হয়নি।",
+    noReviewsYet: "এখনো কোনো রিভিউ নেই।", noExamsYet: "কোনো পরীক্ষা যোগ হয়নি।",
+    phaseFocus: "ফোকাস", phaseBreak: "বিরতি", pausedLabel: "থামানো আছে", readyLabel: "প্রস্তুত",
+    cyclesDone: "সম্পন্ন সাইকেল: {n}", timerTooShort: "কমপক্ষে ৩০ সেকেন্ড পড়ুন, তারপর সেভ করুন।",
+    savedSession: "সেশন সেভ হয়েছে ✓", savedManual: "ম্যানুয়াল লগ যোগ হয়েছে ✓", savedTask: "টাস্ক যোগ হয়েছে ✓",
+    savedTopic: "টপিক যোগ হয়েছে ✓", savedExam: "পরীক্ষা যোগ হয়েছে ✓", savedMock: "মক টেস্ট যোগ হয়েছে ✓",
+    savedSubject: "বিষয় যোগ হয়েছে ✓", savedReview: "রিভিউ সেভ হয়েছে ✓", savedSettings: "সেটিংস সেভ হয়েছে ✓",
+    deleted: "মুছে ফেলা হয়েছে", starterLoaded: "স্টার্টার সিলেবাস লোড হয়েছে 📚", dataReset: "ডেমো ডেটা রিসেট হয়েছে",
+    dataCleared: "সব ডেটা মোছা হয়েছে", importOk: "ডেটা ইমপোর্ট হয়েছে ✓", importBad: "ভুল ফাইল — সঠিক JSON ব্যাকআপ দিন।",
+    exportedCsv: "CSV ডাউনলোড হয়েছে", exportedJson: "JSON ব্যাকআপ ডাউনলোড হয়েছে",
+    confirmTitle: "নিশ্চিত করুন", confirmDelete: "সত্যিই মোছতে চান? এই কাজটি ফেরানো যাবে না।",
+    confirmClearAll: "সব ডেটা মুছে ফেলতে চান? ব্যাকআপ না থাকলে আর ফিরে পাবেন না।",
+    confirmReset: "ডেমো ডেটা দিয়ে আবার শুরু করতে চান? বর্তমান ডেটা বদলে যাবে।",
+    examNameField: "পরীক্ষার নাম", categoryField: "ক্যাটাগরি", targetScoreField: "লক্ষ্য স্কোর (%)",
+    mockTitleField: "মক টেস্টের নাম", totalMarksField: "মোট নম্বর", obtainedField: "পাওয়া নম্বর",
+    correctField: "সঠিক উত্তর", wrongField: "ভুল উত্তর", mistakesField: "ভুলের নোট (কোন টপিকে ভুল হলো)",
+    scoreLabel: "স্কোর", sourceTimer: "⏱️ টাইমার", sourceManual: "✍️ ম্যানুয়াল",
+    todayWord: "আজ", noWeak: "সব বিষয়েই ভালো অগ্রগতি — এভাবেই চালিয়ে যান! 💪",
+    weakLine: "⚠️ সবচেয়ে বেশি মনোযোগ দরকার: {s} — {r}% রিভিশন বাকি",
+    aiThinking: "বিশ্লেষণ করছি…", aiWelcome: "স্বাগতম! 👋 আমি আপনার AI স্টাডি কোচ। নিচের বাটনে চাপুন বা প্রশ্ন লিখুন — আমি আপনার আসল পড়ার ডেটা দেখে উত্তর দেব।",
+    dayNames: "রবিবার,সোমবার,মঙ্গলবার,বুধবার,বৃহস্পতিবার,শুক্রবার,শনিবার",
+    monthNames: "জানুয়ারি,ফেব্রুয়ারি,মার্চ,এপ্রিল,মে,জুন,জুলাই,আগস্ট,সেপ্টেম্বর,অক্টোবর,নভেম্বর,ডিসেম্বর",
+    dayShort: "রবি,সোম,মঙ্গল,বুধ,বৃহস্পতি,শুক্র,শনি",
+    rbSyllabus: "সিলেবাস অগ্রগতি", rbTarget: "লক্ষ্য পূরণ (৭ দিন)", rbConsistency: "ধারাবাহিকতা", rbMock: "মক accuracy",
+    topicsDoneOf: "{d}/{t} টপিক শেষ", todayMinSub: "আজ {m}", weekTargetSub: "সাপ্তাহিক লক্ষ্য {h}ঘণ্টা",
+    revisionsLeft: "{n}টি রিভিশন বাকি", goalMetBadge: "লক্ষ্য পূরণ ✓", moodWord: "মুড",
+    pendingTasksWord: "বাকি টাস্ক", missedTasksWord: "মিস হওয়া টাস্ক", plannedWord: "পরিকল্পিত",
+    deleteSubjectConfirm: "\"{s}\" বিষয়টি মুছলে এর সব টপিক, টাস্ক ও লগও মুছে যাবে। নিশ্চিত?",
+    allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
+    focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
+    versionFooter: "Admission Tracker Web v1 · ডেটা এই ব্রাউজারে সেভ থাকে",
+  },
+  en: {
+    appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
+    navHome: "Home", navPlanner: "Planner", navFocus: "Focus", navReports: "Reports", navProfile: "Profile", navPlanner2: "Open Planner",
+    heroSub: "Hit today's target, one step at a time", startFocusCta: "Start Focusing",
+    readinessLabel: "Readiness", readinessBreakdownTitle: "Score breakdown",
+    todayOverview: "Studied today", tasksDoneLabel: "Today's tasks", weeklyTotalLabel: "This week total",
+    consistencyLabel: "7-day consistency", weeklyTrendLabel: "Weekly trend", seeAll: "See all",
+    upcomingExamLabel: "Upcoming exam", addExamShort: "+ Exam", subjectProgressLabel: "Subject progress",
+    syllabusLink: "Syllabus →", todayTasksLabel: "Today's tasks", addTaskShort: "+ Task",
+    plannerTabDaily: "Daily tasks", plannerTabSyllabus: "Syllabus", addTask: "Add a new task",
+    titleField: "Title", subjectField: "Subject", plannedMinField: "Planned minutes", dateField: "Date",
+    deadlineField: "Deadline (optional)", priorityField: "Priority", priorityHigh: "High", priorityMedium: "Medium", priorityLow: "Low",
+    add: "Add", moveMissedTomorrow: "Move to tomorrow", addTopic: "Add a topic", chapterField: "Chapter",
+    starterHint: "In Profile, tap \"Load BUET starter syllabus\" to auto-add classic Higher Math, Physics, Chemistry & English topics.",
+    modePomodoro: "Pomodoro", modeCountdown: "Countdown", modeStopwatch: "Stopwatch",
+    selectSubject: "Select subject", selectTopicOptional: "Topic (optional)", cdMinutes: "Minutes",
+    pomoFocusMin: "Focus minutes", pomoBreakMin: "Break minutes",
+    timerStart: "Start", timerPause: "Pause", timerResume: "Resume", timerSave: "Save", timerDiscard: "Discard",
+    manualLogTitle: "Log study time manually", minutesField: "Minutes", notesField: "Note (optional)", logEntry: "Add log",
+    recentLogsTitle: "Recent logs",
+    reportsTabAnalytics: "Analytics", reportsTabAdmission: "Admission & Mocks", reportsTabAi: "AI Coach 🤖",
+    dailyAvgLabel: "Daily average (7d)", monthlyTotalLabel: "Monthly total (30d)", last14DaysLabel: "Last 14 days",
+    targetVsActualLabel: "Target vs actual by subject (7d)", examsTitle: "Admission exams",
+    addExam: "Add exam", averageScoreLabel: "Average score (%)", accuracyLabel: "Avg accuracy", mockCountLabel: "Total mock tests",
+    addMockTest: "Mock test results", addMockTestBtn: "Add test",
+    aiCoachTitle: "AI Study Coach", aiClear: "Clear", aiCoachSubtitle: "Analyzes your real study data (syllabus, tasks, mock scores, streak) to advise you.",
+    aiPromptWeak: "What's my weakness?", aiPromptTomorrow: "Plan my tomorrow", aiPromptAudit: "Audit my week", aiPromptBuet: "BUET tips please",
+    aiInputPlaceholder: "Ask the coach…", aiSend: "Send",
+    dailyReviewTitle: "Today's review", dailyReviewSubtitle: "One minute before bed — what you finished today and tomorrow's top goal.",
+    moodField: "Mood", completedChaptersLabel: "Chapters/topics finished today", pendingSummaryLabel: "Still pending",
+    tomorrowGoalLabel: "Tomorrow's top goal", saveReview: "Save review",
+    settingsTitle: "Settings", displayNameField: "Your name", targetExamField: "Target exam",
+    dailyTargetSetting: "Daily study target (hours)", languageLabel: "Language", themeLabel: "Theme", themeDark: "Dark", themeLight: "Light",
+    save: "Save", cancel: "Cancel", delete: "Delete", loadStarterCta: "Load BUET starter syllabus",
+    manageSubjectsLabel: "Subjects", subjectNameEn: "Name (English)", subjectNameBn: "Name (বাংলা)",
+    weeklyHoursField: "Weekly hours", colorField: "Color", addSubject: "Add subject",
+    exportReportLabel: "Export / reset data", dataNote: "All data stays in this browser (localStorage). Download a JSON backup to keep it safe.",
+    exportJson: "JSON backup", importJson: "Import JSON", resetDemo: "Reset demo data", clearAll: "Delete all data",
+    greetMorning: "Good morning", greetAfternoon: "Good afternoon", greetEvening: "Good evening", greetNight: "Good night",
+    targetToday: "{p}% of target", remainingToday: "{m} to go", goalDoneToday: "Target reached! 🎉",
+    tasksSub: "{d} done · {t} left", weekAvgSub: "avg {m}/day", streakSub: "🔥 {n}-day streak", noStreak: "Study today to start a streak!",
+    noExam: "No exam added yet. Add one from the Admission tab.",
+    daysLeft: "{n} days left", examToday: "Exam today! 🔥", examPast: "Exam over",
+    noTasksToday: "No tasks today — add one in Planner.", noTasks: "No tasks.",
+    taskDone: "Done", taskPending: "Pending", taskMissed: "Missed", moveTomorrow: "Tomorrow", markDone: "Mark done",
+    noTopicsYet: "No topics in this subject yet — add one above.", markRevised: "Revised ✓",
+    statusNotStarted: "Not started", statusInProgress: "In progress", statusCompleted: "Completed", statusRevisionRequired: "Revision needed",
+    noLogsYet: "No logs yet. Start the focus timer or add a manual entry.",
+    noSubjectsYet: "No subjects yet — add one below.", noMocksYet: "No mock tests added yet.",
+    noReviewsYet: "No reviews yet.", noExamsYet: "No exams added.",
+    phaseFocus: "Focus", phaseBreak: "Break", pausedLabel: "Paused", readyLabel: "Ready",
+    cyclesDone: "Cycles done: {n}", timerTooShort: "Study at least 30 seconds before saving.",
+    savedSession: "Session saved ✓", savedManual: "Manual log added ✓", savedTask: "Task added ✓",
+    savedTopic: "Topic added ✓", savedExam: "Exam added ✓", savedMock: "Mock test added ✓",
+    savedSubject: "Subject added ✓", savedReview: "Review saved ✓", savedSettings: "Settings saved ✓",
+    deleted: "Deleted", starterLoaded: "Starter syllabus loaded 📚", dataReset: "Demo data reset",
+    dataCleared: "All data deleted", importOk: "Data imported ✓", importBad: "Invalid file — please use a valid JSON backup.",
+    exportedCsv: "CSV downloaded", exportedJson: "JSON backup downloaded",
+    confirmTitle: "Please confirm", confirmDelete: "Really delete? This cannot be undone.",
+    confirmClearAll: "Delete ALL data? Without a backup it cannot be recovered.",
+    confirmReset: "Restart with demo data? Current data will be replaced.",
+    examNameField: "Exam name", categoryField: "Category", targetScoreField: "Target score (%)",
+    mockTitleField: "Mock test name", totalMarksField: "Total marks", obtainedField: "Marks obtained",
+    correctField: "Correct answers", wrongField: "Wrong answers", mistakesField: "Mistake notes (which topics went wrong)",
+    scoreLabel: "Score", sourceTimer: "⏱️ Timer", sourceManual: "✍️ Manual",
+    todayWord: "Today", noWeak: "Great progress in every subject — keep it up! 💪",
+    weakLine: "⚠️ Needs most attention: {s} — {r}% revision pending",
+    aiThinking: "Analyzing…", aiWelcome: "Welcome! 👋 I'm your AI study coach. Tap a button below or type a question — I'll answer from your real study data.",
+    dayNames: "Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday",
+    monthNames: "January,February,March,April,May,June,July,August,September,October,November,December",
+    dayShort: "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
+    rbSyllabus: "Syllabus progress", rbTarget: "Target hit (7d)", rbConsistency: "Consistency", rbMock: "Mock accuracy",
+    topicsDoneOf: "{d}/{t} topics done", todayMinSub: "Today {m}", weekTargetSub: "Weekly target {h}h",
+    revisionsLeft: "{n} revisions pending", goalMetBadge: "Goal met ✓", moodWord: "Mood",
+    pendingTasksWord: "pending tasks", missedTasksWord: "missed tasks", plannedWord: "planned",
+    deleteSubjectConfirm: "Deleting \"{s}\" also deletes its topics, tasks and logs. Sure?",
+    allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
+    focusDoneNext: "Focus done! {n}-minute break running 🍵",
+    versionFooter: "Admission Tracker Web v1 · Data stays in this browser",
+  },
+};
+let S = null; // app state
+function lang() { return (S && S.profile && S.profile.language) || "bn"; }
+function isBn() { return lang() === "bn"; }
+function t(key, vars) {
+  let s = (I18N[lang()] && I18N[lang()][key]) || I18N.bn[key] || key;
+  if (vars) for (const k in vars) s = s.split("{" + k + "}").join(vars[k]);
+  return s;
+}
+const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+function num(v) {
+  const s = String(v);
+  return isBn() ? s.replace(/[0-9]/g, (c) => BN_DIGITS[Number(c)]) : s;
+}
+function fmtMin(min) {
+  min = Math.round(Number(min) || 0);
+  const h = Math.floor(min / 60), m = min % 60;
+  if (isBn()) return h > 0 ? num(h) + "ঘা " + num(String(m).padStart(2, "0")) + "মি" : num(m) + "মি";
+  return h > 0 ? h + "h " + String(m).padStart(2, "0") + "m" : m + "m";
+}
+function fmtHoursShort(min) {
+  const h = (Number(min) || 0) / 60;
+  if (h < 1) return fmtMin(min);
+  const v = h >= 10 ? String(Math.round(h)) : (Math.round(h * 10) / 10).toString().replace(/\.0$/, "");
+  return num(v) + (isBn() ? "ঘণ্টা" : "h");
+}
+
+/* ---------------- dates (local, no UTC shift) ---------------- */
+function keyOf(d) {
+  const p = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function parseKey(k) { const a = k.split("-").map(Number); return new Date(a[0], (a[1] || 1) - 1, a[2] || 1); }
+function todayKey() { return keyOf(new Date()); }
+function addDaysKey(k, n) { const d = parseKey(k); d.setDate(d.getDate() + n); return keyOf(d); }
+function daysBetween(a, b) { return Math.round((parseKey(b) - parseKey(a)) / 86400000); }
+function lastNDays(n) { const out = []; for (let i = n - 1; i >= 0; i--) out.push(addDaysKey(todayKey(), -i)); return out; }
+function dateLong(k) {
+  const d = parseKey(k);
+  const days = t("dayNames").split(","), months = t("monthNames").split(",");
+  return days[d.getDay()] + ", " + num(d.getDate()) + " " + months[d.getMonth()] + " " + num(d.getFullYear());
+}
+function dayShort(k) { return t("dayShort").split(",")[parseKey(k).getDay()]; }
+
+/* ---------------- state ---------------- */
+const LS_KEY = "admission_tracker_v1";
+const TIMER_KEY = "admission_tracker_timer_v1";
+
+function seedState() {
+  const tk = todayKey();
+  const subjects = [
+    { id: "sub_math", name: "Mathematics", nameBn: "উচ্চতর গণিত", colorHex: "#6366F1", targetHoursWeekly: 14 },
+    { id: "sub_physics", name: "Physics", nameBn: "পদার্থবিজ্ঞান", colorHex: "#0EA5E9", targetHoursWeekly: 14 },
+    { id: "sub_chemistry", name: "Chemistry", nameBn: "রসায়ন", colorHex: "#10B981", targetHoursWeekly: 10 },
+    { id: "sub_english", name: "English", nameBn: "ইংরেজি", colorHex: "#F59E0B", targetHoursWeekly: 4 },
+  ];
+  const topicDefs = [
+    ["sub_math", "Calculus", "Limits & Differentiation", "COMPLETED", 2],
+    ["sub_math", "Calculus", "Integration & Area Under Curve", "IN_PROGRESS", 0],
+    ["sub_math", "Conics", "Parabola, Ellipse & Hyperbola", "NOT_STARTED", 0],
+    ["sub_math", "Matrices", "Determinants & Inverse Matrix", "REVISION_REQUIRED", 1],
+    ["sub_physics", "Mechanics", "Newtonian Mechanics & Torque", "COMPLETED", 1],
+    ["sub_physics", "Thermodynamics", "First & Second Law", "IN_PROGRESS", 0],
+    ["sub_physics", "Electrostatics", "Gauss Law & Capacitors", "NOT_STARTED", 0],
+    ["sub_physics", "Optics", "Physical Optics & Interference", "NOT_STARTED", 0],
+    ["sub_chemistry", "Organic Chemistry", "Reaction Mechanisms & Aromaticity", "IN_PROGRESS", 0],
+    ["sub_chemistry", "Physical Chemistry", "Chemical Equilibrium & Kp/Kc", "NOT_STARTED", 0],
+    ["sub_chemistry", "Electrochemistry", "Nernst Equation & Cells", "NOT_STARTED", 0],
+    ["sub_english", "Grammar & Usage", "Conditionals, Tense & Prepositions", "REVISION_REQUIRED", 1],
+  ];
+  const topics = topicDefs.map((x, i) => ({ id: "top_" + i, subjectId: x[0], chapterName: x[1], title: x[2], status: x[3], revisionCount: x[4], notes: "", createdAtMillis: Date.now() - i }));
+  const tasks = [
+    { id: uid("task"), title: "ইন্টিগ্রেশন অনুশীলনী ৭.১ (২০টি অঙ্ক)", subjectId: "sub_math", topicId: "", priority: "HIGH", status: "PENDING", plannedMinutes: 90, scheduledDate: tk, deadlineDate: addDaysKey(tk, 2), createdAtMillis: Date.now() - 1000 },
+    { id: uid("task"), title: "তাপগতিবিদ্যার সূত্র রিভিশন", subjectId: "sub_physics", topicId: "top_5", priority: "MEDIUM", status: "PENDING", plannedMinutes: 60, scheduledDate: tk, deadlineDate: "", createdAtMillis: Date.now() - 900 },
+    { id: uid("task"), title: "সীমা (Limits) নোট শেষ করা", subjectId: "sub_math", topicId: "top_0", priority: "MEDIUM", status: "COMPLETED", plannedMinutes: 45, scheduledDate: tk, deadlineDate: "", createdAtMillis: Date.now() - 800 },
+    { id: uid("task"), title: "জৈব রসায়ন: নামকরণ অনুশীলন", subjectId: "sub_chemistry", topicId: "top_8", priority: "LOW", status: "COMPLETED", plannedMinutes: 40, scheduledDate: tk, deadlineDate: "", createdAtMillis: Date.now() - 700 },
+    { id: uid("task"), title: "ম্যাট্রিক্স: ডিটারমিন্যান্টের ধারণা", subjectId: "sub_math", topicId: "top_3", priority: "HIGH", status: "PENDING", plannedMinutes: 75, scheduledDate: addDaysKey(tk, 1), deadlineDate: addDaysKey(tk, 3), createdAtMillis: Date.now() - 600 },
+    { id: uid("task"), title: "কেমিস্ট্রি সাপ্তাহিক মক টেস্ট", subjectId: "sub_chemistry", topicId: "", priority: "HIGH", status: "PENDING", plannedMinutes: 100, scheduledDate: addDaysKey(tk, 3), deadlineDate: "", createdAtMillis: Date.now() - 500 },
+    { id: uid("task"), title: "ইংরেজি গ্রামার: কন্ডিশনালস", subjectId: "sub_english", topicId: "top_11", priority: "LOW", status: "MISSED", plannedMinutes: 30, scheduledDate: addDaysKey(tk, -1), deadlineDate: "", createdAtMillis: Date.now() - 400 },
+  ];
+  const sessions = [];
+  const sessPlan = [
+    [0, "sub_physics", 50], [0, "sub_math", 25],
+    [-1, "sub_math", 110], [-1, "sub_chemistry", 45],
+    [-2, "sub_physics", 90], [-2, "sub_english", 30],
+    [-3, "sub_math", 140],
+    [-4, "sub_chemistry", 80], [-4, "sub_physics", 60],
+    [-5, "sub_math", 100], [-5, "sub_english", 25],
+    [-6, "sub_physics", 120],
+  ];
+  sessPlan.forEach((x, i) => {
+    const mins = x[2];
+    sessions.push({ id: uid("ses"), subjectId: x[1], topicId: "", mode: i % 3 === 0 ? "POMODORO" : "STOPWATCH", durationSeconds: mins * 60, dateKey: addDaysKey(tk, x[0]), status: "COMPLETED", createdAtMillis: Date.now() - i * 3600000 });
+  });
+  const manual = [
+    { id: uid("man"), subjectId: "sub_physics", topicId: "", durationMinutes: 35, dateKey: tk, sourceLabel: "Self Study", note: "বইয়ের উদাহরণ সমাধান", createdAtMillis: Date.now() - 2000 },
+    { id: uid("man"), subjectId: "sub_math", topicId: "", durationMinutes: 55, dateKey: addDaysKey(tk, -1), sourceLabel: "Self Study", note: "", createdAtMillis: Date.now() - 3000 },
+    { id: uid("man"), subjectId: "sub_chemistry", topicId: "", durationMinutes: 40, dateKey: addDaysKey(tk, -3), sourceLabel: "Self Study", note: "সূত্র মুখস্থ", createdAtMillis: Date.now() - 4000 },
+  ];
+  const exams = [
+    { id: uid("exam"), name: "BUET Admission Test", category: "BUET", examDate: addDaysKey(tk, 68), targetScore: 80, notes: "লক্ষ্য: প্রথম ১০০-তে থাকা", createdAtMillis: Date.now() - 5000 },
+    { id: uid("exam"), name: "HSC Test Exam", category: "OTHER", examDate: addDaysKey(tk, 24), targetScore: 85, notes: "", createdAtMillis: Date.now() - 4900 },
+  ];
+  const mocks = [
+    { id: uid("mock"), examId: "", subjectId: "sub_math", title: "Math Weekly Model Test 4", dateKey: addDaysKey(tk, -2), totalMarks: 100, obtainedMarks: 72, totalQuestions: 30, correctCount: 21, wrongCount: 6, mistakeNotes: "ইন্টিগ্রালে ক্যালকুলাস মিসটেক", createdAtMillis: Date.now() - 6000 },
+    { id: uid("mock"), examId: "", subjectId: "sub_physics", title: "Physics Mock — Mechanics", dateKey: addDaysKey(tk, -5), totalMarks: 100, obtainedMarks: 64, totalQuestions: 25, correctCount: 16, wrongCount: 7, mistakeNotes: "টর্কের সূত্র প্রয়োগে ভুল", createdAtMillis: Date.now() - 6100 },
+    { id: uid("mock"), examId: "", subjectId: "sub_chemistry", title: "Chemistry Quiz 2", dateKey: addDaysKey(tk, -8), totalMarks: 50, obtainedMarks: 38, totalQuestions: 20, correctCount: 15, wrongCount: 3, mistakeNotes: "", createdAtMillis: Date.now() - 6200 },
+  ];
+  const reviews = [
+    { id: uid("rev"), dateKey: addDaysKey(tk, -1), moodRating: 4, completedChapterNote: "লিমিটস ও ডেরিভেটিভের বেসিক শেষ", pendingSummary: "ইন্টিগ্রেশন বাকি", tomorrowTopGoal: "ইন্টিগ্রেশন অনুশীলনী ৭.১", goalMet: false, createdAtMillis: Date.now() - 7000 },
+  ];
+  return {
+    v: 1,
+    profile: { displayName: "শিক্ষার্থী", targetExam: "BUET", dailyTargetMinutes: 360, language: "bn", themeMode: "dark" },
+    subjects, topics, tasks, sessions, manual, exams, mocks, reviews,
+  };
+}
+function emptyState() {
+  return {
+    v: 1,
+    profile: { displayName: "শিক্ষার্থী", targetExam: "BUET", dailyTargetMinutes: 360, language: "bn", themeMode: "dark" },
+    subjects: [], topics: [], tasks: [], sessions: [], manual: [], exams: [], mocks: [], reviews: [],
+  };
+}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+function load() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) { const p = JSON.parse(raw); if (p && p.v === 1 && p.profile) return p; }
+  } catch (e) {}
+  return null;
+}
+
+/* ---------------- metrics (mirrors the Android StudyMetrics) ---------------- */
+function subjectById(id) { return S.subjects.find((x) => x.id === id); }
+function subjectName(s) { if (!s) return "—"; return isBn() && s.nameBn ? s.nameBn : s.name; }
+function topicById(id) { return S.topics.find((x) => x.id === id); }
+function minutesOn(dateKey, subjectId) {
+  let sec = 0, man = 0;
+  for (const s of S.sessions) if (s.dateKey === dateKey && (!subjectId || s.subjectId === subjectId)) sec += Number(s.durationSeconds) || 0;
+  for (const m of S.manual) if (m.dateKey === dateKey && (!subjectId || m.subjectId === subjectId)) man += Number(m.durationMinutes) || 0;
+  return sec / 60 + man;
+}
+function lastNDaysMinutes(n, subjectId) { return lastNDays(n).map((k) => ({ key: k, minutes: minutesOn(k, subjectId) })); }
+function computeMetrics() {
+  const tk = todayKey();
+  const target = Number(S.profile.dailyTargetMinutes) || 360;
+  const todayMin = minutesOn(tk);
+  const series7 = lastNDaysMinutes(7);
+  const weekly = series7.reduce((a, x) => a + x.minutes, 0);
+  const monthly = lastNDaysMinutes(30).reduce((a, x) => a + x.minutes, 0);
+  let streak = 0, cursor = tk;
+  if (minutesOn(cursor) <= 0) cursor = addDaysKey(cursor, -1);
+  while (minutesOn(cursor) > 0) { streak++; cursor = addDaysKey(cursor, -1); }
+  const consistency7 = series7.filter((x) => x.minutes > 0).length;
+  const todayTasks = S.tasks.filter((x) => x.scheduledDate === tk);
+  const subjSums = S.subjects.map((sub) => {
+    const myTopics = S.topics.filter((x) => x.subjectId === sub.id);
+    const done = myTopics.filter((x) => x.status === "COMPLETED").length;
+    const rev = myTopics.filter((x) => x.status === "REVISION_REQUIRED").length;
+    const w7 = lastNDaysMinutes(7, sub.id).reduce((a, x) => a + x.minutes, 0);
+    return { subject: sub, last7: w7, today: minutesOn(tk, sub.id), totalTopics: myTopics.length, completedTopics: done, revisionTopics: rev };
+  });
+  const totalTopics = S.topics.length;
+  const completedTopics = S.topics.filter((x) => x.status === "COMPLETED").length;
+  const revisionTopics = S.topics.filter((x) => x.status === "REVISION_REQUIRED").length;
+  let avgAcc = 0, avgScore = 0;
+  if (S.mocks.length) {
+    avgScore = S.mocks.reduce((a, m) => a + (m.totalMarks > 0 ? (m.obtainedMarks / m.totalMarks) * 100 : 0), 0) / S.mocks.length;
+    const withAtt = S.mocks.filter((m) => (m.correctCount + m.wrongCount) > 0);
+    avgAcc = withAtt.length ? withAtt.reduce((a, m) => a + (m.correctCount / (m.correctCount + m.wrongCount)) * 100, 0) / withAtt.length : avgScore;
+  }
+  const syllabusScore = totalTopics ? completedTopics / totalTopics : 0;
+  const weeklyTarget = Math.max(target * 7, 60);
+  const targetScore = Math.min(1, weekly / weeklyTarget);
+  const consistencyScore = consistency7 / 7;
+  const mockScore = S.mocks.length ? Math.min(1, Math.max(0, avgAcc / 100)) : 0;
+  let weighted;
+  if (S.mocks.length && totalTopics > 0) weighted = syllabusScore * 0.35 + targetScore * 0.30 + consistencyScore * 0.15 + mockScore * 0.20;
+  else if (totalTopics > 0) weighted = syllabusScore * 0.40 + targetScore * 0.40 + consistencyScore * 0.20;
+  else weighted = targetScore * 0.65 + consistencyScore * 0.35;
+  const readiness = Math.round(weighted * 100);
+  let weakest = null, weakestVal = Infinity;
+  for (const sm of subjSums) {
+    const tm = Math.max((Number(sm.subject.targetHoursWeekly) || 0) * 60, 60);
+    const adherence = Math.min(2, sm.last7 / tm);
+    const v = adherence - sm.revisionTopics * 0.25;
+    if (v < weakestVal) { weakestVal = v; weakest = sm; }
+  }
+  const upcoming = S.exams.filter((e) => daysBetween(tk, e.examDate) >= 0).sort((a, b) => a.examDate.localeCompare(b.examDate));
+  return {
+    tk, target, todayMin, streak, consistency7, series7, weekly, monthly,
+    todayTasksTotal: todayTasks.length, todayTasksDone: todayTasks.filter((x) => x.status === "COMPLETED").length,
+    subjSums, totalTopics, completedTopics, revisionTopics, avgAcc, avgScore,
+    readiness, weakest, nextExam: upcoming[0] || null,
+    parts: { syllabus: syllabusScore * 100, target: targetScore * 100, consistency: consistencyScore * 100, mock: mockScore * 100 },
+  };
+}
+let M = null;
+
+/* ---------------- toast & sheet ---------------- */
+let toastTimer = null;
+function toast(msg) {
+  const el = $("#toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+function openSheet(title, html) {
+  $("#sheetTitle").textContent = title;
+  $("#sheetBody").innerHTML = html;
+  $("#sheetBackdrop").hidden = false;
+}
+function closeSheet() { $("#sheetBackdrop").hidden = true; $("#sheetBody").innerHTML = ""; }
+let confirmResolver = null;
+function openConfirm(msg) {
+  return new Promise((res) => {
+    confirmResolver = res;
+    openSheet(t("confirmTitle"), `<p style="margin:4px 0 16px">${esc(msg)}</p>
+      <div class="btn-row" style="justify-content:flex-end">
+        <button class="btn" type="button" id="cfNo">${esc(t("cancel"))}</button>
+        <button class="btn primary" type="button" id="cfYes">${esc(t("delete"))}</button>
+      </div>`);
+    $("#cfYes").addEventListener("click", () => { closeSheet(); const r = confirmResolver; confirmResolver = null; r && r(true); });
+    $("#cfNo").addEventListener("click", () => { closeSheet(); const r = confirmResolver; confirmResolver = null; r && r(false); });
+  });
+}
+
+/* ---------------- i18n apply & theme ---------------- */
+function applyI18n() {
+  document.documentElement.lang = isBn() ? "bn" : "en";
+  $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  $$("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  document.title = isBn() ? "Admission Tracker — এডমিশন ট্র্যাকার" : "Admission Tracker";
+}
+function applyTheme(mode) {
+  S.profile.themeMode = mode;
+  document.documentElement.dataset.theme = mode === "light" ? "light" : "dark";
+  $("#btnTheme").textContent = mode === "light" ? "☀️" : "🌙";
+  setSeg("setTheme", mode === "light" ? "light" : "dark");
+}
+function segVal(id) { const el = document.getElementById(id); const on = el && el.querySelector("button.on"); return on ? on.dataset.val : ""; }
+function setSeg(id, val) { const el = document.getElementById(id); if (!el) return; $$("button", el).forEach((b) => b.classList.toggle("on", b.dataset.val === val)); }
+function wireSeg(id, onChange) {
+  const el = document.getElementById(id); if (!el) return;
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-val]"); if (!b) return;
+    $$("button", el).forEach((x) => x.classList.toggle("on", x === b));
+    if (onChange) onChange(b.dataset.val);
+  });
+}
+
+/* ---------------- selects ---------------- */
+function fillSubjectSelect(el, includeEmpty) {
+  if (!el) return;
+  const cur = el.value;
+  el.innerHTML = (includeEmpty ? `<option value="">${esc(t("allSubjects"))}</option>` : "") +
+    S.subjects.map((s) => `<option value="${esc(s.id)}">${esc(subjectName(s))}</option>`).join("") +
+    (S.subjects.length ? "" : `<option value="">${esc(t("noSubjectsYet"))}</option>`);
+  if (cur && S.subjects.some((s) => s.id === cur)) el.value = cur;
+}
+function fillAllSelects() {
+  fillSubjectSelect($("#t_subject")); fillSubjectSelect($("#top_subject"));
+  fillSubjectSelect($("#timerSubject")); fillSubjectSelect($("#m_subject"));
+  fillTopicSelect();
+}
+function fillTopicSelect() {
+  const subj = $("#timerSubject"), top = $("#timerTopic");
+  if (!subj || !top) return;
+  const cur = top.value;
+  const mine = S.topics.filter((x) => x.subjectId === subj.value);
+  top.innerHTML = `<option value="">${esc(t("selectTopicOptional"))}</option>` +
+    mine.map((x) => `<option value="${esc(x.id)}">${esc(x.chapterName)} — ${esc(x.title)}</option>`).join("");
+  if (cur && mine.some((x) => x.id === cur)) top.value = cur;
+}
+
+/* ---------------- ring helper ---------------- */
+const CIRC = 326.7;
+function ringSet(circleEl, frac) {
+  if (!circleEl) return;
+  const f = Math.max(0, Math.min(1, Number(frac) || 0));
+  circleEl.style.strokeDashoffset = String(CIRC * (1 - f));
+}
+
+/* ---------------- dashboard ---------------- */
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return t("greetMorning"); if (h < 17) return t("greetAfternoon"); if (h < 20) return t("greetEvening"); return t("greetNight");
+}
+function renderDashboard() {
+  const tk = M.tk;
+  $("#greetDate").textContent = dateLong(tk);
+  $("#greetName").textContent = greeting() + ", " + (S.profile.displayName || "");
+  $("#todayChip").textContent = dateLong(tk);
+  $("#heroExamChip").textContent = "🎯 " + (S.profile.targetExam || "BUET");
+  $("#heroStreakChip").textContent = "🔥 " + num(M.streak) + (isBn() ? " দিনের স্ট্রিক" : "-day streak");
+  $("#readinessScore").textContent = num(M.readiness);
+  ringSet($("#readinessRing"), M.readiness / 100);
+  const rb = [
+    [t("rbSyllabus"), M.parts.syllabus], [t("rbTarget"), M.parts.target],
+    [t("rbConsistency"), M.parts.consistency], [t("rbMock"), M.parts.mock],
+  ];
+  $("#readinessBars").innerHTML = rb.map((r) =>
+    `<div class="rb-row"><span>${esc(r[0])}</span><div class="bar"><div class="bar-fill" style="width:${Math.round(r[1])}%"></div></div><span class="rb-val">${num(Math.round(r[1]))}%</span></div>`).join("");
+  $("#weakLine").textContent = M.weakest
+    ? t("weakLine", { s: subjectName(M.weakest.subject), r: num(M.weakest.totalTopics ? Math.round((M.weakest.revisionTopics / M.weakest.totalTopics) * 100) : 0) })
+    : t("noWeak");
+  // stats
+  const pct = M.target > 0 ? Math.min(100, Math.round((M.todayMin / M.target) * 100)) : 0;
+  $("#statTodayMin").textContent = fmtMin(M.todayMin);
+  $("#statTodayBar").style.width = pct + "%";
+  $("#statTodayTarget").textContent = M.todayMin >= M.target ? t("goalDoneToday") : t("targetToday", { p: num(pct) }) + " · " + t("remainingToday", { m: fmtMin(M.target - M.todayMin) });
+  $("#statTasks").textContent = num(M.todayTasksDone) + "/" + num(M.todayTasksTotal);
+  $("#statTasksBar").style.width = (M.todayTasksTotal ? Math.round((M.todayTasksDone / M.todayTasksTotal) * 100) : 0) + "%";
+  $("#statTasksSub").textContent = t("tasksSub", { d: num(M.todayTasksDone), t: num(Math.max(0, M.todayTasksTotal - M.todayTasksDone)) });
+  $("#statWeek").textContent = fmtHoursShort(M.weekly);
+  $("#statWeekAvg").textContent = t("weekAvgSub", { m: fmtMin(M.weekly / 7) });
+  $("#statConsistency").textContent = num(M.consistency7) + "/7";
+  $("#statStreakSub").textContent = M.streak > 0 ? t("streakSub", { n: num(M.streak) }) : t("noStreak");
+  // weekly chart
+  const max7 = Math.max(60, ...M.series7.map((x) => x.minutes));
+  $("#weekChart").innerHTML = M.series7.map((x) => {
+    const hgt = Math.max(3, Math.round((x.minutes / max7) * 100));
+    return `<div class="wbar-wrap"><span class="wbar-val">${x.minutes > 0 ? fmtHoursShort(x.minutes) : ""}</span><div class="wbar${x.key === tk ? " today" : ""}" style="height:${hgt}%"></div></div>`;
+  }).join("");
+  $("#weekLabels").innerHTML = M.series7.map((x) => `<span>${esc(dayShort(x.key))}</span>`).join("");
+  // next exam
+  const ne = $("#nextExamCard");
+  if (M.nextExam) {
+    const dl = daysBetween(tk, M.nextExam.examDate);
+    const label = dl === 0 ? t("examToday") : t("daysLeft", { n: num(dl) });
+    ne.innerHTML = `<div class="row-item"><div class="row-main"><div class="row-title">${esc(M.nextExam.name)}</div>
+      <div class="row-sub">${esc(M.nextExam.category)} · ${esc(dateLong(M.nextExam.examDate))}${M.nextExam.notes ? " · " + esc(M.nextExam.notes) : ""}</div></div>
+      <div class="exam-days">${label}<small>${esc(num(M.nextExam.examDate.split("-")[2]))} ${esc(t("monthNames").split(",")[Number(M.nextExam.examDate.split("-")[1]) - 1])}</small></div></div>`;
+  } else ne.innerHTML = `<p class="empty">${esc(t("noExam"))}</p>`;
+  // subject list
+  const sl = $("#subjectList");
+  if (!M.subjSums.length) sl.innerHTML = `<p class="empty">${esc(t("noSubjectsYet"))}</p>`;
+  else sl.innerHTML = M.subjSums.map((sm) => {
+    const pctS = sm.totalTopics ? Math.round((sm.completedTopics / sm.totalTopics) * 100) : 0;
+    return `<div class="row-item"><span class="dot" style="background:${esc(sm.subject.colorHex)}"></span>
+      <div class="row-main"><div class="row-title">${esc(subjectName(sm.subject))}</div>
+      <div class="row-sub">${esc(t("topicsDoneOf", { d: num(sm.completedTopics), t: num(sm.totalTopics) }))} · ${esc(t("todayMinSub", { m: fmtMin(sm.today) }))}${sm.revisionTopics ? " · " + esc(t("revisionsLeft", { n: num(sm.revisionTopics) })) : ""}</div>
+      <div class="subj-bar"><div style="width:${pctS}%;background:${esc(sm.subject.colorHex)}"></div></div></div>
+      <b>${num(pctS)}%</b></div>`;
+  }).join("");
+  // today's tasks
+  const tt = S.tasks.filter((x) => x.scheduledDate === tk).sort((a, b) => b.createdAtMillis - a.createdAtMillis);
+  $("#todayTasksList").innerHTML = tt.length ? tt.map(taskRowHtml).join("") : `<p class="empty">${esc(t("noTasksToday"))}</p>`;
+}
+
+/* ---------------- tasks ---------------- */
+function taskRowHtml(x) {
+  const sub = subjectById(x.subjectId);
+  const priCls = x.priority === "HIGH" ? "high" : "";
+  const stPill = x.status === "COMPLETED" ? `<span class="pill done">✓ ${esc(t("taskDone"))}</span>`
+    : x.status === "MISSED" ? `<span class="pill missed">✕ ${esc(t("taskMissed"))}</span>`
+    : `<span class="pill ${priCls}">${x.priority === "HIGH" ? "🔴" : x.priority === "LOW" ? "🟢" : "🟡"} ${esc(t("taskPending"))}</span>`;
+  return `<div class="row-item">
+    <div class="row-main"><div class="row-title${x.status === "COMPLETED" ? " done" : ""}">${esc(x.title)}</div>
+    <div class="row-sub">${sub ? esc(subjectName(sub)) + " · " : ""}${esc(fmtMin(x.plannedMinutes))}${x.deadlineDate ? " · ⏰ " + esc(x.deadlineDate) : ""}</div></div>
+    ${stPill}
+    <div class="row-actions">
+      ${x.status !== "COMPLETED" ? `<button class="mini-btn ok" type="button" data-action="task-complete" data-id="${esc(x.id)}" title="${esc(t("markDone"))}">✓</button>` : ""}
+      ${x.status === "MISSED" ? `<button class="mini-btn" type="button" data-action="task-tomorrow" data-id="${esc(x.id)}" title="${esc(t("moveTomorrow"))}">↻</button>` : ""}
+      <button class="mini-btn del" type="button" data-action="task-delete" data-id="${esc(x.id)}">🗑️</button>
+    </div></div>`;
+}
+function renderTasks() {
+  const dateVal = $("#t_date").value || M.tk;
+  const list = S.tasks.filter((x) => x.scheduledDate === dateVal).sort((a, b) => {
+    const rank = (s) => (s === "PENDING" ? 0 : s === "MISSED" ? 1 : 2);
+    return rank(a.status) - rank(b.status) || b.createdAtMillis - a.createdAtMillis;
+  });
+  $("#taskListTitle").textContent = dateLong(dateVal) + " — " + t("todayTasksLabel");
+  $("#taskList").innerHTML = list.length ? list.map(taskRowHtml).join("") : `<p class="empty">${esc(t("noTasks"))}</p>`;
+  const missedToday = S.tasks.filter((x) => x.status === "MISSED" && x.scheduledDate <= M.tk);
+  const banner = $("#missedBanner");
+  if (missedToday.length) { banner.hidden = false; $("#missedText").textContent = num(missedToday.length) + " " + t("missedTasksWord") + " — " + t("moveMissedTomorrow"); }
+  else banner.hidden = true;
+}
+
+/* ---------------- syllabus ---------------- */
+let sylSubjectId = "";
+function renderSyllabus() {
+  const chips = $("#sylSubjectChips");
+  const all = [{ id: "", name: t("allSubjects"), colorHex: "#94a3b8" }, ...S.subjects];
+  chips.innerHTML = all.map((s) => `<button type="button" class="chip${s.id === sylSubjectId ? " on" : ""}" data-action="syl-subject" data-id="${esc(s.id)}"><span class="dot" style="display:inline-block;background:${esc(s.colorHex)}"></span> ${esc(s.name === t("allSubjects") ? s.name : subjectName(s))}</button>`).join("");
+  const topSub = $("#top_subject"); if (topSub && sylSubjectId) topSub.value = sylSubjectId;
+  let topics = S.topics.slice().sort((a, b) => a.subjectId.localeCompare(b.subjectId) || a.chapterName.localeCompare(b.chapterName) || a.createdAtMillis - b.createdAtMillis);
+  if (sylSubjectId) topics = topics.filter((x) => x.subjectId === sylSubjectId);
+  const wrap = $("#topicList");
+  if (!topics.length) { wrap.innerHTML = `<p class="empty">${esc(t("noTopicsYet"))}</p>`; return; }
+  const groups = {};
+  topics.forEach((x) => { const k = x.subjectId + "|" + x.chapterName; (groups[k] = groups[k] || []).push(x); });
+  wrap.innerHTML = Object.keys(groups).sort().map((k) => {
+    const parts = k.split("|"), sub = subjectById(parts[0]);
+    const rows = groups[k].map((x) => {
+      const stCls = x.status === "COMPLETED" ? "done" : x.status === "REVISION_REQUIRED" ? "rev" : x.status === "IN_PROGRESS" ? "prog" : "";
+      const stTxt = x.status === "COMPLETED" ? t("statusCompleted") : x.status === "REVISION_REQUIRED" ? t("statusRevisionRequired") : x.status === "IN_PROGRESS" ? t("statusInProgress") : t("statusNotStarted");
+      return `<div class="row-item"><div class="row-main"><div class="row-title">${esc(x.title)}</div>
+        <div class="row-sub">↻ ${esc(num(x.revisionCount))} ${esc(t("markRevised"))}${x.notes ? " · " + esc(x.notes) : ""}</div></div>
+        <button class="pill ${stCls}" type="button" data-action="topic-cycle" data-id="${esc(x.id)}" title="Status">${esc(stTxt)}</button>
+        <div class="row-actions"><button class="mini-btn ok" type="button" data-action="topic-rev" data-id="${esc(x.id)}" title="${esc(t("markRevised"))}">↻</button>
+        <button class="mini-btn del" type="button" data-action="topic-delete" data-id="${esc(x.id)}">🗑️</button></div></div>`;
+    }).join("");
+    return `<div class="card" style="margin-top:12px"><div class="card-head"><h2><span class="dot" style="display:inline-block;background:${esc(sub ? sub.colorHex : "#94a3b8")}"></span> ${esc(sub ? subjectName(sub) : "")} · ${esc(parts[1])}</h2><span class="pill">${esc(num(groups[k].length))}</span></div>${rows}</div>`;
+  }).join("");
+}
+
+/* ---------------- focus timer ---------------- */
+let timer = null;
+function defaultTimer() {
+  return { mode: "POMODORO", phase: "focus", running: false, startedAt: 0, accumSec: 0, targetSec: 25 * 60, focusMin: 25, breakMin: 5, cycles: 0, subjectId: "", topicId: "" };
+}
+function timerTargetSec() {
+  if (timer.mode === "STOPWATCH") return Infinity;
+  if (timer.mode === "COUNTDOWN") return Math.max(60, (Number($("#cdMinutes").value) || 60) * 60);
+  return (timer.phase === "break" ? timer.breakMin : timer.focusMin) * 60;
+}
+function timerElapsed() {
+  if (!timer) return 0;
+  return timer.accumSec + (timer.running ? Math.max(0, (Date.now() - timer.startedAt) / 1000) : 0);
+}
+function saveTimerDraft() { try { localStorage.setItem(TIMER_KEY, JSON.stringify(timer)); } catch (e) {} }
+function loadTimerDraft() {
+  try {
+    const raw = localStorage.getItem(TIMER_KEY);
+    if (!raw) return defaultTimer();
+    const d = JSON.parse(raw);
+    if (!d || !d.mode) return defaultTimer();
+    const t = Object.assign(defaultTimer(), d);
+    if (t.running) { t.accumSec = Math.min(t.targetSec || Infinity, timerElapsedOf(t)); t.running = false; t.startedAt = 0; }
+    return t;
+  } catch (e) { return defaultTimer(); }
+}
+function timerElapsedOf(t) { return (t.accumSec || 0) + (t.running ? Math.max(0, (Date.now() - (t.startedAt || 0)) / 1000) : 0); }
+let timerInt = null;
+function fmtClock(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  const p = (n) => String(n).padStart(2, "0");
+  return (h > 0 ? h + ":" : "") + p(m) + ":" + p(s);
+}
+function updateTimerUI() {
+  if (!timer) return;
+  const el = timerElapsed();
+  const tgt = timer.mode === "STOPWATCH" ? Infinity : timerTargetSec();
+  const remain = timer.mode === "STOPWATCH" ? el : Math.max(0, tgt - el);
+  $("#timerText").textContent = fmtClock(remain);
+  const frac = timer.mode === "STOPWATCH" ? Math.min(1, el / 3600) : (tgt > 0 ? el / tgt : 0);
+  ringSet($("#timerRingFg"), frac);
+  const phaseEl = $("#timerPhase");
+  if (timer.mode === "POMODORO") phaseEl.textContent = timer.phase === "break" ? t("phaseBreak") + " 🍵" : t("phaseFocus") + " 🍅";
+  else if (timer.mode === "COUNTDOWN") phaseEl.textContent = t("modeCountdown");
+  else phaseEl.textContent = t("modeStopwatch");
+  const started = el > 0.5 || timer.running;
+  const mainBtn = $("#btnTimerMain");
+  mainBtn.querySelector("span").textContent = timer.running ? t("timerPause") : (started ? t("timerResume") : t("timerStart"));
+  mainBtn.firstChild.textContent = timer.running ? "⏸️ " : "▶️ ";
+  $("#btnTimerSave").hidden = !started;
+  $("#btnTimerDiscard").hidden = !started;
+  $("#cycleInfo").textContent = timer.mode === "POMODORO"
+    ? t("cyclesDone", { n: num(timer.cycles) }) + (timer.running ? "" : (started ? " · " + t("pausedLabel") : " · " + t("readyLabel")))
+    : (timer.running ? "▶ " + (started ? t("timerResume") : t("timerStart")) : started ? t("pausedLabel") : t("readyLabel"));
+  $("#cdWrap").hidden = timer.mode !== "COUNTDOWN";
+  $("#pomoWrap").hidden = timer.mode !== "POMODORO";
+}
+function startTicking() {
+  if (timerInt) clearInterval(timerInt);
+  timerInt = setInterval(() => {
+    if (!timer || !timer.running) return;
+    const el = timerElapsed();
+    const tgt = timer.mode === "STOPWATCH" ? Infinity : timerTargetSec();
+    if (el >= tgt) { onTimerComplete(); return; }
+    updateTimerUI();
+  }, 250);
+}
+function onTimerComplete() {
+  const wasBreak = timer.mode === "POMODORO" && timer.phase === "break";
+  timer.accumSec = timerTargetSec(); timer.running = false; timer.startedAt = 0;
+  if (timer.mode === "POMODORO" && !wasBreak) {
+    saveSession(true);
+    timer.cycles++; timer.phase = "break"; timer.accumSec = 0; timer.startedAt = Date.now(); timer.running = true;
+    toast(t("focusDoneNext", { n: num(timer.breakMin) }));
+  } else if (wasBreak) {
+    timer.phase = "focus"; timer.accumSec = 0;
+    toast(t("breakDone"));
+  } else {
+    saveSession(true);
+    toast(t("timerAutoSaved"));
+    timer.accumSec = 0;
+  }
+  saveTimerDraft(); updateTimerUI(); startTicking();
+}
+function saveSession(auto) {
+  const secs = Math.floor(timerElapsed());
+  if (secs < 30) { if (!auto) toast(t("timerTooShort")); return false; }
+  const complete = timer.mode === "STOPWATCH" ? true : secs >= timerTargetSec() * 0.9;
+  S.sessions.push({
+    id: uid("ses"), subjectId: timer.subjectId || (S.subjects[0] && S.subjects[0].id) || "",
+    topicId: timer.topicId || "", mode: timer.mode, durationSeconds: secs,
+    dateKey: todayKey(), status: complete ? "COMPLETED" : "INCOMPLETE", createdAtMillis: Date.now(),
+  });
+  save(); refreshMetrics();
+  if (!auto || timer.mode !== "POMODORO") toast(t("savedSession"));
+  return true;
+}
+function timerMainToggle() {
+  if (!timer) return;
+  timer.subjectId = $("#timerSubject").value || timer.subjectId || "";
+  timer.topicId = $("#timerTopic").value || "";
+  if (timer.running) {
+    timer.accumSec = timerElapsed(); timer.running = false; timer.startedAt = 0;
+  } else {
+    if (timer.mode !== "STOPWATCH" && timerElapsed() >= timerTargetSec()) timer.accumSec = 0;
+    timer.running = true; timer.startedAt = Date.now();
+  }
+  saveTimerDraft(); updateTimerUI(); startTicking();
+}
+function timerSaveDiscard(saveIt) {
+  if (saveIt) { if (saveSession(false)) { /* saved */ } }
+  timer.accumSec = 0; timer.running = false; timer.startedAt = 0;
+  if (timer.mode === "POMODORO") timer.phase = "focus";
+  saveTimerDraft(); updateTimerUI(); startTicking();
+}
+function renderRecentLogs() {
+  const items = [];
+  S.sessions.forEach((s) => items.push({ kind: "session", id: s.id, subjectId: s.subjectId, topicId: s.topicId, dateKey: s.dateKey, minutes: (s.durationSeconds || 0) / 60, label: s.mode, createdAtMillis: s.createdAtMillis, status: s.status }));
+  S.manual.forEach((m) => items.push({ kind: "manual", id: m.id, subjectId: m.subjectId, topicId: m.topicId, dateKey: m.dateKey, minutes: m.durationMinutes || 0, label: m.note || m.sourceLabel || "", createdAtMillis: m.createdAtMillis, status: "" }));
+  items.sort((a, b) => b.createdAtMillis - a.createdAtMillis);
+  const top = items.slice(0, 10);
+  $("#recentLogs").innerHTML = top.length ? top.map((it) => {
+    const sub = subjectById(it.subjectId), top2 = topicById(it.topicId);
+    return `<div class="row-item"><span class="pill ${it.kind === "session" ? "prog" : ""}">${it.kind === "session" ? esc(t("sourceTimer")) : esc(t("sourceManual"))}</span>
+      <div class="row-main"><div class="row-title">${esc(sub ? subjectName(sub) : "—")}${top2 ? " · " + esc(top2.title) : ""}</div>
+      <div class="row-sub">${esc(it.dateKey === todayKey() ? t("todayWord") : it.dateKey)} · ${esc(fmtMin(it.minutes))}${it.label && it.kind === "manual" ? " · " + esc(it.label) : ""}${it.status === "INCOMPLETE" ? " · " + esc(t("taskPending")) : ""}</div></div>
+      <div class="row-actions"><button class="mini-btn del" type="button" data-action="log-delete" data-kind="${it.kind}" data-id="${esc(it.id)}">🗑️</button></div></div>`;
+  }).join("") : `<p class="empty">${esc(t("noLogsYet"))}</p>`;
+}
+
+/* ---------------- reports ---------------- */
+function renderReports() {
+  const tk = M.tk;
+  $("#repDailyAvg").textContent = fmtMin(M.weekly / 7);
+  $("#repWeekTotal").textContent = fmtHoursShort(M.weekly);
+  $("#repMonthTotal").textContent = fmtHoursShort(M.monthly);
+  const s14 = lastNDaysMinutes(14);
+  const max14 = Math.max(60, ...s14.map((x) => x.minutes));
+  $("#last14Chart").innerHTML = s14.map((x) => `<div class="wbar-wrap"><div class="wbar${x.key === tk ? " today" : ""}" style="height:${Math.max(3, Math.round((x.minutes / max14) * 100))}%"></div></div>`).join("");
+  $("#last14Labels").innerHTML = s14.map((x, i) => `<span>${i % 2 === 0 || x.key === tk ? num(Number(x.key.slice(8))) : ""}</span>`).join("");
+  $("#targetBars").innerHTML = M.subjSums.length ? M.subjSums.map((sm) => {
+    const targetM = Math.max(60, (Number(sm.subject.targetHoursWeekly) || 0) * 60);
+    const pct = Math.min(100, Math.round((sm.last7 / targetM) * 100));
+    return `<div class="row-item"><span class="dot" style="background:${esc(sm.subject.colorHex)}"></span>
+      <div class="row-main"><div class="row-title">${esc(subjectName(sm.subject))}</div>
+      <div class="subj-bar" style="max-width:none"><div style="width:${pct}%;background:${esc(sm.subject.colorHex)}"></div></div></div>
+      <b>${esc(fmtMin(sm.last7))}</b><span class="muted small">/ ${esc(fmtMin(targetM))}</span></div>`;
+  }).join("") : `<p class="empty">${esc(t("noSubjectsYet"))}</p>`;
+  $("#consistencyDots").innerHTML = s14.map((x) => `<span class="cdot${x.minutes > 0 ? " on" : ""}${x.key === tk ? " today" : ""}" title="${esc(x.key)}">${x.minutes > 0 ? "✓" : num(Number(x.key.slice(8)))}</span>`).join("");
+  // exams
+  const exams = S.exams.slice().sort((a, b) => a.examDate.localeCompare(b.examDate));
+  $("#examList").innerHTML = exams.length ? exams.map((e) => {
+    const dl = daysBetween(tk, e.examDate);
+    const daysTxt = dl < 0 ? t("examPast") : dl === 0 ? t("examToday") : t("daysLeft", { n: num(dl) });
+    return `<div class="row-item"><div class="row-main"><div class="row-title">${esc(e.name)}</div>
+      <div class="row-sub">${esc(e.category)} · ${esc(dateLong(e.examDate))} · ${esc(t("targetScoreField"))}: ${esc(num(e.targetScore))}%${e.notes ? " · " + esc(e.notes) : ""}</div></div>
+      <span class="pill ${dl >= 0 && dl <= 7 ? "high" : "prog"}">${esc(daysTxt)}</span>
+      <div class="row-actions"><button class="mini-btn del" type="button" data-action="exam-delete" data-id="${esc(e.id)}">🗑️</button></div></div>`;
+  }).join("") : `<p class="empty">${esc(t("noExamsYet"))}</p>`;
+  // mocks
+  $("#mockAvgScore").textContent = S.mocks.length ? num(Math.round(M.avgScore)) + "%" : "—";
+  $("#mockAvgAcc").textContent = S.mocks.length ? num(Math.round(M.avgAcc)) + "%" : "—";
+  $("#mockCount").textContent = num(S.mocks.length);
+  const mocks = S.mocks.slice().sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+  $("#mockList").innerHTML = mocks.length ? mocks.map((m) => {
+    const sub = subjectById(m.subjectId);
+    const acc = (m.correctCount + m.wrongCount) > 0 ? Math.round((m.correctCount / (m.correctCount + m.wrongCount)) * 100) : Math.round(m.totalMarks ? (m.obtainedMarks / m.totalMarks) * 100 : 0);
+    const score = m.totalMarks > 0 ? Math.round((m.obtainedMarks / m.totalMarks) * 100) : 0;
+    return `<div class="row-item"><div class="row-main"><div class="row-title">${esc(m.title)}</div>
+      <div class="row-sub">${esc(m.dateKey)}${sub ? " · " + esc(subjectName(sub)) : ""} · ${esc(num(m.obtainedMarks))}/${esc(num(m.totalMarks))} · ✓${esc(num(m.correctCount))} ✕${esc(num(m.wrongCount))}${m.mistakeNotes ? " · ⚠️ " + esc(m.mistakeNotes) : ""}</div>
+      <div class="subj-bar" style="max-width:110px"><div style="width:${score}%;background:${score >= 70 ? "var(--green)" : score >= 45 ? "var(--amber)" : "var(--red)"}"></div></div></div>
+      <span class="pill ${acc >= 70 ? "done" : acc >= 45 ? "prog" : "high"}">${esc(t("scoreLabel"))} ${esc(num(score))}% · ${esc(t("accuracyLabel"))} ${esc(num(acc))}%</span>
+      <div class="row-actions"><button class="mini-btn del" type="button" data-action="mock-delete" data-id="${esc(m.id)}">🗑️</button></div></div>`;
+  }).join("") : `<p class="empty">${esc(t("noMocksYet"))}</p>`;
+}
+
+/* ---------------- AI coach (local, from real data) ---------------- */
+let aiMessages = [];
+function aiReplyFor(promptKey, rawText) {
+  const tk = M.tk, bn = isBn();
+  const L = (b, e) => (bn ? b : e);
+  const weakest = M.weakest;
+  const remaining = Math.max(0, M.target - M.todayMin);
+  const upcomingTasks = S.tasks.filter((x) => x.status === "PENDING" && x.scheduledDate >= tk).sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate)).slice(0, 3);
+  const revTopics = S.topics.filter((x) => x.status === "REVISION_REQUIRED");
+  const q = (rawText || "").toLowerCase();
+  let kind = promptKey || "";
+  if (!kind) {
+    if (/weak|দুর্বল|দুর্বলতা/.test(q)) kind = "weak";
+    else if (/tomorrow|আগামীকাল|কালকের|plan|প্ল্যান/.test(q)) kind = "tomorrow";
+    else if (/audit|অডিট|week|সপ্তাহ/.test(q)) kind = "audit";
+    else if (/buet|বুয়েট/.test(q)) kind = "buet";
+    else if (/mock|মক/.test(q)) kind = "mock";
+    else if (/revision|রিভিশন/.test(q)) kind = "revision";
+    else kind = "general";
+  }
+  if (kind === "weak") {
+    if (!weakest) return L("এখনো কোনো বিষয় যোগ হয়নি। প্রোফাইলে বিষয় যোগ করে সিলেবাস সাজান, তারপর আমি দুর্বলতা বিশ্লেষণ করতে পারব।", "No subjects yet. Add subjects in Profile and build your syllabus first.");
+    const sub = weakest.subject;
+    const lines = [
+      L(`📊 আপনার সবচেয়ে বেশি মনোযোগ দরকার: ${subjectName(sub)}`, `📊 Needs most attention: ${subjectName(sub)}`),
+      `• ${L("গত ৭ দিনে পড়া", "Last 7 days study")}: ${fmtMin(weakest.last7)} (${L("লক্ষ্য", "target")} ${fmtMin((Number(sub.targetHoursWeekly) || 0) * 60)})`,
+      `• ${L("সিলেবাস অগ্রগতি", "Syllabus progress")}: ${num(weakest.completedTopics)}/${num(weakest.totalTopics)} ${L("টপিক শেষ", "topics done")}`,
+      `• ${L("রিভিশন বাকি", "Revision pending")}: ${num(weakest.revisionTopics)} ${L("টি টপিক", "topics")}`,
+      L(`👉 আজ অন্তত ৫০ মিনিট ${subjectName(sub)} পড়ুন — প্রথমে রিভিশন-বাকি টপিকগুলো দিয়ে শুরু করুন।`, `👉 Study ${subjectName(sub)} for at least 50 minutes today — start with revision-pending topics.`),
+    ];
+    return lines.join("\n");
+  }
+  if (kind === "tomorrow") {
+    const lines = [L("🗓️ আগামীকালের পরামর্শ (আপনার আসল ডেটা থেকে):", "🗓️ Tomorrow's plan (from your real data):")];
+    if (remaining > 0) lines.push(`• ${L("আজকের বাকি লক্ষ্য", "Today's remaining target")}: ${fmtMin(remaining)} — ${L("সম্ভব হলে আজই শেষ করুন", "try to finish today")}.`);
+    upcomingTasks.forEach((x) => lines.push(`• ${L("টাস্ক", "Task")}: ${x.title} (${fmtMin(x.plannedMinutes)}${x.scheduledDate === tk ? "" : " · " + x.scheduledDate})`));
+    if (revTopics.length) lines.push(`• ↻ ${L("রিভিশন সেশন রাখুন", "Keep a revision session")}: ${revTopics.slice(0, 2).map((x) => x.title).join(", ")}`);
+    if (M.nextExam) lines.push(`• 🎯 ${M.nextExam.name}: ${daysBetween(tk, M.nextExam.examDate)} ${L("দিন বাকি — প্রতিদিনের ছোট অগ্রগতিই মূল", "days left — small daily progress is everything")}.`);
+    if (upcomingTasks.length === 0 && !revTopics.length) lines.push(L("• কালকের জন্য ২–৩টি টাস্ক প্ল্যানারে যোগ করুন (একটি উচ্চ অগ্রাধিকারের)।", "• Add 2–3 tasks for tomorrow in Planner (one high priority)."));
+    return lines.join("\n");
+  }
+  if (kind === "audit") {
+    const lines = [
+      L("🔍 এই সপ্তাহের অডিট:", "🔍 This week's audit:"),
+      `• ${L("মোট পড়া (৭ দিন)", "Total study (7d)")}: ${fmtHoursShort(M.weekly)} (${L("গড়", "avg")} ${fmtMin(M.weekly / 7)}/${L("দিন", "day")})`,
+      `• ${L("সাপ্তাহিক লক্ষ্যের", "Of weekly target")}: ${num(Math.round((M.weekly / Math.max(60, M.target * 7)) * 100))}%`,
+      `• ${L("ধারাবাহিকতা", "Consistency")}: ${num(M.consistency7)}/7 ${L("দিন পড়েছেন", "days studied")} · 🔥 ${L("স্ট্রিক", "streak")} ${num(M.streak)} ${L("দিন", "days")}`,
+      `• ${L("টাস্ক শেষ", "Tasks done")}: ${num(M.todayTasksDone)}/${num(M.todayTasksTotal)} (${L("আজ", "today")})`,
+      M.mocks.length ? `• ${L("মক গড় accuracy", "Mock avg accuracy")}: ${num(Math.round(M.avgAcc))}% (${L("স্কোর", "score")} ${num(Math.round(M.avgScore))}%)` : `• ${L("এই সপ্তাহে একটি মক টেস্ট দিন — নিজেকে যাচাই করুন।", "Take a mock test this week to check yourself.")}`,
+    ];
+    return lines.join("\n");
+  }
+  if (kind === "buet") {
+    const dl = M.nextExam ? daysBetween(tk, M.nextExam.examDate) : null;
+    const lines = [
+      L("🎯 BUET প্রস্তুতির টিপস:", "🎯 BUET preparation tips:"),
+      L("• গণিত + পদার্থবিজ্ঞানই স্কোরের ভিত্তি — প্রতিদিন এই দুটিতে অন্তত ২ ঘণ্টা রাখুন।", "• Math + Physics are the foundation — keep at least 2 hours daily for them."),
+      L("• প্রতি সপ্তাহে অন্তত ১টি পূর্ণ মক টেস্ট সময় ধরে দিন; ভুলগুলো নোট করে রিভিশন তালিকায় যোগ করুন।", "• Take at least 1 full timed mock weekly; log mistakes and add them to your revision list."),
+      dl !== null ? `• ${L("আপনার প্রস্তুতি স্কোর এখন", "Your readiness score is now")} ${num(M.readiness)}/100 · ${L("পরীক্ষার বাকি", "exam in")} ${num(dl)} ${L("দিন", "days")}` : `• ${L("আপনার প্রস্তুতি স্কোর এখন", "Your readiness score is now")} ${num(M.readiness)}/100`,
+      L("• আগের বছরের প্রশ্ন (BUET) টাইমার ধরে সমাধান করুন — ফোকাস ট্যাব ব্যবহার করুন।", "• Solve past BUET questions with a timer — use the Focus tab."),
+      L("• ঘুম ও খাবার ঠিক রাখুন; ক্লান্ত মস্তিষ্কে দীর্ঘ সেশন ফল দেয় না।", "• Sleep and food first; long sessions on a tired brain don't pay off."),
+    ];
+    return lines.filter(Boolean).join("\n");
+  }
+  if (kind === "mock") {
+    if (!S.mocks.length) return L("📝 এখনো কোনো মক টেস্ট যোগ হয়নি। রিপোর্ট ট্যাবে একটি টেস্ট যোগ করুন — তারপর আমি স্কোর বিশ্লেষণ করব।", "📝 No mock tests yet. Add one in Reports and I'll analyze your scores.");
+    const worst = S.mocks.slice().sort((a, b) => (a.obtainedMarks / Math.max(1, a.totalMarks)) - (b.obtainedMarks / Math.max(1, b.totalMarks)))[0];
+    return [
+      L("📝 মক টেস্ট বিশ্লেষণ:", "📝 Mock analysis:"),
+      `• ${L("গড় স্কোর", "Average score")}: ${num(Math.round(M.avgScore))}% · ${L("accuracy", "accuracy")}: ${num(Math.round(M.avgAcc))}%`,
+      `• ${L("সবচেয়ে খারাপ পারফরম্যান্স", "Weakest performance")}: ${worst.title} (${num(Math.round((worst.obtainedMarks / Math.max(1, worst.totalMarks)) * 100))}%)`,
+      worst.mistakeNotes ? `• ⚠️ ${L("ভুলের নোট", "Mistake note")}: ${worst.mistakeNotes}` : "",
+      L("👉 কম স্কোরের টপিকগুলো রিভিশন তালিকায় তুলে আগামী ৩ দিনে আবার অনুশীলন করুন।", "👉 Put low-score topics on your revision list and redo them in the next 3 days."),
+    ].filter(Boolean).join("\n");
+  }
+  if (kind === "revision") {
+    if (!revTopics.length) return L("↻ রিভিশন-বাকি কোনো টপিক নেই — দারুণ! নতুন টপিক শিখলে শেষ হলে রিভিশন মার্ক করুন।", "↻ No revision-pending topics — great! Mark topics for revision as you learn new ones.");
+    return [L("↻ রিভিশন দরকার এমন টপিক:", "↻ Topics needing revision:"), ...revTopics.slice(0, 5).map((x) => `• ${x.title} (${subjectName(subjectById(x.subjectId)) || ""}) — ↻ ${num(x.revisionCount)}`)].join("\n");
+  }
+  return [
+    L("আমি আপনার পড়ার ডেটা বিশ্লেষণ করে সাহায্য করতে পারি। চেষ্টা করুন:", "I can help analyze your study data. Try asking:"),
+    L("• \"আমার দুর্বলতা কী?\"  • \"আগামীকালের প্ল্যান দাও\"  • \"এই সপ্তাহের অডিট করো\"  • \"BUET টিপস দাও\"", "• \"What's my weakness?\" • \"Plan my tomorrow\" • \"Audit my week\" • \"BUET tips please\""),
+    `• ${L("আজ পড়েছেন", "Studied today")}: ${fmtMin(M.todayMin)} · ${L("প্রস্তুতি স্কোর", "readiness")}: ${num(M.readiness)}/100 · 🔥 ${num(M.streak)}`,
+  ].join("\n");
+}
+function aiPush(role, text) {
+  aiMessages.push({ role, text });
+  const wrap = $("#aiChat");
+  const row = document.createElement("div");
+  row.className = "msg-row " + (role === "user" ? "user" : "");
+  row.innerHTML = `<div class="bubble ${role === "user" ? "user" : "bot"}"></div>`;
+  row.querySelector(".bubble").textContent = text;
+  wrap.appendChild(row);
+  wrap.scrollTop = wrap.scrollHeight;
+  return row.querySelector(".bubble");
+}
+function aiAsk(promptKey, text) {
+  $("#rtab-ai").hidden = false;
+  if (text) aiPush("user", text);
+  const thinking = aiPush("bot", t("aiThinking"));
+  M = computeMetrics();
+  setTimeout(() => { thinking.textContent = aiReplyFor(promptKey, text); $("#aiChat").scrollTop = 1e9; }, 650);
+}
+function renderAiWelcome() {
+  const wrap = $("#aiChat");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  aiPush("bot", t("aiWelcome"));
+}
+
+/* ---------------- profile ---------------- */
+function renderProfile() {
+  $("#profileNameShow").textContent = S.profile.displayName || "—";
+  $("#profileMeta").textContent = "🎯 " + (S.profile.targetExam || "") + " · " + fmtMin(S.profile.dailyTargetMinutes) + "/" + (isBn() ? "দিন" : "day") + " · " + t("versionFooter");
+  $("#setName").value = S.profile.displayName || "";
+  $("#setExam").value = S.profile.targetExam || "BUET";
+  $("#setTargetH").value = (Number(S.profile.dailyTargetMinutes) || 360) / 60;
+  setSeg("setLang", lang()); setSeg("setTheme", S.profile.themeMode === "light" ? "light" : "dark");
+  // subjects manage
+  $("#subjManageList").innerHTML = S.subjects.length ? S.subjects.map((s) => `
+    <div class="row-item"><span class="dot" style="background:${esc(s.colorHex)}"></span>
+    <div class="row-main"><div class="row-title">${esc(subjectName(s))}</div><div class="row-sub">${esc(s.name)} · ${esc(t("weekTargetSub", { h: num(s.targetHoursWeekly) }))}</div></div>
+    <div class="row-actions"><button class="mini-btn del" type="button" data-action="subj-delete" data-id="${esc(s.id)}">🗑️</button></div></div>`).join("")
+    : `<p class="empty">${esc(t("noSubjectsYet"))}</p>`;
+  // reviews
+  const revs = S.reviews.slice().sort((a, b) => b.dateKey.localeCompare(a.dateKey)).slice(0, 7);
+  $("#reviewHistory").innerHTML = revs.length ? revs.map((r) => `
+    <div class="review-item"><div class="row-title">${esc(dateLong(r.dateKey))} <span class="pill">${esc(["😞", "😐", "🙂", "😄", "🤩"][(r.moodRating || 3) - 1] || "🙂")} ${esc(t("moodWord"))} ${esc(num(r.moodRating || 3))}</span>${r.goalMet ? ` <span class="pill done">${esc(t("goalMetBadge"))}</span>` : ""}</div>
+    ${r.completedChapterNote ? `<div class="row-sub">✓ ${esc(r.completedChapterNote)}</div>` : ""}
+    ${r.pendingSummary ? `<div class="row-sub">• ${esc(r.pendingSummary)}</div>` : ""}
+    ${r.tomorrowTopGoal ? `<div class="row-sub">🎯 ${esc(r.tomorrowTopGoal)}</div>` : ""}</div>`).join("")
+    : `<p class="empty">${esc(t("noReviewsYet"))}</p>`;
+  const todayRev = S.reviews.find((r) => r.dateKey === todayKey());
+  if (todayRev) {
+    $("#r_done").value = todayRev.completedChapterNote || "";
+    $("#r_pending").value = todayRev.pendingSummary || "";
+    $("#r_tomorrow").value = todayRev.tomorrowTopGoal || "";
+    setSeg("r_mood", String(todayRev.moodRating || 3));
+  }
+}
+
+/* ---------------- render all ---------------- */
+function refreshMetrics() { M = computeMetrics(); }
+function renderAll() {
+  refreshMetrics();
+  applyI18n(); fillAllSelects();
+  renderDashboard(); renderTasks(); renderSyllabus(); renderReports(); renderProfile(); renderRecentLogs();
+  updateTimerUI();
+}
+function showView(name) {
+  $$(".view").forEach((v) => { v.hidden = v.id !== "view-" + name; });
+  $$(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+/* ---------------- starter syllabus ---------------- */
+function loadStarter() {
+  const now = Date.now();
+  const defs = [
+    ["sub_math", "Mathematics", "উচ্চতর গণিত", "#6366F1", 14],
+    ["sub_physics", "Physics", "পদার্থবিজ্ঞান", "#0EA5E9", 14],
+    ["sub_chemistry", "Chemistry", "রসায়ন", "#10B981", 10],
+    ["sub_english", "English", "ইংরেজি", "#F59E0B", 4],
+  ];
+  defs.forEach((d) => { if (!subjectById(d[0])) S.subjects.push({ id: d[0], name: d[1], nameBn: d[2], colorHex: d[3], targetHoursWeekly: d[4] }); });
+  const starterTopics = [
+    ["sub_math", "Calculus", "Limits & Differentiation"], ["sub_math", "Calculus", "Integration & Area Under Curve"],
+    ["sub_math", "Conics", "Parabola, Ellipse & Hyperbola"], ["sub_math", "Matrices", "Determinants & Inverse Matrix"],
+    ["sub_physics", "Mechanics", "Newtonian Mechanics & Torque"], ["sub_physics", "Thermodynamics", "First & Second Law"],
+    ["sub_physics", "Electrostatics", "Gauss Law & Capacitors"], ["sub_physics", "Optics", "Physical Optics & Interference"],
+    ["sub_chemistry", "Organic Chemistry", "Reaction Mechanisms & Aromaticity"], ["sub_chemistry", "Physical Chemistry", "Chemical Equilibrium & Kp/Kc"],
+    ["sub_chemistry", "Electrochemistry", "Nernst Equation & Cells"], ["sub_english", "Grammar & Usage", "Conditionals, Tense & Prepositions"],
+  ];
+  starterTopics.forEach((x, i) => {
+    const id = "top_starter_" + i;
+    if (!S.topics.some((t2) => t2.id === id || (t2.subjectId === x[0] && t2.title === x[2])))
+      S.topics.push({ id, subjectId: x[0], chapterName: x[1], title: x[2], status: "NOT_STARTED", revisionCount: 0, notes: "", createdAtMillis: now + i });
+  });
+  save(); renderAll(); toast(t("starterLoaded"));
+}
+
+/* ---------------- exports ---------------- */
+function download(name, content, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function buildCsv() {
+  const subMap = {}; S.subjects.forEach((s) => { subMap[s.id] = s.name; });
+  const lines = ["Type,Date,Subject,DurationMinutes,StatusOrSource,Details"];
+  S.sessions.slice().sort((a, b) => b.dateKey.localeCompare(a.dateKey)).forEach((s) => {
+    lines.push(`Timer,${s.dateKey},"${(subMap[s.subjectId] || s.subjectId || "").replace(/"/g, "'")}",${Math.round((s.durationSeconds || 0) / 60)},"${s.mode}/${s.status}",""`);
+  });
+  S.manual.slice().sort((a, b) => b.dateKey.localeCompare(a.dateKey)).forEach((m) => {
+    lines.push(`Manual,${m.dateKey},"${(subMap[m.subjectId] || m.subjectId || "").replace(/"/g, "'")}",${m.durationMinutes || 0},"${(m.sourceLabel || "").replace(/"/g, "'")}","${(m.note || "").replace(/"/g, "'")}"`);
+  });
+  if (S.mocks.length) {
+    lines.push("", "MockTest,Date,Title,ObtainedMarks,TotalMarks,AccuracyPercent,Mistakes");
+    S.mocks.slice().sort((a, b) => b.dateKey.localeCompare(a.dateKey)).forEach((m) => {
+      const acc = (m.correctCount + m.wrongCount) > 0 ? ((m.correctCount / (m.correctCount + m.wrongCount)) * 100).toFixed(1) : "0.0";
+      lines.push(`Mock,${m.dateKey},"${(m.title || "").replace(/"/g, "'")}",${m.obtainedMarks},${m.totalMarks},${acc},"${(m.mistakeNotes || "").replace(/"/g, "'")}"`);
+    });
+  }
+  return lines.join("\n");
+}
+
+/* ---------------- sheet forms (exam / mock) ---------------- */
+function examFormHtml() {
+  return `<form id="examForm" class="form-grid">
+    <label class="field"><span>${esc(t("examNameField"))}</span><input name="name" required placeholder="BUET Admission" /></label>
+    <label class="field"><span>${esc(t("categoryField"))}</span><select name="category">
+      ${["BUET", "ENGINEERING", "PUBLIC_UNI", "MEDICAL", "OTHER"].map((c) => `<option value="${c}">${c === "BUET" ? "BUET" : c === "ENGINEERING" ? "Engineering (CKRUET)" : c === "PUBLIC_UNI" ? "Public University" : c === "MEDICAL" ? "Medical" : "অন্যান্য"}</option>`).join("")}</select></label>
+    <label class="field"><span>${esc(t("dateField"))}</span><input name="examDate" type="date" required value="${addDaysKey(todayKey(), 60)}" /></label>
+    <label class="field"><span>${esc(t("targetScoreField"))}</span><input name="targetScore" type="number" min="1" max="100" value="80" /></label>
+    <label class="field"><span>${esc(t("notesField"))}</span><input name="notes" /></label>
+    <button class="btn primary" type="submit">➕ ${esc(t("add"))}</button></form>`;
+}
+function mockFormHtml() {
+  return `<form id="mockForm" class="form-grid">
+    <label class="field grow"><span>${esc(t("mockTitleField"))}</span><input name="title" required placeholder="Math Weekly Model Test" /></label>
+    <label class="field"><span>${esc(t("subjectField"))}</span><select name="subjectId">${S.subjects.map((s) => `<option value="${esc(s.id)}">${esc(subjectName(s))}</option>`).join("")}</select></label>
+    <label class="field"><span>${esc(t("dateField"))}</span><input name="dateKey" type="date" required value="${todayKey()}" /></label>
+    <label class="field"><span>${esc(t("totalMarksField"))}</span><input name="totalMarks" type="number" min="1" step="any" value="100" /></label>
+    <label class="field"><span>${esc(t("obtainedField"))}</span><input name="obtainedMarks" type="number" min="0" step="any" required /></label>
+    <label class="field"><span>${esc(t("correctField"))}</span><input name="correctCount" type="number" min="0" value="0" /></label>
+    <label class="field"><span>${esc(t("wrongField"))}</span><input name="wrongCount" type="number" min="0" value="0" /></label>
+    <label class="field grow"><span>${esc(t("mistakesField"))}</span><textarea name="mistakeNotes" rows="2"></textarea></label>
+    <button class="btn primary" type="submit">➕ ${esc(t("add"))}</button></form>`;
+}
+
+/* ---------------- events ---------------- */
+function bindEvents() {
+  // tabs
+  $("#tabbar").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) showView(b.dataset.tab); });
+  document.addEventListener("click", (e) => {
+    const g = e.target.closest("[data-goto]"); if (g) { showView(g.dataset.goto); return; }
+    const a = e.target.closest("[data-action]"); if (!a) return;
+    const act = a.dataset.action, id = a.dataset.id;
+    (async () => {
+      if (act === "task-complete") { const x = S.tasks.find((y) => y.id === id); if (x) { x.status = "COMPLETED"; save(); renderAll(); } }
+      else if (act === "task-delete") { if (await openConfirm(t("confirmDelete"))) { S.tasks = S.tasks.filter((y) => y.id !== id); save(); renderAll(); toast(t("deleted")); } }
+      else if (act === "task-tomorrow") { const x = S.tasks.find((y) => y.id === id); if (x) { x.scheduledDate = addDaysKey(todayKey(), 1); x.status = "PENDING"; save(); renderAll(); toast(t("moveTomorrow")); } }
+      else if (act === "topic-cycle") {
+        const x = S.topics.find((y) => y.id === id); if (!x) return;
+        const order = ["NOT_STARTED", "IN_PROGRESS", "COMPLETED", "REVISION_REQUIRED"];
+        x.status = order[(order.indexOf(x.status) + 1) % order.length]; save(); renderAll();
+      } else if (act === "topic-rev") {
+        const x = S.topics.find((y) => y.id === id); if (!x) return;
+        x.revisionCount = (x.revisionCount || 0) + 1;
+        if (x.status === "REVISION_REQUIRED") x.status = "IN_PROGRESS";
+        save(); renderAll();
+      } else if (act === "topic-delete") { if (await openConfirm(t("confirmDelete"))) { S.topics = S.topics.filter((y) => y.id !== id); save(); renderAll(); toast(t("deleted")); } }
+      else if (act === "log-delete") {
+        if (await openConfirm(t("confirmDelete"))) {
+          if (a.dataset.kind === "session") S.sessions = S.sessions.filter((y) => y.id !== id);
+          else S.manual = S.manual.filter((y) => y.id !== id);
+          save(); renderAll(); toast(t("deleted"));
+        }
+      } else if (act === "exam-delete") { if (await openConfirm(t("confirmDelete"))) { S.exams = S.exams.filter((y) => y.id !== id); save(); renderAll(); toast(t("deleted")); } }
+      else if (act === "mock-delete") { if (await openConfirm(t("confirmDelete"))) { S.mocks = S.mocks.filter((y) => y.id !== id); save(); renderAll(); toast(t("deleted")); } }
+      else if (act === "subj-delete") {
+        const s = subjectById(id); if (!s) return;
+        if (await openConfirm(t("deleteSubjectConfirm", { s: subjectName(s) }))) {
+          S.subjects = S.subjects.filter((y) => y.id !== id);
+          S.topics = S.topics.filter((y) => y.subjectId !== id);
+          S.tasks = S.tasks.filter((y) => y.subjectId !== id);
+          S.sessions = S.sessions.filter((y) => y.subjectId !== id);
+          S.manual = S.manual.filter((y) => y.subjectId !== id);
+          S.mocks = S.mocks.filter((y) => y.subjectId !== id);
+          if (sylSubjectId === id) sylSubjectId = "";
+          save(); renderAll(); toast(t("deleted"));
+        }
+      }
+      else if (act === "syl-subject") { sylSubjectId = id; renderSyllabus(); }
+    })();
+  });
+  // subtabs
+  $$(".subtab[data-ptab]").forEach((b) => b.addEventListener("click", () => {
+    $$(".subtab[data-ptab]").forEach((x) => x.classList.toggle("active", x === b));
+    $("#ptab-tasks").hidden = b.dataset.ptab !== "tasks";
+    $("#ptab-syllabus").hidden = b.dataset.ptab !== "syllabus";
+    if (b.dataset.ptab === "syllabus") renderSyllabus();
+  }));
+  $$(".subtab[data-rtab]").forEach((b) => b.addEventListener("click", () => {
+    $$(".subtab[data-rtab]").forEach((x) => x.classList.toggle("active", x === b));
+    ["analytics", "admission", "ai"].forEach((k) => { $("#rtab-" + k).hidden = b.dataset.rtab !== k; });
+  }));
+  // seg controls
+  wireSeg("t_priority"); wireSeg("r_mood");
+  wireSeg("setLang", (v) => { S.profile.language = v; save(); renderAll(); });
+  wireSeg("setTheme", (v) => { applyTheme(v); save(); });
+  wireSeg("s_color");
+  // task form
+  $("#taskForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = $("#t_title").value.trim(); if (!title) return;
+    S.tasks.push({
+      id: uid("task"), title, subjectId: $("#t_subject").value || "", topicId: "",
+      priority: segVal("t_priority") || "MEDIUM", status: "PENDING",
+      plannedMinutes: Math.max(1, Number($("#t_minutes").value) || 60),
+      scheduledDate: $("#t_date").value || todayKey(), deadlineDate: $("#t_deadline").value || "",
+      createdAtMillis: Date.now(),
+    });
+    $("#t_title").value = ""; save(); renderAll(); toast(t("savedTask"));
+  });
+  $("#t_date").addEventListener("change", renderTasks);
+  $("#btnMoveMissed").addEventListener("click", () => {
+    const tom = addDaysKey(todayKey(), 1); let n = 0;
+    S.tasks.forEach((x) => { if (x.status === "MISSED" && x.scheduledDate <= todayKey()) { x.scheduledDate = tom; x.status = "PENDING"; n++; } });
+    save(); renderAll(); toast(n + " → " + t("moveTomorrow"));
+  });
+  // topic form
+  $("#topicForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = $("#top_title").value.trim(); if (!title) return;
+    S.topics.push({ id: uid("top"), subjectId: $("#top_subject").value || "", chapterName: $("#top_chapter").value.trim() || "General", title, status: "NOT_STARTED", revisionCount: 0, notes: "", createdAtMillis: Date.now() });
+    $("#top_title").value = ""; $("#top_chapter").value = "";
+    save(); renderAll(); toast(t("savedTopic"));
+  });
+  // timer controls
+  $("#timerModes").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-mode]"); if (!b) return;
+    $$("#timerModes button").forEach((x) => x.classList.toggle("on", x === b));
+    timer.mode = b.dataset.mode; timer.accumSec = 0; timer.running = false; timer.startedAt = 0; timer.phase = "focus";
+    saveTimerDraft(); updateTimerUI(); startTicking();
+  });
+  $("#timerSubject").addEventListener("change", fillTopicSelect);
+  $("#cdChips").addEventListener("click", (e) => { const b = e.target.closest("[data-min]"); if (b) { $("#cdMinutes").value = b.dataset.min; updateTimerUI(); } });
+  $("#cdMinutes").addEventListener("input", updateTimerUI);
+  ["pomoFocusMin", "pomoBreakMin"].forEach((id) => $("#" + id).addEventListener("change", () => {
+    timer.focusMin = Number($("#pomoFocusMin").value) || 25;
+    timer.breakMin = Number($("#pomoBreakMin").value) || 5;
+    if (!timer.running && timer.accumSec === 0) timer.phase = "focus";
+    saveTimerDraft(); updateTimerUI();
+  }));
+  $("#btnTimerMain").addEventListener("click", timerMainToggle);
+  $("#btnTimerSave").addEventListener("click", () => timerSaveDiscard(true));
+  $("#btnTimerDiscard").addEventListener("click", () => timerSaveDiscard(false));
+  // manual form
+  $("#manualForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const mins = Math.max(1, Number($("#m_minutes").value) || 0); if (!mins) return;
+    S.manual.push({ id: uid("man"), subjectId: $("#m_subject").value || "", topicId: "", durationMinutes: mins, dateKey: $("#m_date").value || todayKey(), sourceLabel: "Self Study", note: $("#m_note").value.trim(), createdAtMillis: Date.now() });
+    $("#m_note").value = ""; save(); renderAll(); toast(t("savedManual"));
+  });
+  // reports: add buttons open sheets
+  $("#btnAddExam").addEventListener("click", () => openSheet("🎓 " + t("addExam"), examFormHtml()));
+  $("#btnAddMock").addEventListener("click", () => openSheet("📝 " + t("addMockTestBtn"), mockFormHtml()));
+  document.addEventListener("submit", (e) => {
+    const f = e.target;
+    if (f.id === "examForm") {
+      e.preventDefault();
+      const fd = new FormData(f);
+      S.exams.push({ id: uid("exam"), name: fd.get("name"), category: fd.get("category"), examDate: fd.get("examDate"), targetScore: Number(fd.get("targetScore")) || 80, notes: fd.get("notes") || "", createdAtMillis: Date.now() });
+      save(); closeSheet(); renderAll(); toast(t("savedExam"));
+    } else if (f.id === "mockForm") {
+      e.preventDefault();
+      const fd = new FormData(f);
+      S.mocks.push({
+        id: uid("mock"), examId: "", subjectId: fd.get("subjectId") || "",
+        title: fd.get("title"), dateKey: fd.get("dateKey") || todayKey(),
+        totalMarks: Number(fd.get("totalMarks")) || 100, obtainedMarks: Number(fd.get("obtainedMarks")) || 0,
+        totalQuestions: 0, correctCount: Number(fd.get("correctCount")) || 0, wrongCount: Number(fd.get("wrongCount")) || 0,
+        mistakeNotes: fd.get("mistakeNotes") || "", createdAtMillis: Date.now(),
+      });
+      save(); closeSheet(); renderAll(); toast(t("savedMock"));
+    }
+  });
+  // sheet close
+  $("#sheetClose").addEventListener("click", () => { if (confirmResolver) { const r = confirmResolver; confirmResolver = null; r(false); } closeSheet(); });
+  $("#sheetBackdrop").addEventListener("click", (e) => {
+    if (e.target.id === "sheetBackdrop") { if (confirmResolver) { const r = confirmResolver; confirmResolver = null; r(false); } closeSheet(); }
+  });
+  // AI
+  $("#aiChips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-prompt]"); if (!b) return;
+    aiAsk(b.dataset.prompt, b.textContent.trim());
+  });
+  $("#aiForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = $("#aiInput").value.trim(); if (!v) return;
+    $("#aiInput").value = "";
+    aiAsk("", v);
+  });
+  $("#btnAiClear").addEventListener("click", () => { aiMessages = []; renderAiWelcome(); });
+  // review form
+  $("#reviewForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const tk = todayKey();
+    const mood = Number(segVal("r_mood") || 3);
+    const goalMet = M.todayMin >= M.target;
+    const existing = S.reviews.find((r) => r.dateKey === tk);
+    const rec = { id: existing ? existing.id : uid("rev"), dateKey: tk, moodRating: mood, completedChapterNote: $("#r_done").value.trim(), pendingSummary: $("#r_pending").value.trim(), tomorrowTopGoal: $("#r_tomorrow").value.trim(), goalMet, createdAtMillis: existing ? existing.createdAtMillis : Date.now() };
+    if (existing) Object.assign(existing, rec); else S.reviews.push(rec);
+    save(); renderAll(); toast(t("savedReview"));
+  });
+  // settings / subjects
+  $("#settingsForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    S.profile.displayName = $("#setName").value.trim() || S.profile.displayName;
+    S.profile.targetExam = $("#setExam").value;
+    S.profile.dailyTargetMinutes = Math.max(30, Math.round((Number($("#setTargetH").value) || 6) * 60));
+    save(); renderAll(); toast(t("savedSettings"));
+  });
+  $("#btnStarter").addEventListener("click", loadStarter);
+  $("#subjectForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("#s_name").value.trim(); if (!name) return;
+    const colorBtn = $("#s_color button.on");
+    S.subjects.push({ id: uid("sub"), name, nameBn: $("#s_namebn").value.trim(), colorHex: colorBtn ? colorBtn.dataset.val : "#6366F1", targetHoursWeekly: Math.max(1, Number($("#s_hours").value) || 10) });
+    $("#s_name").value = ""; $("#s_namebn").value = "";
+    save(); renderAll(); toast(t("savedSubject"));
+  });
+  $("#s_color").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-val]"); if (!b) return;
+    $$("#s_color button").forEach((x) => x.classList.toggle("on", x === b));
+  });
+  // theme header button
+  $("#btnTheme").addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    applyTheme(next); save();
+  });
+  // data actions
+  $("#btnCsv").addEventListener("click", () => { download("admission-study-report.csv", buildCsv(), "text/csv"); toast(t("exportedCsv")); });
+  $("#btnJson").addEventListener("click", () => { download("admission-tracker-backup.json", JSON.stringify(S, null, 2), "application/json"); toast(t("exportedJson")); });
+  $("#importFile").addEventListener("change", (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then((txt) => {
+      try {
+        const p = JSON.parse(txt);
+        if (!p || p.v !== 1 || !p.profile || !Array.isArray(p.subjects)) throw new Error("bad");
+        S = p; save(); M = computeMetrics(); applyTheme(S.profile.themeMode || "dark"); renderAll(); renderAiWelcome(); toast(t("importOk"));
+      } catch (err) { toast(t("importBad")); }
+      e.target.value = "";
+    });
+  });
+  $("#btnResetDemo").addEventListener("click", async () => {
+    if (await openConfirm(t("confirmReset"))) {
+      S = seedState(); save(); M = computeMetrics(); applyTheme(S.profile.themeMode); renderAll(); renderAiWelcome(); toast(t("dataReset"));
+    }
+  });
+  $("#btnClearAll").addEventListener("click", async () => {
+    if (await openConfirm(t("confirmClearAll"))) {
+      S = emptyState(); save(); M = computeMetrics(); applyTheme(S.profile.themeMode); renderAll(); renderAiWelcome(); toast(t("dataCleared"));
+    }
+  });
+}
+
+/* ---------------- init ---------------- */
+(function init() {
+  S = load() || seedState();
+  if (!load()) save();
+  M = computeMetrics();
+  const tk = todayKey();
+  $("#t_date").value = tk; $("#m_date").value = tk;
+  applyTheme(S.profile.themeMode || "dark");
+  timer = loadTimerDraft();
+  // restore timer selects after subjects filled (renderAll does); set mode seg UI
+  $$("#timerModes button").forEach((b) => b.classList.toggle("on", b.dataset.mode === timer.mode));
+  $("#pomoFocusMin").value = String(timer.focusMin || 25);
+  $("#pomoBreakMin").value = String(timer.breakMin || 5);
+  bindEvents();
+  renderAll();
+  // after selects filled, restore timer subject/topic
+  if (timer.subjectId) $("#timerSubject").value = timer.subjectId;
+  fillTopicSelect();
+  if (timer.topicId) $("#timerTopic").value = timer.topicId;
+  updateTimerUI(); startTicking();
+  renderAiWelcome();
+  if (timer.running) { /* restored paused by loadTimerDraft */ }
+})();

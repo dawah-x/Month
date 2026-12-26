@@ -1,0 +1,6 @@
+{
+  "name": "Admission Tracker",
+  "description": "Personal academic performance management system for university admission prep with smart dashboard, study planner, focus timers, syllabus tracking, mock test analytics, and AI study assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

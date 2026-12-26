@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="description" content="Admission Tracker — বিশ্ববিদ্যালয় ভর্তি প্রস্তুতির স্মার্ট ড্যাশবোর্ড, স্টাডি প্ল্যানার, ফোকাস টাইমার, সিলেবাস ট্র্যাকিং ও মক টেস্ট অ্যানালিটিক্স" />
+  <title>Admission Tracker — এডমিশন ট্র্যাকার</title>
+  <link rel="icon" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css?v=1" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-mark" src="./assets/mark.webp" alt="" />
+      <div class="brand-text">
+        <b data-i18n="appTitle">Admission Tracker</b>
+        <span data-i18n="appSubtitle">এডমিশন প্রস্তুতির ড্যাশবোর্ড</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="today-chip" id="todayChip">—</span>
+      <button class="icon-btn" id="btnTheme" type="button" aria-label="Theme">🌙</button>
+    </div>
+  </header>
+
+  <nav class="tabbar" id="tabbar" aria-label="Main">
+    <button class="nav-btn active" type="button" data-tab="home"><span class="nav-ico">🏠</span><span data-i18n="navHome">হোম</span></button>
+    <button class="nav-btn" type="button" data-tab="planner"><span class="nav-ico">🗓️</span><span data-i18n="navPlanner">প্ল্যানার</span></button>
+    <button class="nav-btn" type="button" data-tab="focus"><span class="nav-ico">⏱️</span><span data-i18n="navFocus">ফোকাস</span></button>
+    <button class="nav-btn" type="button" data-tab="reports"><span class="nav-ico">📊</span><span data-i18n="navReports">রিপোর্ট</span></button>
+    <button class="nav-btn" type="button" data-tab="profile"><span class="nav-ico">👤</span><span data-i18n="navProfile">প্রোফাইল</span></button>
+  </nav>
+
+  <main class="main">
+    <!-- ================= HOME / DASHBOARD ================= -->
+    <section class="view" id="view-home">
+      <div class="hero-card">
+        <img class="hero-img" src="./assets/hero.webp" alt="" />
+        <div class="hero-overlay">
+          <div class="hero-main">
+            <p class="hero-date" id="greetDate">—</p>
+            <h1 id="greetName">—</h1>
+            <p class="hero-sub"><span data-i18n="heroSub">আজকের লক্ষ্য পূরণে এগিয়ে যান এক ধাপ করে</span></p>
+            <div class="hero-chips">
+              <span class="chip-glass" id="heroExamChip">🎯 —</span>
+              <span class="chip-glass" id="heroStreakChip">🔥 —</span>
+            </div>
+            <div class="hero-ctas">
+              <button class="btn primary" type="button" data-goto="focus">⏱️ <span data-i18n="startFocusCta">ফোকাস শুরু করুন</span></button>
+              <button class="btn ghost-light" type="button" data-goto="planner">🗓️ <span data-i18n="navPlanner2">প্ল্যানার দেখুন</span></button>
+            </div>
+          </div>
+          <div class="ring-wrap">
+            <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+              <circle class="ring-fg" id="readinessRing" cx="60" cy="60" r="52"></circle>
+            </svg>
+            <div class="ring-center"><b id="readinessScore">0</b><span data-i18n="readinessLabel">প্রস্তুতি স্কোর</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="readiness-card card">
+        <div class="card-head"><h2 data-i18n="readinessBreakdownTitle">স্কোরের বিভাজন</h2></div>
+        <div id="readinessBars"></div>
+        <p class="muted small" id="weakLine"></p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat card">
+          <span class="stat-label" data-i18n="todayOverview">আজকের পড়া</span>
+          <b class="stat-value" id="statTodayMin">0m</b>
+          <div class="bar"><div class="bar-fill teal" id="statTodayBar" style="width:0%"></div></div>
+          <span class="stat-sub" id="statTodayTarget">—</span>
+        </div>
+        <div class="stat card">
+          <span class="stat-label" data-i18n="tasksDoneLabel">আজকের টাস্ক</span>
+          <b class="stat-value" id="statTasks">0/0</b>
+          <div class="bar"><div class="bar-fill green" id="statTasksBar" style="width:0%"></div></div>
+          <span class="stat-sub" id="statTasksSub">—</span>
+        </div>
+        <div class="stat card">
+          <span class="stat-label" data-i18n="weeklyTotalLabel">এই সপ্তাহের মোট</span>
+          <b class="stat-value" id="statWeek">0h</b>
+          <span class="stat-sub" id="statWeekAvg">—</span>
+        </div>
+        <div class="stat card">
+          <span class="stat-label" data-i18n="consistencyLabel">৭ দিনের ধারাবাহিকতা</span>
+          <b class="stat-value" id="statConsistency">0/7</b>
+          <span class="stat-sub" id="statStreakSub">—</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="weeklyTrendLabel">সাপ্তাহিক ট্রেন্ড</h2><button class="link-btn" type="button" data-goto="reports" data-i18n="seeAll">সব দেখুন</button></div>
+          <div class="week-chart" id="weekChart"></div>
+          <div class="week-labels" id="weekLabels"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="upcomingExamLabel">আসন্ন পরীক্ষা</h2><button class="link-btn" type="button" data-goto="reports" data-i18n="addExamShort">+ পরীক্ষা</button></div>
+          <div id="nextExamCard"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2 data-i18n="subjectProgressLabel">বিষয়ভিত্তিক অগ্রগতি</h2><button class="link-btn" type="button" data-goto="planner" data-i18n="syllabusLink">সিলেবাস →</button></div>
+        <div id="subjectList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2 data-i18n="todayTasksLabel">আজকের টাস্ক</h2><button class="link-btn" type="button" data-goto="planner" data-i18n="addTaskShort">+ টাস্ক</button></div>
+        <div id="todayTasksList"></div>
+      </div>
+    </section>
+
+    <!-- ================= PLANNER ================= -->
+    <section class="view" id="view-planner" hidden>
+      <ol class="subtabs">
+        <li><button class="subtab active" type="button" data-ptab="tasks" data-i18n="plannerTabDaily">দৈনিক টাস্ক</button></li>
+        <li><button class="subtab" type="button" data-ptab="syllabus" data-i18n="plannerTabSyllabus">সিলেবাস</button></li>
+      </ol>
+
+      <div id="ptab-tasks">
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="addTask">নতুন টাস্ক যোগ করুন</h2></div>
+          <form id="taskForm" class="form-grid">
+            <label class="field grow"><span data-i18n="titleField">শিরোনাম</span><input id="t_title" required placeholder="যেমন: ইন্টিগ্রেশন অনুশীলনী ৭.১" /></label>
+            <label class="field"><span data-i18n="subjectField">বিষয়</span><select id="t_subject"></select></label>
+            <label class="field"><span data-i18n="plannedMinField">পরিকল্পিত মিনিট</span><input id="t_minutes" type="number" min="5" step="5" value="60" required /></label>
+            <label class="field"><span data-i18n="dateField">তারিখ</span><input id="t_date" type="date" required /></label>
+            <label class="field"><span data-i18n="deadlineField">ডেডলাইন (ঐচ্ছিক)</span><input id="t_deadline" type="date" /></label>
+            <div class="field"><span data-i18n="priorityField">অগ্রাধিকার</span>
+              <div class="seg" id="t_priority">
+                <button type="button" data-val="HIGH">🔴 <span data-i18n="priorityHigh">বেশি</span></button>
+                <button type="button" data-val="MEDIUM" class="on">🟡 <span data-i18n="priorityMedium">মাঝারি</span></button>
+                <button type="button" data-val="LOW">🟢 <span data-i18n="priorityLow">কম</span></button>
+              </div>
+            </div>
+            <button class="btn primary" type="submit">➕ <span data-i18n="add">যোগ করুন</span></button>
+          </form>
+          <div class="missed-banner" id="missedBanner" hidden>
+            <span id="missedText"></span>
+            <button class="btn small" type="button" id="btnMoveMissed">↻ <span data-i18n="moveMissedTomorrow">আগামীকাল সরান</span></button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 id="taskListTitle">টাস্ক</h2></div>
+          <div id="taskList"></div>
+        </div>
+      </div>
+
+      <div id="ptab-syllabus" hidden>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="addTopic">নতুন টপিক যোগ করুন</h2></div>
+          <form id="topicForm" class="form-grid">
+            <label class="field"><span data-i18n="subjectField">বিষয়</span><select id="top_subject"></select></label>
+            <label class="field"><span data-i18n="chapterField">অধ্যায়</span><input id="top_chapter" required placeholder="যেমন: Calculus" /></label>
+            <label class="field grow"><span data-i18n="titleField">টপিকের নাম</span><input id="top_title" required placeholder="যেমন: Limits & Differentiation" /></label>
+            <button class="btn primary" type="submit">➕ <span data-i18n="add">যোগ করুন</span></button>
+          </form>
+          <p class="muted small" data-i18n="starterHint">প্রোফাইলে গিয়ে "BUET স্টার্টার সিলেবাস লোড করুন" চাপলে উচ্চতর গণিত, পদার্থবিজ্ঞান, রসায়ন ও ইংরেজির ক্লাসিক টপিকগুলো অটো যোগ হয়ে যাবে।</p>
+        </div>
+        <div class="chips-row" id="sylSubjectChips"></div>
+        <div id="topicList"></div>
+      </div>
+    </section>
+
+    <!-- ================= FOCUS ================= -->
+    <section class="view" id="view-focus" hidden>
+      <div class="card focus-card">
+        <div class="seg mode-seg" id="timerModes">
+          <button type="button" data-mode="POMODORO" class="on">🍅 <span data-i18n="modePomodoro">পোমোডোরো</span></button>
+          <button type="button" data-mode="COUNTDOWN">⏳ <span data-i18n="modeCountdown">কাউন্টডাউন</span></button>
+          <button type="button" data-mode="STOPWATCH">⏱️ <span data-i18n="modeStopwatch">স্টপওয়াচ</span></button>
+        </div>
+        <div class="ring-wrap big">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+            <circle class="ring-fg teal" id="timerRingFg" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="ring-center"><b class="mono" id="timerText">25:00</b><span id="timerPhase">—</span></div>
+        </div>
+        <p class="muted center small" id="cycleInfo"></p>
+        <div class="form-grid center-form">
+          <label class="field"><span data-i18n="selectSubject">বিষয় নির্বাচন করুন</span><select id="timerSubject"></select></label>
+          <label class="field grow"><span data-i18n="selectTopicOptional">টপিক (ঐচ্ছিক)</span><select id="timerTopic"></select></label>
+        </div>
+        <div class="form-grid center-form" id="cdWrap" hidden>
+          <label class="field"><span data-i18n="cdMinutes">মিনিট</span><input id="cdMinutes" type="number" min="1" max="600" value="60" /></label>
+          <div class="chips-row inline" id="cdChips">
+            <button type="button" class="chip" data-min="25">25m</button>
+            <button type="button" class="chip" data-min="50">50m</button>
+            <button type="button" class="chip" data-min="60">60m</button>
+            <button type="button" class="chip" data-min="90">90m</button>
+          </div>
+        </div>
+        <div class="form-grid center-form" id="pomoWrap">
+          <label class="field"><span data-i18n="pomoFocusMin">ফোকাস মিনিট</span>
+            <select id="pomoFocusMin"><option value="25" selected>25</option><option value="50">50</option><option value="90">90</option></select></label>
+          <label class="field"><span data-i18n="pomoBreakMin">বিরতি মিনিট</span>
+            <select id="pomoBreakMin"><option value="5" selected>5</option><option value="10">10</option></select></label>
+        </div>
+        <div class="timer-actions">
+          <button class="btn primary big-btn" type="button" id="btnTimerMain">▶️ <span data-i18n="timerStart">শুরু করুন</span></button>
+          <button class="btn" type="button" id="btnTimerSave" hidden>💾 <span data-i18n="timerSave">সেভ করুন</span></button>
+          <button class="btn danger-ghost" type="button" id="btnTimerDiscard" hidden>🗑️ <span data-i18n="timerDiscard">বাতিল</span></button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="manualLogTitle">ম্যানুয়াল পড়ার সময় লিখুন</h2></div>
+          <form id="manualForm" class="form-grid">
+            <label class="field"><span data-i18n="subjectField">বিষয়</span><select id="m_subject"></select></label>
+            <label class="field"><span data-i18n="minutesField">মিনিট</span><input id="m_minutes" type="number" min="1" max="1440" value="30" required /></label>
+            <label class="field"><span data-i18n="dateField">তারিখ</span><input id="m_date" type="date" required /></label>
+            <label class="field grow"><span data-i18n="notesField">নোট (ঐচ্ছিক)</span><input id="m_note" placeholder="যেমন: বইয়ের উদাহরণ সমাধান" /></label>
+            <button class="btn primary" type="submit">➕ <span data-i18n="logEntry">লগ যোগ করুন</span></button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="recentLogsTitle">সাম্প্রতিক লগ</h2></div>
+          <div id="recentLogs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= REPORTS ================= -->
+    <section class="view" id="view-reports" hidden>
+      <ol class="subtabs">
+        <li><button class="subtab active" type="button" data-rtab="analytics" data-i18n="reportsTabAnalytics">অ্যানালিটিক্স</button></li>
+        <li><button class="subtab" type="button" data-rtab="admission" data-i18n="reportsTabAdmission">ভর্তি ও মক টেস্ট</button></li>
+        <li><button class="subtab" type="button" data-rtab="ai" data-i18n="reportsTabAi">AI কোচ 🤖</button></li>
+      </ol>
+
+      <div id="rtab-analytics">
+        <div class="stats-grid three">
+          <div class="stat card"><span class="stat-label" data-i18n="dailyAvgLabel">দৈনিক গড় (৭ দিন)</span><b class="stat-value" id="repDailyAvg">0m</b></div>
+          <div class="stat card"><span class="stat-label" data-i18n="weeklyTotalLabel">সাপ্তাহিক মোট</span><b class="stat-value" id="repWeekTotal">0h</b></div>
+          <div class="stat card"><span class="stat-label" data-i18n="monthlyTotalLabel">মাসিক মোট (৩০ দিন)</span><b class="stat-value" id="repMonthTotal">0h</b></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="last14DaysLabel">শেষ ১৪ দিনের পড়া</h2></div>
+          <div class="week-chart small-bars" id="last14Chart"></div>
+          <div class="week-labels" id="last14Labels"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="targetVsActualLabel">বিষয় অনুযায়ী লক্ষ্য বনাম বাস্তব (৭ দিন)</h2></div>
+          <div id="targetBars"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="consistencyLabel">ধারাবাহিকতা</h2></div>
+          <div id="consistencyDots" class="consistency-dots"></div>
+        </div>
+      </div>
+
+      <div id="rtab-admission" hidden>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="examsTitle">ভর্তি পরীক্ষাসমূহ</h2><button class="btn small primary" type="button" id="btnAddExam">➕ <span data-i18n="addExam">পরীক্ষা যোগ করুন</span></button></div>
+          <div id="examList"></div>
+        </div>
+        <div class="stats-grid three">
+          <div class="stat card"><span class="stat-label" data-i18n="averageScoreLabel">গড় স্কোর (%)</span><b class="stat-value" id="mockAvgScore">—</b></div>
+          <div class="stat card"><span class="stat-label" data-i18n="accuracyLabel">গড় accuracy</span><b class="stat-value" id="mockAvgAcc">—</b></div>
+          <div class="stat card"><span class="stat-label" data-i18n="mockCountLabel">মোট মক টেস্ট</span><b class="stat-value" id="mockCount">0</b></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="addMockTest">মক টেস্টের ফলাফল</h2><button class="btn small primary" type="button" id="btnAddMock">➕ <span data-i18n="addMockTestBtn">টেস্ট যোগ করুন</span></button></div>
+          <div id="mockList"></div>
+        </div>
+      </div>
+
+      <div id="rtab-ai" hidden>
+        <div class="card ai-card">
+          <div class="card-head"><h2>🤖 <span data-i18n="aiCoachTitle">AI স্টাডি কোচ</span></h2><button class="link-btn" type="button" id="btnAiClear" data-i18n="aiClear">সাফ করুন</button></div>
+          <p class="muted small" data-i18n="aiCoachSubtitle">আপনার আসল পড়ার ডেটা (সিলেবাস, টাস্ক, মক স্কোর, স্ট্রিক) বিশ্লেষণ করে পরামর্শ দেবে।</p>
+          <div class="chips-row wrap" id="aiChips">
+            <button type="button" class="chip" data-prompt="weak" data-i18n="aiPromptWeak">আমার দুর্বলতা কী?</button>
+            <button type="button" class="chip" data-prompt="tomorrow" data-i18n="aiPromptTomorrow">আগামীকালের প্ল্যান দাও</button>
+            <button type="button" class="chip" data-prompt="audit" data-i18n="aiPromptAudit">এই সপ্তাহের অডিট করো</button>
+            <button type="button" class="chip" data-prompt="buet" data-i18n="aiPromptBuet">BUET টিপস দাও</button>
+          </div>
+          <div class="ai-chat" id="aiChat"></div>
+          <form id="aiForm" class="ai-input-row">
+            <input id="aiInput" data-i18n-ph="aiInputPlaceholder" placeholder="কোচকে জিজ্ঞাসা করুন…" autocomplete="off" />
+            <button class="btn primary" type="submit">➤ <span data-i18n="aiSend">পাঠান</span></button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROFILE ================= -->
+    <section class="view" id="view-profile" hidden>
+      <div class="card profile-head-card">
+        <img class="avatar-mark" src="./assets/mark.webp" alt="" />
+        <div>
+          <h2 id="profileNameShow">—</h2>
+          <p class="muted" id="profileMeta">—</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>📝 <span data-i18n="dailyReviewTitle">আজকের রিভিউ</span></h2></div>
+        <p class="muted small" data-i18n="dailyReviewSubtitle">ঘুমানোর আগে ১ মিনিট — আজ কী শেষ করলেন, কাল কী করবেন লিখে রাখুন।</p>
+        <form id="reviewForm" class="form-grid">
+          <div class="field"><span data-i18n="moodField">মুড</span>
+            <div class="seg mood-seg" id="r_mood">
+              <button type="button" data-val="1">😞</button>
+              <button type="button" data-val="2">😐</button>
+              <button type="button" data-val="3" class="on">🙂</button>
+              <button type="button" data-val="4">😄</button>
+              <button type="button" data-val="5">🤩</button>
+            </div>
+          </div>
+          <label class="field grow"><span data-i18n="completedChaptersLabel">আজ শেষ করা অধ্যায়/টপিক</span><input id="r_done" placeholder="যেমন: ইন্টিগ্রেশন ৭.১ শেষ" /></label>
+          <label class="field grow"><span data-i18n="pendingSummaryLabel">বাকি আছে</span><input id="r_pending" placeholder="যেমন: ফিজিক্স তাপগতিবিদ্যা বাকি" /></label>
+          <label class="field grow"><span data-i18n="tomorrowGoalLabel">আগামীকালের টপ গোল</span><input id="r_tomorrow" placeholder="যেমন: কেমিস্ট্রি মক টেস্ট" /></label>
+          <button class="btn primary" type="submit">💾 <span data-i18n="saveReview">রিভিউ সেভ করুন</span></button>
+        </form>
+        <div id="reviewHistory"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>⚙️ <span data-i18n="settingsTitle">সেটিংস</span></h2></div>
+          <form id="settingsForm" class="form-grid col">
+            <label class="field"><span data-i18n="displayNameField">আপনার নাম</span><input id="setName" /></label>
+            <label class="field"><span data-i18n="targetExamField">লক্ষ্য পরীক্ষা</span>
+              <select id="setExam">
+                <option value="BUET">BUET</option>
+                <option value="ENGINEERING">Engineering (CKRUET)</option>
+                <option value="PUBLIC_UNI">Public University</option>
+                <option value="MEDICAL">Medical</option>
+                <option value="OTHER">অন্যান্য</option>
+              </select>
+            </label>
+            <label class="field"><span data-i18n="dailyTargetSetting">দৈনিক পড়ার লক্ষ্য (ঘণ্টা)</span><input id="setTargetH" type="number" min="0.5" max="16" step="0.5" /></label>
+            <div class="field"><span data-i18n="languageLabel">ভাষা</span>
+              <div class="seg" id="setLang">
+                <button type="button" data-val="bn">বাংলা</button>
+                <button type="button" data-val="en">English</button>
+              </div>
+            </div>
+            <div class="field"><span data-i18n="themeLabel">থিম</span>
+              <div class="seg" id="setTheme">
+                <button type="button" data-val="dark">🌙 <span data-i18n="themeDark">ডার্ক</span></button>
+                <button type="button" data-val="light">☀️ <span data-i18n="themeLight">লাইট</span></button>
+              </div>
+            </div>
+            <button class="btn primary" type="submit">💾 <span data-i18n="save">সেভ করুন</span></button>
+          </form>
+          <button class="btn block" type="button" id="btnStarter" style="margin-top:10px">📚 <span data-i18n="loadStarterCta">BUET স্টার্টার সিলেবাস লোড করুন</span></button>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>📚 <span data-i18n="manageSubjectsLabel">বিষয়সমূহ</span></h2></div>
+          <form id="subjectForm" class="form-grid">
+            <label class="field"><span data-i18n="subjectNameEn">নাম (English)</span><input id="s_name" required placeholder="Physics" /></label>
+            <label class="field"><span data-i18n="subjectNameBn">নাম (বাংলা)</span><input id="s_namebn" placeholder="পদার্থবিজ্ঞান" /></label>
+            <label class="field"><span data-i18n="weeklyHoursField">সাপ্তাহিক ঘণ্টা</span><input id="s_hours" type="number" min="1" max="40" value="10" /></label>
+            <div class="field"><span data-i18n="colorField">রঙ</span>
+              <div class="color-row" id="s_color">
+                <button type="button" data-val="#6366F1" class="on" style="background:#6366F1"></button>
+                <button type="button" data-val="#0EA5E9" style="background:#0EA5E9"></button>
+                <button type="button" data-val="#10B981" style="background:#10B981"></button>
+                <button type="button" data-val="#F59E0B" style="background:#F59E0B"></button>
+                <button type="button" data-val="#EC4899" style="background:#EC4899"></button>
+                <button type="button" data-val="#8B5CF6" style="background:#8B5CF6"></button>
+              </div>
+            </div>
+            <button class="btn primary" type="submit">➕ <span data-i18n="addSubject">বিষয় যোগ করুন</span></button>
+          </form>
+          <div id="subjManageList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>💾 <span data-i18n="exportReportLabel">ডেটা এক্সপোর্ট / রিসেট</span></h2></div>
+        <p class="muted small" data-i18n="dataNote">সব ডেটা এই ব্রাউজারেই (localStorage) সেভ থাকে। ব্যাকআপ নিতে JSON ডাউনলোড করে রাখুন।</p>
+        <div class="btn-row">
+          <button class="btn" type="button" id="btnCsv">⬇️ Admission Study Tracker Report (CSV)</button>
+          <button class="btn" type="button" id="btnJson">⬇️ <span data-i18n="exportJson">JSON ব্যাকআপ</span></button>
+          <label class="btn" for="importFile">⬆️ <span data-i18n="importJson">JSON ইমপোর্ট</span></label>
+          <input id="importFile" type="file" accept=".json,application/json" hidden />
+          <button class="btn" type="button" id="btnResetDemo">↺ <span data-i18n="resetDemo">ডেমো ডেটা রিসেট</span></button>
+          <button class="btn danger-ghost" type="button" id="btnClearAll">🗑️ <span data-i18n="clearAll">সব ডেটা মুছুন</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- bottom sheet for add/edit forms -->
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head"><h3 id="sheetTitle"></h3><button class="icon-btn" type="button" id="sheetClose" aria-label="Close">✕</button></div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./app.js?v=1"></script>
+</body>
+</html>
