@@ -1,7 +1,7 @@
 -- Admission Tracker — new D1 sections (tables).
 -- NOTE: the Worker also creates these tables lazily (CREATE TABLE IF NOT
 -- EXISTS) on first use, so running this migration manually is optional.
--- Apply with: npx wrangler d1 migrations apply admission-tracker --remote
+-- Apply with: npx wrangler d1 migrations apply monthly --remote
 
 CREATE TABLE IF NOT EXISTS meta (
   key   TEXT PRIMARY KEY,

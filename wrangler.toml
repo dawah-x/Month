@@ -5,10 +5,11 @@ compatibility_date = "2024-11-01"
 # Password for the API login is NOT stored in this file (public repo!).
 # Set it as a secret:  npx wrangler secret put SITE_PASSWORD
 
+# Reuses the old Month app's D1 database ("monthly"): after the old Month
+# tables were dropped, Admission Tracker's tables and data live in this
+# same database (new table names, no clash with the old ones).
 [[d1_databases]]
 binding = "DB"
-# After creating the database (npx wrangler d1 create admission-tracker),
-# paste the returned database_id here.
-database_name = "admission-tracker"
-database_id = "PUT_YOUR_DATABASE_ID_HERE"
+database_name = "monthly"
+database_id = "a45b1ea2-d0a1-4ade-bc02-362daa408520"
 migrations_dir = "migrations"

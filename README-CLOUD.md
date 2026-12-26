@@ -21,9 +21,10 @@
 
 কম্পিউটার বা টার্মিনাল লাগবে না। dash.cloudflare.com-এ লগইন করে এই ৪ ধাপ করুন:
 
-### A) নতুন ডাটাবেস বানানো
-Workers & Pages → **D1** → **Create database** → নাম দিন **`admission-tracker`** → Create।
-(টেবিলগুলো আলাদা করে বানানোর দরকার নেই — Worker প্রথম লগইনে নিজে থেকে তৈরি করে নেবে। চাইলে পরে D1 Console-এ `migrations/0001_admission_tracker.sql` পেস্ট করেও বানিয়ে নেওয়া যায়।)
+### A) ডাটাবেস — আগের `monthly`-ই ব্যবহার হবে
+নতুন ডাটাবেস বানানোর দরকার নেই: আগের মাস অ্যাপের **`monthly`** D1 ডাটাবেসের ভেতরেই Admission Tracker-এর সব টেবিল ও ডেটা থাকবে। Workers & Pages → **D1** → **`monthly`** খুলে দেখুন — পুরনো টেবিল মুছে থাকলে ডাটাবেসটা খালি আছে; নতুন টেবিলগুলো Worker প্রথম লগইনে নিজে থেকে তৈরি করে নেবে (চাইলে এই ডাটাবেসের Console-এ `migrations/0001_admission_tracker.sql` পেস্ট করেও আগেভাগে বানিয়ে নেওয়া যায়)।
+
+> ⚠️ `monthly` ডাটাবেসটা যদি পুরোপুরি ডিলিট করে ফেলে থাকেন, তাহলে একই নামে (`monthly`) নতুন একটা বানিয়ে নিন — নিচের বাইন্ডিংয়ে ওটাই সিলেক্ট করলেই চলবে।
 
 ### B) Worker বানিয়ে কোড বসানো
 Workers & Pages → **Create** → **Worker** → নাম দিন **`admission-tracker-api`** → Create Worker → **Edit code** →
@@ -31,7 +32,7 @@ Workers & Pages → **Create** → **Worker** → নাম দিন **`admissi
 
 ### C) ডাটাবেস বাইন্ডিং + পাসওয়ার্ড
 ওই Worker-এর পেজে:
-1. **Settings → Bindings → Add binding → D1 database** → Variable name: **`DB`** → ডাটাবেস: `admission-tracker` → Save
+1. **Settings → Bindings → Add binding → D1 database** → Variable name: **`DB`** → ডাটাবেস: `monthly` → Save
 2. **Settings → Variables and Secrets → Add** → Type: **Secret** → Variable name: **`SITE_PASSWORD`** → Value: আপনার পছন্দের পাসওয়ার্ড → Save
 
 ### D) ওয়েবসাইটে যুক্ত করা
@@ -55,31 +56,29 @@ wrangler login        # ব্রাউজারে আপনার Cloudflare �
 
 (Node না থাকলে: https://nodejs.org থেকে LTS নামিয়ে নিন।)
 
-## ধাপ ২ — নতুন D1 ডাটাবেস বানানো
+## ধাপ ২ — ডাটাবেস (নতুন বানানো লাগবে না — `monthly`-ই ব্যবহার হবে)
 
-```bash
-wrangler d1 create admission-tracker
-```
+আগের মাস অ্যাপের **`monthly`** D1 ডাটাবেসের ভেতরেই Admission Tracker-এর টেবিল তৈরি হবে। `wrangler.toml`-এ ওই ডাটাবেসের নাম (`monthly`) ও id আগেই বসানো আছে — এই ধাপে কিছু করা লাগবে না।
 
-আউটপুটে একটা `database_id` (uuid-এর মতো) আসবে — সেটা কপি করে `wrangler.toml` ফাইলে `database_id = "PUT_YOUR_DATABASE_ID_HERE"`-এর জায়গায় বসান, তারপর ফাইলটা GitHub-এ আপডেট করুন (বা কমিট করুন)।
+> `monthly` ডাটাবেসটা যদি পুরোপুরি ডিলিট করে ফেলে থাকেন: `wrangler d1 create monthly` চালিয়ে নতুন `database_id` পেলে আমাকে পাঠান — `wrangler.toml` আপডেট করে দেব। (শুধু পুরনো টেবিল মুছে থাকলে ডাটাবেসটা আছে, কিছুই করা লাগবে না।)
 
 ## ধাপ ৩ — নতুন টেবিল তৈরি (মাইগ্রেশন)
 
 ```bash
-wrangler d1 migrations apply admission-tracker --remote
+wrangler d1 migrations apply monthly --remote
 ```
 
 ## ধাপ ৪ — পুরনো "মাস" ডাটাবেসের টেবিল মুছে ফেলা
 
-পুরনো `monthly` ডাটাবেসের (a45b1ea2-…) সব সেকশন (transactions, settings, meals, loans ইত্যাদি) মুছতে:
+যদি পুরনো টেবিলগুলো এখনো থেকে থাকে তাহলে মুছে নিন (না থাকলে skip করুন)। নতুন Admission Tracker টেবিলগুলোর নামের সাথে কোনো সংঘর্ষ নেই, তাই না মুছলেও কাজ চলবে — তবে পরিষ্কার থাকাই ভালো। পুরনো সেকশন (transactions, settings, meals, loans ইত্যাদি) মুছতে:
 
 ```bash
 wrangler d1 execute monthly --remote --file=drop-old-month-tables.sql
 ```
 
-এরপর চাইলে Cloudflare ড্যাশবোর্ড থেকে পুরনো `monthly` ডাটাবেসটা আর পুরনো Month Worker-টাও ডিলিট করে দিতে পারেন।
+**ডাটাবেসটা কিন্তু ডিলিট করবেন না** — Admission Tracker এখন ওই `monthly` ডাটাবেসই ব্যবহার করবে। পুরনো Month Worker-টা থাকলে সেটা ডিলিট করে দিতে পারেন।
 
-> **ড্যাশবোর্ড দিয়ে করতে চাইলে:** dash.cloudflare.com → Workers & Pages → D1 → `monthly` ডাটাবেস সিলেক্ট → **Console** ট্যাবে `drop-old-month-tables.sql`-এর লেখা পেস্ট করে Execute চাপুন। একইভাবে নতুন `admission-tracker` ডাটাবেসের Console-এ `migrations/0001_admission_tracker.sql` পেস্ট করলেও টেবিল তৈরি হয়ে যাবে।
+> **ড্যাশবোর্ড দিয়ে করতে চাইলে:** dash.cloudflare.com → Workers & Pages → D1 → `monthly` ডাটাবেস সিলেক্ট → **Console** ট্যাবে `drop-old-month-tables.sql`-এর লেখা পেস্ট করে Execute চাপুন। একই `monthly` ডাটাবেসের Console-এ `migrations/0001_admission_tracker.sql` পেস্ট করলেও নতুন টেবিল তৈরি হয়ে যাবে।
 
 ## ধাপ ৫ — পাসওয়ার্ড সেট করা (গুরুত্বপূর্ণ)
 
@@ -122,5 +121,5 @@ wrangler deploy
 - ভুল পাসওয়ার্ডে লগইন 401, সঠিক পাসওয়ার্ডে টোকেন মিলেছে, টোকেন ছাড়া ডেটা GET 401
 - PUT দিয়ে সাবজেক্ট/টাস্ক/সেশন/পরীক্ষা/রুটিন-মার্ক সেভ করে GET-এ হুবহু ফেরত পাওয়া গেছে; SQL SELECT-এ টেবিলের রো (subjects=1, tasks=1, sessions=1, exams=1, routine_marks=2, meta) নিশ্চিত করা হয়েছে
 
-অর্থাৎ উপরের ধাপ ২–৬ (ডাটাবেস তৈরি + মাইগ্রেশন/ডিপ্লয়) করলেই একইভাবে আপনার ক্লাউডে সব কাজ করবে।
+অর্থাৎ উপরের ধাপ ৩–৬ (মাইগ্রেশন/ডিপ্লয়) করলেই একইভাবে আপনার `monthly` ডাটাবেসে সব কাজ করবে।
 
