@@ -102,7 +102,7 @@ const I18N = {
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
     netOffline: "অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে", tipTitle: "💡 আজকের টিপস", planTodayLeft: "আজ বাকি {n}টি", planFinishedShort: "প্ল্যান সম্পন্ন ✓", todayPlanTitle: "আজকের পড়া", tomorrowPlanTitle: "পরবর্তী দিনের পড়া", planStartsOn: "প্ল্যান শুরু হবে: {d}", planLocked: "🔒 আগের দিন শেষ হলে এই দিনের পড়া রিভিল হবে", planNextDay: "পরবর্তী দিন", planPastHint: "👆 আগের দিনের কার্ডে ট্যাপ করলে ওই দিনের পড়া দেখা যাবে", gateSub: "ঢুকতে পাসওয়ার্ড দিন — আগের মাস ওয়েবসাইটের একই পাসওয়ার্ড", gatePh: "পাসওয়ার্ড লিখুন", gateEnter: "ঢুকুন", gateEmpty: "পাসওয়ার্ড লিখুন", gateWrong: "ভুল পাসওয়ার্ড", gateNetFail: "সার্ভারের সাথে যোগাযোগ ব্যর্থ", gateWait: "⏳ {n} সেকেন্ড অপেক্ষা করুন", gateTooMany: "অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে",
-    versionFooter: "Admission Tracker Web v15 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    versionFooter: "Admission Tracker Web v16 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
@@ -198,7 +198,7 @@ const I18N = {
     allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
     focusDoneNext: "Focus done! {n}-minute break running 🍵",
     netOffline: "Offline — data is saved in your browser", tipTitle: "💡 Daily Tip", planTodayLeft: "{n} left today", planFinishedShort: "Plan complete ✓", todayPlanTitle: "Today's Study", tomorrowPlanTitle: "Next Day's Study", planStartsOn: "Plan starts on {d}", planLocked: "🔒 This day reveals when the previous day is finished", planNextDay: "Next day", planPastHint: "👆 Tap a past day card to view it", gateSub: "Enter your password — same as the old মাস website", gatePh: "Enter password", gateEnter: "Enter", gateEmpty: "Enter password", gateWrong: "Wrong password", gateNetFail: "Could not reach the server", gateWait: "⏳ Wait {n} seconds", gateTooMany: "Too many wrong attempts",
-    versionFooter: "Admission Tracker Web v15 · Data stays in this browser",
+    versionFooter: "Admission Tracker Web v16 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -1398,11 +1398,39 @@ function renderAll() {
   updateTimerUI();
 }
 
-function showView(name) {
+const ROUTE_VIEWS = ["home", "routine", "planner", "focus", "reports", "profile"];
+function routeParts() {
+  const h = (location.hash || "").replace(/^#\/?/, "");
+  const parts = h.split("/").map((x) => x.trim().toLowerCase()).filter(Boolean);
+  return { view: ROUTE_VIEWS.includes(parts[0]) ? parts[0] : "home", sub: parts[1] || "" };
+}
+function pushRouteHash() {
+  const vis = document.querySelector(".view:not([hidden])");
+  const view = vis && vis.id ? vis.id.replace("view-", "") : "home";
+  let sub = "";
+  if (view === "planner") { const b = document.querySelector('.subtab[data-ptab].active'); sub = b ? b.dataset.ptab : "tasks"; }
+  else if (view === "reports") { const b = document.querySelector('.subtab[data-rtab].active'); sub = b ? b.dataset.rtab : "analytics"; }
+  const target = "#" + view + (sub ? "/" + sub : "");
+  if (location.hash !== target) { try { history.pushState(null, "", target); } catch (e) {} }
+}
+function showView(name, opts) {
   $$(".view").forEach((v) => { v.hidden = v.id !== "view-" + name; });
   $$(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   window.scrollTo({ top: 0, behavior: "auto" });
+  if (!opts || !opts.fromHash) pushRouteHash();
 }
+function applyRoute() {
+  const r = routeParts();
+  showView(r.view, { fromHash: true });
+  if (r.view === "planner" && (r.sub === "tasks" || r.sub === "syllabus")) {
+    const b = document.querySelector('.subtab[data-ptab="' + r.sub + '"]');
+    if (b && !b.classList.contains("active")) b.click();
+  } else if (r.view === "reports" && ["analytics", "admission", "ai"].includes(r.sub)) {
+    const b = document.querySelector('.subtab[data-rtab="' + r.sub + '"]');
+    if (b && !b.classList.contains("active")) b.click();
+  }
+}
+window.addEventListener("hashchange", applyRoute);
 
 /* ---------------- starter syllabus ---------------- */
 function loadStarter() {
@@ -1864,10 +1892,12 @@ function bindEvents() {
     $("#ptab-tasks").hidden = b.dataset.ptab !== "tasks";
     $("#ptab-syllabus").hidden = b.dataset.ptab !== "syllabus";
     if (b.dataset.ptab === "syllabus") renderSyllabus();
+    pushRouteHash();
   }));
   $$(".subtab[data-rtab]").forEach((b) => b.addEventListener("click", () => {
     $$(".subtab[data-rtab]").forEach((x) => x.classList.toggle("active", x === b));
     ["analytics", "admission", "ai"].forEach((k) => { $("#rtab-" + k).hidden = b.dataset.rtab !== k; });
+    pushRouteHash();
   }));
   // seg controls
   wireSeg("t_priority"); wireSeg("r_mood");
@@ -2084,6 +2114,8 @@ function bindEvents() {
   $("#pomoBreakMin").value = String(timer.breakMin || 5);
   bindEvents();
   renderAll();
+  applyRoute();
+  if (!location.hash || !ROUTE_VIEWS.includes((location.hash || "").replace(/^#\/?/, "").split("/")[0].toLowerCase())) { try { history.replaceState(null, "", "#home"); } catch (e) {} }
   // after selects filled, restore timer subject/topic
   if (timer.subjectId) $("#timerSubject").value = timer.subjectId;
   fillTopicSelect();
