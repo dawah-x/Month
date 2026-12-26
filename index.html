@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=1" />
+  <link rel="stylesheet" href="./styles.css?v=2" />
 </head>
 <body>
   <header class="topbar">
@@ -28,6 +28,7 @@
 
   <nav class="tabbar" id="tabbar" aria-label="Main">
     <button class="nav-btn active" type="button" data-tab="home"><span class="nav-ico">🏠</span><span data-i18n="navHome">হোম</span></button>
+    <button class="nav-btn" type="button" data-tab="routine"><span class="nav-ico">📅</span><span data-i18n="navRoutine">রুটিন</span></button>
     <button class="nav-btn" type="button" data-tab="planner"><span class="nav-ico">🗓️</span><span data-i18n="navPlanner">প্ল্যানার</span></button>
     <button class="nav-btn" type="button" data-tab="focus"><span class="nav-ico">⏱️</span><span data-i18n="navFocus">ফোকাস</span></button>
     <button class="nav-btn" type="button" data-tab="reports"><span class="nav-ico">📊</span><span data-i18n="navReports">রিপোর্ট</span></button>
@@ -94,6 +95,14 @@
         </div>
       </div>
 
+      <div class="card routine-home-card">
+        <div class="card-head"><h2 data-i18n="routineTitle">📅 আমার রুটিন</h2><button class="link-btn" type="button" data-goto="routine" data-i18n="routineViewAll">রুটিন দেখুন →</button></div>
+        <div class="routine-home-top"><b id="routineHomePct">0%</b><div class="bar"><div class="bar-fill" id="routineHomeBar" style="width:0%"></div></div></div>
+        <p class="muted small" id="routineHomeText">—</p>
+        <p class="muted small" id="routineNextText">—</p>
+      </div>
+
+
       <div class="grid-2">
         <div class="card">
           <div class="card-head"><h2 data-i18n="weeklyTrendLabel">সাপ্তাহিক ট্রেন্ড</h2><button class="link-btn" type="button" data-goto="reports" data-i18n="seeAll">সব দেখুন</button></div>
@@ -116,6 +125,21 @@
         <div id="todayTasksList"></div>
       </div>
     </section>
+
+    <!-- ================= ROUTINE ================= -->
+    <section class="view" id="view-routine" hidden>
+      <div class="card routine-summary">
+        <div class="card-head"><h2 data-i18n="routineTitle2">📅 আমার রুটিন ট্র্যাকার</h2><button class="link-btn" type="button" id="btnRoutineReset" data-i18n="routineReset">রিসেট</button></div>
+        <div class="routine-home-top"><b id="routineOverallPct">0%</b><div class="bar"><div class="bar-fill" id="routineOverallBar" style="width:0%"></div></div></div>
+        <p id="routineOverallText">—</p>
+        <p class="muted small" id="routineTodayText">—</p>
+        <div id="routineNextBox"></div>
+        <p class="muted small" data-i18n="routineHint">প্রতিটা লেসন শেষ হলে গোল ✓ বাটনে ট্যাপ করুন — কোন তারিখে শেষ করলেন সেটাও সেভ থাকবে। কোডগুলো আপনার অফলাইন ক্লাস রুটিনের সিরিয়াল অনুযায়ী (P = পদার্থ, C = রসায়ন, M = গণিত, Bio = জীববিজ্ঞান)।</p>
+      </div>
+      <div class="chips-row" id="routineFilters"></div>
+      <div id="routineList"></div>
+    </section>
+
 
     <!-- ================= PLANNER ================= -->
     <section class="view" id="view-planner" hidden>
@@ -403,6 +427,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="./app.js?v=1"></script>
+  <script src="./app.js?v=2"></script>
 </body>
 </html>

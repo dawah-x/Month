@@ -10,7 +10,14 @@ const uid = (p) => p + "_" + Date.now().toString(36) + Math.random().toString(36
 const I18N = {
   bn: {
     appTitle: "Admission Tracker", appSubtitle: "এডমিশন প্রস্তুতির ড্যাশবোর্ড",
-    navHome: "হোম", navPlanner: "প্ল্যানার", navFocus: "ফোকাস", navReports: "রিপোর্ট", navProfile: "প্রোফাইল", navPlanner2: "প্ল্যানার দেখুন",
+    navHome: "হোম", navPlanner: "প্ল্যানার", navFocus: "ফোকাস", navReports: "রিপোর্ট", navProfile: "প্রোফাইল", navRoutine: "রুটিন", navPlanner2: "প্ল্যানার দেখুন",
+    routineTitle: "📅 আমার রুটিন", routineTitle2: "📅 আমার রুটিন ট্র্যাকার", routineViewAll: "রুটিন দেখুন →",
+    routineHint: "প্রতিটা লেসন শেষ হলে গোল ✓ বাটনে ট্যাপ করুন — কোন তারিখে শেষ করলেন সেটাও সেভ থাকবে। কোডগুলো আপনার অফলাইন ক্লাস রুটিনের সিরিয়াল অনুযায়ী (P = পদার্থ, C = রসায়ন, M = গণিত, Bio = জীববিজ্ঞান)।",
+    routineOverall: "মোট অগ্রগতি", routineLessonsDone: "{d}/{t} টি লেসন শেষ", routineTodayDone: "আজ শেষ করেছেন {n}টি লেসন",
+    routineNext: "পরবর্তী লেসন", routineAllDone: "সব ৮০টি লেসন শেষ! 🎉 এখন রিভিশন ও মক টেস্টে মন দিন।",
+    routineReset: "রিসেট", routineResetConfirm: "রুটিনের সব ✓ মুছে আবার শুরু থেকে করতে চান?",
+    routineDoneOn: "শেষ করেছেন: {d}", routinePendingOnly: "শুধু বাকিগুলো", routineFilterAll: "সব বিষয়",
+    routineHomeText: "{d}/{t} টি লেসন শেষ · আজ {n}টি শেষ করেছেন", routineMarked: "লেসন শেষ হিসেবে মার্ক হয়েছে ✓",
     heroSub: "আজকের লক্ষ্য পূরণে এগিয়ে যান এক ধাপ করে", startFocusCta: "ফোকাস শুরু করুন",
     readinessLabel: "প্রস্তুতি স্কোর", readinessBreakdownTitle: "স্কোরের বিভাজন",
     todayOverview: "আজকের পড়া", tasksDoneLabel: "আজকের টাস্ক", weeklyTotalLabel: "এই সপ্তাহের মোট",
@@ -86,11 +93,18 @@ const I18N = {
     deleteSubjectConfirm: "\"{s}\" বিষয়টি মুছলে এর সব টপিক, টাস্ক ও লগও মুছে যাবে। নিশ্চিত?",
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
-    versionFooter: "Admission Tracker Web v1 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    versionFooter: "Admission Tracker Web v2 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
-    navHome: "Home", navPlanner: "Planner", navFocus: "Focus", navReports: "Reports", navProfile: "Profile", navPlanner2: "Open Planner",
+    navHome: "Home", navPlanner: "Planner", navFocus: "Focus", navReports: "Reports", navProfile: "Profile", navRoutine: "Routine", navPlanner2: "Open Planner",
+    routineTitle: "📅 My Routine", routineTitle2: "📅 My Routine Tracker", routineViewAll: "Open routine →",
+    routineHint: "Tap the round ✓ button when you finish a lesson — the completion date is saved too. Codes follow your offline class routine serial (P = Physics, C = Chemistry, M = Math, Bio = Biology).",
+    routineOverall: "Overall progress", routineLessonsDone: "{d}/{t} lessons done", routineTodayDone: "Finished {n} lesson(s) today",
+    routineNext: "Next lesson", routineAllDone: "All 80 lessons done! 🎉 Time for revision and mock tests.",
+    routineReset: "Reset", routineResetConfirm: "Clear all ✓ marks and restart the routine?",
+    routineDoneOn: "Finished: {d}", routinePendingOnly: "Pending only", routineFilterAll: "All subjects",
+    routineHomeText: "{d}/{t} lessons done · {n} finished today", routineMarked: "Lesson marked done ✓",
     heroSub: "Hit today's target, one step at a time", startFocusCta: "Start Focusing",
     readinessLabel: "Readiness", readinessBreakdownTitle: "Score breakdown",
     todayOverview: "Studied today", tasksDoneLabel: "Today's tasks", weeklyTotalLabel: "This week total",
@@ -166,7 +180,7 @@ const I18N = {
     deleteSubjectConfirm: "Deleting \"{s}\" also deletes its topics, tasks and logs. Sure?",
     allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
     focusDoneNext: "Focus done! {n}-minute break running 🍵",
-    versionFooter: "Admission Tracker Web v1 · Data stays in this browser",
+    versionFooter: "Admission Tracker Web v2 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -282,23 +296,96 @@ function seedState() {
   return {
     v: 1,
     profile: { displayName: "শিক্ষার্থী", targetExam: "BUET", dailyTargetMinutes: 360, language: "bn", themeMode: "dark" },
-    subjects, topics, tasks, sessions, manual, exams, mocks, reviews,
+    subjects, topics, tasks, sessions, manual, exams, mocks, reviews, routine: {},
   };
 }
 function emptyState() {
   return {
     v: 1,
     profile: { displayName: "শিক্ষার্থী", targetExam: "BUET", dailyTargetMinutes: 360, language: "bn", themeMode: "dark" },
-    subjects: [], topics: [], tasks: [], sessions: [], manual: [], exams: [], mocks: [], reviews: [],
+    subjects: [], topics: [], tasks: [], sessions: [], manual: [], exams: [], mocks: [], reviews: [], routine: {},
   };
 }
 function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
 function load() {
   try {
     const raw = localStorage.getItem(LS_KEY);
-    if (raw) { const p = JSON.parse(raw); if (p && p.v === 1 && p.profile) return p; }
+    if (raw) { const p = JSON.parse(raw); if (p && p.v === 1 && p.profile) { if (!p.routine || typeof p.routine !== "object") p.routine = {}; return p; } }
   } catch (e) {}
   return null;
+}
+
+/* ---------------- routine (offline class / marathon live chart) ---------------- */
+const ROUTINE_SUBJECTS = [
+  { id: "physics", bn: "পদার্থবিজ্ঞান", en: "Physics", color: "#0EA5E9", items: [
+    ["P-01", "১ম পত্র অধ্যায়-০২: ভেক্টর।", "১ম পত্র অধ্যায়-০৩: গতিবিদ্যা।"],
+    ["P-02", "১ম পত্র অধ্যায়-০১: ভৌতজগৎ ও পরিমাপ। ১ম পত্র অধ্যায়-০৪: নিউটনীয় বলবিদ্যা [বল-ভরবেগের সংরক্ষণ পর্যন্ত]", "১ম পত্র অধ্যায়-০৪: নিউটনীয় বলবিদ্যা [ঘর্ষণ–ব্যাংকিং কোণ]"],
+    ["P-03", "১ম পত্র অধ্যায়-০৫: কাজ, শক্তি ও ক্ষমতা।", "১ম পত্র অধ্যায়-০৬: মহাকর্ষ ও অভিকর্ষ।"],
+    ["P-04", "১ম পত্র অধ্যায়-০৭: পদার্থের গাঠনিক ধর্ম।", "১ম পত্র অধ্যায়-১০: আদর্শ গ্যাস ও গ্যাসের গতিতত্ত্ব।"],
+    ["P-05", "১ম পত্র অধ্যায়-০৮: পর্যায়বৃত্ত গতি।", "১ম পত্র অধ্যায়-০৯: তরঙ্গ।"],
+    ["P-06", "২য় পত্র অধ্যায়-০১: তাপগতিবিদ্যা।", "২য় পত্র অধ্যায়-০৯: পরমাণুর মডেল ও নিউক্লিয়ার পদার্থবিজ্ঞান। ২য় পত্র অধ্যায়-১১: জ্যোতির্বিজ্ঞান।"],
+    ["P-07", "২য় পত্র অধ্যায়-০২: স্থির তড়িৎ।", "২য় পত্র অধ্যায়-০৮: আধুনিক পদার্থবিজ্ঞানের সূচনা।"],
+    ["P-08", "২য় পত্র অধ্যায়-০৩: চল তড়িৎ [রোধ – কোষের সমবায়]", "২য় পত্র অধ্যায়-০৩: চল তড়িৎ [কির্শফের সূত্র – পোস্ট অফিস বক্স]। ২য় পত্র অধ্যায়-১০: সেমিকন্ডাক্টর ও ইলেকট্রনিক্স।"],
+    ["P-09", "২য় পত্র অধ্যায়-০৪: তড়িৎ প্রবাহের চৌম্বক ক্রিয়া ও চুম্বকত্ব [চৌম্বকক্ষেত্রে ইলেকট্রনের গতির জন্য সৃষ্ট চৌম্বকক্ষেত্র]", "২য় পত্র অধ্যায়-০৪: তড়িৎ প্রবাহের চৌম্বক ক্রিয়া ও চুম্বকত্ব [ভূ-চৌম্বকত্ব – চুম্বক ও চৌম্বক পদার্থ] + ২য় পত্র অধ্যায়-০৫: তড়িৎচৌম্বকীয় আবেশ ও পরিবর্তী প্রবাহ।"],
+    ["P-10", "২য় পত্র অধ্যায়-০৬: জ্যামিতিক আলোকবিজ্ঞান।", "২য় পত্র অধ্যায়-০৭: ভৌত আলোকবিজ্ঞান।"],
+  ]},
+  { id: "chemistry", bn: "রসায়ন", en: "Chemistry", color: "#10B981", items: [
+    ["C-01", "২য় পত্র অধ্যায়-০৩: পরিমাণগত রসায়ন [মোল, রাসায়নিক বিক্রিয়া, সহগানুপাত সূত্র, ঘনমাত্রা]।", "২য় পত্র অধ্যায়-০৩: পরিমাণগত রসায়ন [জারণ-বিজারণ, অম্ল-ক্ষার টাইট্রেশন, বিয়ার ল্যামবার্ট, শোষণ বর্ণালি]। ১ম পত্র অধ্যায়-০১: ল্যাবরেটরির নিরাপদ ব্যবহার।"],
+    ["C-02", "১ম পত্র অধ্যায়-০৪: রাসায়নিক পরিবর্তন [গ্রিন কেমিস্ট্রি, রাসায়নিক সাম্যাবস্থা, Kp, Kc, রাসায়নিক গতিবিদ্যা, বিক্রিয়ার তত্ত্ব, আরহেনিয়াসের সমীকরণ, বিক্রিয়ার ক্রম, প্রভাবক]।", "১ম পত্র অধ্যায়-০৪: রাসায়নিক পরিবর্তন [অম্ল-ক্ষার সাম্যাবস্থা, বাফার]। ২য় পত্র অধ্যায়-০১: পরিবেশ রসায়ন [এসিড বৃষ্টির তত্ত্ব]।"],
+    ["C-03", "১ম পত্র অধ্যায়-০২: গুণগত রসায়ন [পরমাণু মডেল, ইলেকট্রন বিন্যাসের নীতি, কোয়ান্টাম সংখ্যা, বর্ণালি]।", "১ম পত্র অধ্যায়-০২: গুণগত রসায়ন [দ্রাব্যতা, দ্রাব্যতার গুণফল, আয়ন শনাক্তকরণ, গুণগত বিশ্লেষণ, ক্রোমাটোগ্রাফি, দ্রাবক নিষ্কাশন]। ২য় পত্র অধ্যায়-০৩: পরিমাণগত রসায়ন (ক্রোমাটোগ্রাফিক অংশ)।"],
+    ["C-04", "১ম পত্র অধ্যায়-০৩: মৌলের পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন (পর্যায়বৃত্ত ধর্ম পর্যন্ত) [পর্যায় সারণি, ব্লক মৌলসমূহের ধর্ম, জটিল যৌগের সংকরায়ণ, অম্ল-ক্ষারক ধর্ম, পর্যায়বৃত্ত ধর্ম]।", "১ম পত্র অধ্যায়-০৩: মৌলের পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন (রাসায়নিক বন্ধন পর্যন্ত) [আয়নিক বন্ধন, সমযোজী বন্ধন, হাইব্রিডাইজেশন, পোলারিটি, পোলারায়ন, হাইড্রোজেন বন্ধন, ভ্যানডার ওয়ালস বন্ধন]।"],
+    ["C-05", "২য় পত্র অধ্যায়-০৪: তড়িৎ রসায়ন [পরিবাহিতা, তড়িৎ বিশ্লেষণ কোষ, ফ্যারাডের সূত্র]।", "২য় পত্র অধ্যায়-০৪: তড়িৎ রসায়ন [তড়িৎ রাসায়নিক কোষ, কোষ বিভব, নার্নস্টের সমীকরণ, ব্যাটারি ও ফুয়েল সেল]। ১ম পত্র অধ্যায়-০৫: কর্মমুখী রসায়ন।"],
+    ["C-06", "২য় পত্র অধ্যায়-০১: পরিবেশ রসায়ন [গ্যাস সূত্রসমূহ, আদর্শ ও বাস্তব গ্যাস]", "২য় পত্র অধ্যায়-০১: পরিবেশ রসায়ন [ব্যাপন সূত্র, ডাল্টনের আংশিক চাপ সূত্র, গ্যাসের গতিতত্ত্ব, পানির বিশুদ্ধতার মানদণ্ড, দূষক]। ২য় পত্র অধ্যায়-০৫: অর্থনৈতিক রসায়ন।"],
+    ["C-07", "২য় পত্র অধ্যায়-০২: জৈব রসায়ন [জৈব যৌগ ও তার শ্রেণিবিভাগ, সমগোত্রীয় শ্রেণি, কার্যকরীমূলক, নামকরণ, গাঠনিক সমাণুতা]", "২য় পত্র অধ্যায়-০২: জৈব রসায়ন [স্টেরিও সমাণুতা, বিকারক ও বন্ধন বিভাজন]"],
+    ["C-08", "২য় পত্র অধ্যায়-০২: জৈব রসায়ন [অ্যালকেন, অ্যালকিন, অ্যালকাইন]", "২য় পত্র অধ্যায়-০২: জৈব রসায়ন [অ্যারোমেটিসিটি, হাকেল তত্ত্ব, বেনজিন ও তার জাতক, টলুইন]"],
+    ["C-09", "২য় পত্র অধ্যায়-০২: জৈব রসায়ন [অ্যালকাইল হ্যালাইড, অ্যারাইল হ্যালাইড]", "২য় পত্র অধ্যায়-০২: জৈব রসায়ন [অ্যালকোহল, ইথার ও ফেনল]"],
+    ["C-10", "২য় পত্র অধ্যায়-০২: জৈব রসায়ন [অ্যালডিহাইড, কিটোন]", "২য় পত্র অধ্যায়-০২: জৈব রসায়ন [জৈব এসিড ও এর জাতকসমূহ, অ্যামিন, বায়োপলিমার, IR Spectroscopy, পলিমার]"],
+  ]},
+  { id: "math", bn: "গণিত", en: "Math", color: "#6366F1", items: [
+    ["M-01", "১ম পত্র অধ্যায়-০৩: সরলরেখা [স্থানাঙ্ক ব্যবস্থা থেকে সরলরেখার সমীকরণ পর্যন্ত]।", "১ম পত্র অধ্যায়-০৩: সরলরেখা [বাকি অংশ]। ২য় পত্র অধ্যায়-০২: যোগাশ্রয়ী প্রোগ্রাম।"],
+    ["M-02", "১ম পত্র অধ্যায়-০৪: বৃত্ত।", "২য় পত্র অধ্যায়-০৩: জটিল সংখ্যা।"],
+    ["M-03", "২য় পত্র অধ্যায়-০৬: কনিক [কনিক শনাক্তকরণ, পরাবৃত্ত, উপবৃত্ত]।", "২য় পত্র অধ্যায়-০৬: কনিক [অধিবৃত্ত, অসীমতট, স্পর্শক]। ১ম পত্র অধ্যায়-০১: বাস্তব সংখ্যা ও অসমতা।"],
+    ["M-04", "১ম পত্র অধ্যায়-০৫: বিন্যাস ও সমাবেশ।", "২য় পত্র অধ্যায়-১০: বিস্তার পরিমাপ ও সম্ভাবনা।"],
+    ["M-05", "২য় পত্র অধ্যায়-০৪: বহুপদী ও বহুপদী সমীকরণ।", "২য় পত্র অধ্যায়-০৫: দ্বিপদী বিস্তৃতি।"],
+    ["M-06", "১ম পত্র অধ্যায়-০৭: সংযুক্ত কোণের ত্রিকোণমিতিক অনুপাত।", "১ম পত্র অধ্যায়-০৬: ত্রিকোণমিতিক অনুপাত। ২য় পত্র অধ্যায়-০৭: বিপরীত ত্রিকোণমিতিক ফাংশন ও ত্রিকোণমিতিক সমীকরণ।"],
+    ["M-07", "১ম পত্র অধ্যায়-০৯: অন্তরীকরণ [সীমার অস্তিত্ব থেকে শুরু করে পর্যায়ক্রমিক অন্তরীকরণের আগ পর্যন্ত]", "১ম পত্র অধ্যায়-০৯: অন্তরীকরণ [পর্যায়ক্রমিক অন্তরীকরণ থেকে শুরু করে গুরুমান ও লঘুমান পর্যন্ত]"],
+    ["M-08", "১ম পত্র অধ্যায়-১০: যোগজীকরণ [অনির্দিষ্ট যোগজের সকল টাইপ]", "১ম পত্র অধ্যায়-১০: যোগজীকরণ [নির্দিষ্ট যোগজ ও যোগজীকরণের মাধ্যমে ক্ষেত্রফল নির্ণয়]"],
+    ["M-09", "১ম পত্র অধ্যায়-০১: ম্যাট্রিক্স ও নির্ণায়ক।", "১ম পত্র অধ্যায়-০৮: স্থিতিবিদ্যা।"],
+    ["M-10", "১ম পত্র অধ্যায়-০২: ভেক্টর, ১ম পত্র অধ্যায়-০৮: ফাংশন ও ফাংশনের লেখচিত্র। ২য় পত্র অধ্যায়-০৯: সমতলে বস্তুকণার গতি [বেগের সামান্তরিকের সূত্র থেকে নদী পারাপার পর্যন্ত]", "২য় পত্র অধ্যায়-০৯: সমতলে বস্তুকণার গতি [গতির সূত্রাবলি থেকে প্রাস পর্যন্ত]"],
+  ]},
+  { id: "biology", bn: "জীববিজ্ঞান", en: "Biology", color: "#F59E0B", items: [
+    ["Bio-01", "২য় পত্র অধ্যায়-০৪: মানব শারীরতত্ত্ব — রক্ত ও সঞ্চালন (হৃদরোগের আগ পর্যন্ত)।", "২য় পত্র অধ্যায়-০৪: মানব শারীরতত্ত্ব — রক্ত ও সঞ্চালন (হৃদরোগ থেকে শেষ পর্যন্ত)। ২য় পত্র অধ্যায়-০৫: মানব শারীরতত্ত্ব — শ্বসন ও শ্বাসক্রিয়া।"],
+    ["Bio-02", "২য় পত্র অধ্যায়-০২: প্রাণীর পরিচিতি (হাইড্রা, রুই মাছ)।", "২য় পত্র অধ্যায়-০২: প্রাণীর পরিচিতি (ঘাসফড়িং)।"],
+    ["Bio-03", "১ম পত্র অধ্যায়-০৯: উদ্ভিদ শারীরতত্ত্ব (খনিজ লবণ পরিশোষণ, প্রস্বেদন, সালোকসংশ্লেষণ)।", "১ম পত্র অধ্যায়-০৯: উদ্ভিদ শারীরতত্ত্ব (শ্বসন)। ১ম পত্র অধ্যায়-১০: উদ্ভিদ প্রজনন।"],
+    ["Bio-04", "২য় পত্র অধ্যায়-০১: প্রাণীর বিভক্ততা ও শ্রেণিবিন্যাস। ২য় পত্র অধ্যায়-১১: জিনতত্ত্ব ও বিবর্তন (বিবর্তন অংশ)।", "২য় পত্র অধ্যায়-১০: মানবদেহের প্রতিরক্ষা। ২য় পত্র অধ্যায়-১১: জিনতত্ত্ব ও বিবর্তন (জিনতত্ত্ব অংশ)।"],
+    ["Bio-05", "১ম পত্র অধ্যায়-০৩: কোষ রসায়ন।", "১ম পত্র অধ্যায়-০৭: নগ্নবীজী ও আবৃতবীজী উদ্ভিদ। ১ম পত্র অধ্যায়-০৮: টিস্যু ও টিস্যুতন্ত্র।"],
+    ["Bio-06", "২য় পত্র অধ্যায়-০৩: মানব শারীরতত্ত্ব — পরিপাক ও শোষণ (পরিপাকে স্নায়ুতন্ত্র ও হরমোনের ভূমিকার আগ পর্যন্ত)।", "২য় পত্র অধ্যায়-০৩: মানব শারীরতত্ত্ব — পরিপাক ও শোষণ (পরিপাকে স্নায়ুতন্ত্র ও হরমোনের ভূমিকা থেকে শেষ পর্যন্ত)। ২য় পত্র অধ্যায়-০৬: মানব শারীরতত্ত্ব — বর্জ্য ও নিষ্কাশন।"],
+    ["Bio-07", "২য় পত্র অধ্যায়-০৮: মানব শারীরতত্ত্ব — সমন্বয় ও নিয়ন্ত্রণ (স্নায়বিক সমন্বয়, চোখ)।", "২য় পত্র অধ্যায়-০৮: মানব শারীরতত্ত্ব — সমন্বয় ও নিয়ন্ত্রণ (কান, রাসায়নিক সমন্বয়)। ২য় পত্র অধ্যায়-১২: প্রাণীর আচরণ।"],
+    ["Bio-08", "১ম পত্র অধ্যায়-০১: কোষ ও এর গঠন (ট্রান্সক্রিপশনের আগ পর্যন্ত)", "১ম পত্র অধ্যায়-০১: কোষ ও এর গঠন (ট্রান্সক্রিপশন, ট্রান্সলেশন, জিন)। ১ম পত্র অধ্যায়-০২: কোষ বিভাজন। ১ম পত্র অধ্যায়-১২: জীবের পরিবেশ, বিস্তার ও সংরক্ষণ।"],
+    ["Bio-09", "১ম পত্র অধ্যায়-০৪: অণুজীব।", "১ম পত্র অধ্যায়-০৫: শৈবাল ও ছত্রাক। ১ম পত্র অধ্যায়-০৬: ব্রায়োফাইটা ও টেরিডোফাইটা।"],
+    ["Bio-10", "২য় পত্র অধ্যায়-০৭: মানব শারীরতত্ত্ব — চলন ও অঙ্গচালনা।", "২য় পত্র অধ্যায়-০৯: মানব জীবনের ধারাবাহিকতা। ১ম পত্র অধ্যায়-১১: জীবপ্রযুক্তি।"],
+  ]},
+];
+const ROUTINE_LESSONS = [];
+ROUTINE_SUBJECTS.forEach((sub) => {
+  sub.items.forEach((it) => {
+    ROUTINE_LESSONS.push({ id: it[0] + "-1", code: it[0], part: 1, partLabel: "Part-01", subjectId: sub.id, topic: it[1] });
+    ROUTINE_LESSONS.push({ id: it[0] + "-2", code: it[0], part: 2, partLabel: "Part-02", subjectId: sub.id, topic: it[2] });
+  });
+});
+function routineSubject(id) { return ROUTINE_SUBJECTS.find((x) => x.id === id); }
+function routineSubjectName(sub) { return isBn() ? sub.bn : sub.en; }
+function routineStats() {
+  const tk = todayKey();
+  const bySub = {}; let done = 0, today = 0, next = null;
+  ROUTINE_SUBJECTS.forEach((s) => { bySub[s.id] = { done: 0, total: s.items.length * 2 }; });
+  if (!S.routine || typeof S.routine !== "object") S.routine = {};
+  for (const l of ROUTINE_LESSONS) {
+    const rec = S.routine[l.id];
+    if (rec) { done++; bySub[l.subjectId].done++; if (rec.dateKey === tk) today++; }
+    else if (!next) next = l;
+  }
+  return { done, total: ROUTINE_LESSONS.length, today, next, bySub, pct: ROUTINE_LESSONS.length ? Math.round((done / ROUTINE_LESSONS.length) * 100) : 0 };
 }
 
 /* ---------------- metrics (mirrors the Android StudyMetrics) ---------------- */
@@ -515,6 +602,73 @@ function renderDashboard() {
   // today's tasks
   const tt = S.tasks.filter((x) => x.scheduledDate === tk).sort((a, b) => b.createdAtMillis - a.createdAtMillis);
   $("#todayTasksList").innerHTML = tt.length ? tt.map(taskRowHtml).join("") : `<p class="empty">${esc(t("noTasksToday"))}</p>`;
+}
+
+/* ---------------- routine tracker ---------------- */
+let routineFilter = "all";
+let routinePendingOnly = false;
+function renderRoutine() {
+  const list = $("#routineList"); if (!list) return;
+  if (!S.routine || typeof S.routine !== "object") S.routine = {};
+  const st = routineStats();
+  // summary card (routine view)
+  const op = $("#routineOverallPct"); if (op) op.textContent = num(st.pct) + "%";
+  const ob = $("#routineOverallBar"); if (ob) ob.style.width = st.pct + "%";
+  $("#routineOverallText").textContent = t("routineLessonsDone", { d: num(st.done), t: num(st.total) }) + " · " + num(st.pct) + "%";
+  $("#routineTodayText").textContent = t("routineTodayDone", { n: num(st.today) });
+  const nxBox = $("#routineNextBox");
+  if (st.next) {
+    const sub = routineSubject(st.next.subjectId);
+    nxBox.innerHTML = `<span class="pill">${esc(t("routineNext"))}</span> <b>${esc(st.next.code)} · ${esc(st.next.partLabel)}</b> <span class="muted">— ${esc(routineSubjectName(sub))}: ${esc(st.next.topic)}</span>`;
+  } else nxBox.innerHTML = `<span class="pill done">✓</span> ${esc(t("routineAllDone"))}`;
+  // home widget
+  const hp = $("#routineHomePct");
+  if (hp) {
+    hp.textContent = num(st.pct) + "%";
+    $("#routineHomeBar").style.width = st.pct + "%";
+    $("#routineHomeText").textContent = t("routineHomeText", { d: num(st.done), t: num(st.total), n: num(st.today) });
+    $("#routineNextText").innerHTML = st.next
+      ? `${esc(t("routineNext"))}: <b>${esc(st.next.code)} ${esc(st.next.partLabel)}</b> — ${esc(st.next.topic)}`
+      : esc(t("routineAllDone"));
+  }
+  // filter chips
+  const fc = $("#routineFilters");
+  if (fc) {
+    fc.innerHTML = [`<button type="button" class="chip${routineFilter === "all" ? " on" : ""}" data-rt-filter="all">${esc(t("routineFilterAll"))}</button>`]
+      .concat(ROUTINE_SUBJECTS.map((s) => `<button type="button" class="chip${routineFilter === s.id ? " on" : ""}" data-rt-filter="${s.id}"><span class="dot" style="background:${s.color}"></span>${esc(routineSubjectName(s))}</button>`))
+      .concat([`<button type="button" class="chip${routinePendingOnly ? " on" : ""}" data-rt-pending="1">☐ ${esc(t("routinePendingOnly"))}</button>`]).join("");
+  }
+  // subject sections
+  let html = "";
+  ROUTINE_SUBJECTS.forEach((sub) => {
+    if (routineFilter !== "all" && routineFilter !== sub.id) return;
+    const bs = st.bySub[sub.id];
+    const spct = bs.total ? Math.round((bs.done / bs.total) * 100) : 0;
+    let groups = "";
+    sub.items.forEach((it) => {
+      const rows = it.slice(1).map((topic, i) => {
+        const lid = it[0] + "-" + (i + 1);
+        return { lid, partLabel: i === 0 ? "Part-01" : "Part-02", topic, rec: S.routine[lid] };
+      }).filter((r) => !(routinePendingOnly && r.rec));
+      if (!rows.length) return;
+      const doneN = it.slice(1).filter((_, i) => S.routine[it[0] + "-" + (i + 1)]).length;
+      groups += `<div class="rt-code-group">
+        <div class="rt-code-head"><span class="rt-code">${esc(it[0])}</span><span class="pill${doneN === 2 ? " done" : ""}">${num(doneN)}/2 ✓</span></div>
+        ${rows.map((r) => `<div class="rt-lesson${r.rec ? " done" : ""}">
+          <button type="button" class="rt-check${r.rec ? " on" : ""}" data-action="routine-toggle" data-id="${esc(r.lid)}" aria-label="${esc(r.partLabel)}">${r.rec ? "✓" : ""}</button>
+          <span class="pill rt-part">${esc(r.partLabel)}</span>
+          <div class="rt-topic">${esc(r.topic)}${r.rec ? `<div class="rt-date">✓ ${esc(t("routineDoneOn", { d: dateLong(r.rec.dateKey) }))}</div>` : ""}</div>
+        </div>`).join("")}
+      </div>`;
+    });
+    if (!groups) return;
+    html += `<div class="card rt-subject">
+      <div class="card-head"><h2><span class="dot" style="background:${sub.color}"></span>${esc(routineSubjectName(sub))}</h2><span class="pill">${num(bs.done)}/${num(bs.total)} ${esc(isBn() ? "শেষ" : "done")}</span></div>
+      <div class="bar"><div class="bar-fill" style="width:${spct}%;background:${sub.color}"></div></div>
+      ${groups}
+    </div>`;
+  });
+  list.innerHTML = html || `<div class="card"><p class="empty">${esc(t("routineAllDone"))}</p></div>`;
 }
 
 /* ---------------- tasks ---------------- */
@@ -790,6 +944,8 @@ function aiReplyFor(promptKey, rawText) {
     if (remaining > 0) lines.push(`• ${L("আজকের বাকি লক্ষ্য", "Today's remaining target")}: ${fmtMin(remaining)} — ${L("সম্ভব হলে আজই শেষ করুন", "try to finish today")}.`);
     upcomingTasks.forEach((x) => lines.push(`• ${L("টাস্ক", "Task")}: ${x.title} (${fmtMin(x.plannedMinutes)}${x.scheduledDate === tk ? "" : " · " + x.scheduledDate})`));
     if (revTopics.length) lines.push(`• ↻ ${L("রিভিশন সেশন রাখুন", "Keep a revision session")}: ${revTopics.slice(0, 2).map((x) => x.title).join(", ")}`);
+    const rnx = routineStats().next;
+    if (rnx) lines.push(`• 📅 ${L("রুটিনের পরবর্তী লেসন", "Next routine lesson")}: ${rnx.code} ${rnx.partLabel} — ${rnx.topic}`);
     if (M.nextExam) lines.push(`• 🎯 ${M.nextExam.name}: ${daysBetween(tk, M.nextExam.examDate)} ${L("দিন বাকি — প্রতিদিনের ছোট অগ্রগতিই মূল", "days left — small daily progress is everything")}.`);
     if (upcomingTasks.length === 0 && !revTopics.length) lines.push(L("• কালকের জন্য ২–৩টি টাস্ক প্ল্যানারে যোগ করুন (একটি উচ্চ অগ্রাধিকারের)।", "• Add 2–3 tasks for tomorrow in Planner (one high priority)."));
     return lines.join("\n");
@@ -899,7 +1055,7 @@ function refreshMetrics() { M = computeMetrics(); }
 function renderAll() {
   refreshMetrics();
   applyI18n(); fillAllSelects();
-  renderDashboard(); renderTasks(); renderSyllabus(); renderReports(); renderProfile(); renderRecentLogs();
+  renderDashboard(); renderTasks(); renderSyllabus(); renderRoutine(); renderReports(); renderProfile(); renderRecentLogs();
   updateTimerUI();
 }
 function showView(name) {
@@ -957,6 +1113,12 @@ function buildCsv() {
       lines.push(`Mock,${m.dateKey},"${(m.title || "").replace(/"/g, "'")}",${m.obtainedMarks},${m.totalMarks},${acc},"${(m.mistakeNotes || "").replace(/"/g, "'")}"`);
     });
   }
+  lines.push("", "Routine,Code,Part,Subject,Status,DoneDate,Topic");
+  ROUTINE_LESSONS.forEach((l) => {
+    const d = S.routine && S.routine[l.id];
+    const sn = (routineSubject(l.subjectId) || {}).en || l.subjectId;
+    lines.push(`Routine,${l.code},${l.partLabel},"${sn}",${d ? "DONE" : "PENDING"},${d ? d.dateKey : ""},"${l.topic.replace(/"/g, "'")}"`);
+  });
   return lines.join("\n");
 }
 
@@ -988,6 +1150,14 @@ function mockFormHtml() {
 function bindEvents() {
   // tabs
   $("#tabbar").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) showView(b.dataset.tab); });
+  $("#routineFilters").addEventListener("click", (e) => {
+    const f = e.target.closest("[data-rt-filter]"); const p = e.target.closest("[data-rt-pending]");
+    if (f) { routineFilter = f.dataset.rtFilter; renderRoutine(); }
+    else if (p) { routinePendingOnly = !routinePendingOnly; renderRoutine(); }
+  });
+  $("#btnRoutineReset").addEventListener("click", async () => {
+    if (await openConfirm(t("routineResetConfirm"))) { S.routine = {}; save(); renderAll(); toast(t("deleted")); }
+  });
   document.addEventListener("click", (e) => {
     const g = e.target.closest("[data-goto]"); if (g) { showView(g.dataset.goto); return; }
     const a = e.target.closest("[data-action]"); if (!a) return;
@@ -1026,6 +1196,11 @@ function bindEvents() {
           if (sylSubjectId === id) sylSubjectId = "";
           save(); renderAll(); toast(t("deleted"));
         }
+      }
+      else if (act === "routine-toggle") {
+        if (!S.routine || typeof S.routine !== "object") S.routine = {};
+        if (S.routine[id]) { delete S.routine[id]; save(); renderAll(); }
+        else { S.routine[id] = { dateKey: todayKey() }; save(); renderAll(); toast(t("routineMarked")); }
       }
       else if (act === "syl-subject") { sylSubjectId = id; renderSyllabus(); }
     })();
@@ -1185,7 +1360,7 @@ function bindEvents() {
       try {
         const p = JSON.parse(txt);
         if (!p || p.v !== 1 || !p.profile || !Array.isArray(p.subjects)) throw new Error("bad");
-        S = p; save(); M = computeMetrics(); applyTheme(S.profile.themeMode || "dark"); renderAll(); renderAiWelcome(); toast(t("importOk"));
+        if (!p.routine || typeof p.routine !== "object") p.routine = {}; S = p; save(); M = computeMetrics(); applyTheme(S.profile.themeMode || "dark"); renderAll(); renderAiWelcome(); toast(t("importOk"));
       } catch (err) { toast(t("importBad")); }
       e.target.value = "";
     });
