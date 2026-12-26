@@ -56,7 +56,7 @@ const I18N = {
     tomorrowGoalLabel: "আগামীকালের টপ গোল", saveReview: "রিভিউ সেভ করুন",
     settingsTitle: "সেটিংস", displayNameField: "আপনার নাম", targetExamField: "লক্ষ্য পরীক্ষা",
     dailyTargetSetting: "দৈনিক পড়ার লক্ষ্য (ঘণ্টা)", languageLabel: "ভাষা", themeLabel: "থিম", themeDark: "ডার্ক", themeLight: "লাইট",
-    save: "সেভ করুন", cancel: "বাতিল", delete: "মুছুন", loadStarterCta: "BUET স্টার্টার সিলেবাস লোড করুন",
+    save: "সেভ করুন", cancel: "বাতিল", delete: "মুছুন", edit: "সম্পাদনা", updated: "আপডেট হয়েছে ✓", loadStarterCta: "BUET স্টার্টার সিলেবাস লোড করুন",
     manageSubjectsLabel: "বিষয়সমূহ", subjectNameEn: "নাম (English)", subjectNameBn: "নাম (বাংলা)",
     weeklyHoursField: "সাপ্তাহিক ঘণ্টা", colorField: "রঙ", addSubject: "বিষয় যোগ করুন",
     exportReportLabel: "ডেটা এক্সপোর্ট / রিসেট", dataNote: "ডেটা এই ব্রাউজারেই (localStorage) সেভ থাকে — ক্লাউড সিঙ্ক চালু করলে Cloudflare D1 ডাটাবেসেও যাবে। ব্যাকআপ নিতে JSON ডাউনলোড করে রাখুন।",
@@ -101,7 +101,7 @@ const I18N = {
     deleteSubjectConfirm: "\"{s}\" বিষয়টি মুছলে এর সব টপিক, টাস্ক ও লগও মুছে যাবে। নিশ্চিত?",
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
-    versionFooter: "Admission Tracker Web v5 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    versionFooter: "Admission Tracker Web v6 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
@@ -151,7 +151,7 @@ const I18N = {
     tomorrowGoalLabel: "Tomorrow's top goal", saveReview: "Save review",
     settingsTitle: "Settings", displayNameField: "Your name", targetExamField: "Target exam",
     dailyTargetSetting: "Daily study target (hours)", languageLabel: "Language", themeLabel: "Theme", themeDark: "Dark", themeLight: "Light",
-    save: "Save", cancel: "Cancel", delete: "Delete", loadStarterCta: "Load BUET starter syllabus",
+    save: "Save", cancel: "Cancel", delete: "Delete", edit: "Edit", updated: "Updated ✓", loadStarterCta: "Load BUET starter syllabus",
     manageSubjectsLabel: "Subjects", subjectNameEn: "Name (English)", subjectNameBn: "Name (বাংলা)",
     weeklyHoursField: "Weekly hours", colorField: "Color", addSubject: "Add subject",
     exportReportLabel: "Export / reset data", dataNote: "Data is saved in this browser (localStorage) — enable Cloud Sync to also save it to Cloudflare D1. Download a JSON backup to keep it safe.",
@@ -196,7 +196,7 @@ const I18N = {
     deleteSubjectConfirm: "Deleting \"{s}\" also deletes its topics, tasks and logs. Sure?",
     allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
     focusDoneNext: "Focus done! {n}-minute break running 🍵",
-    versionFooter: "Admission Tracker Web v4 · Data stays in this browser",
+    versionFooter: "Admission Tracker Web v6 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -812,6 +812,7 @@ function taskRowHtml(x) {
     <div class="row-actions">
       ${x.status !== "COMPLETED" ? `<button class="mini-btn ok" type="button" data-action="task-complete" data-id="${esc(x.id)}" title="${esc(t("markDone"))}">✓</button>` : ""}
       ${x.status === "MISSED" ? `<button class="mini-btn" type="button" data-action="task-tomorrow" data-id="${esc(x.id)}" title="${esc(t("moveTomorrow"))}">↻</button>` : ""}
+      <button class="mini-btn" type="button" data-action="task-edit" data-id="${esc(x.id)}" title="${esc(t("edit"))}">✏️</button>
       <button class="mini-btn del" type="button" data-action="task-delete" data-id="${esc(x.id)}">🗑️</button>
     </div></div>`;
 }
@@ -851,6 +852,7 @@ function renderSyllabus() {
         <div class="row-sub">↻ ${esc(num(x.revisionCount))} ${esc(t("markRevised"))}${x.notes ? " · " + esc(x.notes) : ""}</div></div>
         <button class="pill ${stCls}" type="button" data-action="topic-cycle" data-id="${esc(x.id)}" title="Status">${esc(stTxt)}</button>
         <div class="row-actions"><button class="mini-btn ok" type="button" data-action="topic-rev" data-id="${esc(x.id)}" title="${esc(t("markRevised"))}">↻</button>
+        <button class="mini-btn" type="button" data-action="topic-edit" data-id="${esc(x.id)}" title="${esc(t("edit"))}">✏️</button>
         <button class="mini-btn del" type="button" data-action="topic-delete" data-id="${esc(x.id)}">🗑️</button></div></div>`;
     }).join("");
     return `<div class="card" style="margin-top:12px"><div class="card-head"><h2><span class="dot" style="display:inline-block;background:${esc(sub ? sub.colorHex : "#94a3b8")}"></span> ${esc(sub ? subjectName(sub) : "")} · ${esc(parts[1])}</h2><span class="pill">${esc(num(groups[k].length))}</span></div>${rows}</div>`;
@@ -1021,7 +1023,7 @@ function renderReports() {
     return `<div class="row-item"><div class="row-main"><div class="row-title">${esc(e.name)}</div>
       <div class="row-sub">${esc(e.category)} · ${esc(dateLong(e.examDate))} · ${esc(t("targetScoreField"))}: ${esc(num(e.targetScore))}%${e.notes ? " · " + esc(e.notes) : ""}</div></div>
       <span class="pill ${dl >= 0 && dl <= 7 ? "high" : "prog"}">${esc(daysTxt)}</span>
-      <div class="row-actions"><button class="mini-btn del" type="button" data-action="exam-delete" data-id="${esc(e.id)}">🗑️</button></div></div>`;
+      <div class="row-actions"><button class="mini-btn" type="button" data-action="exam-edit" data-id="${esc(e.id)}" title="${esc(t("edit"))}">✏️</button><button class="mini-btn del" type="button" data-action="exam-delete" data-id="${esc(e.id)}">🗑️</button></div></div>`;
   }).join("") : `<p class="empty">${esc(t("noExamsYet"))}</p>`;
   // mocks
   $("#mockAvgScore").textContent = S.mocks.length ? num(Math.round(M.avgScore)) + "%" : "—";
@@ -1036,7 +1038,7 @@ function renderReports() {
       <div class="row-sub">${esc(m.dateKey)}${sub ? " · " + esc(subjectName(sub)) : ""} · ${esc(num(m.obtainedMarks))}/${esc(num(m.totalMarks))} · ✓${esc(num(m.correctCount))} ✕${esc(num(m.wrongCount))}${m.mistakeNotes ? " · ⚠️ " + esc(m.mistakeNotes) : ""}</div>
       <div class="subj-bar" style="max-width:110px"><div style="width:${score}%;background:${score >= 70 ? "var(--green)" : score >= 45 ? "var(--amber)" : "var(--red)"}"></div></div></div>
       <span class="pill ${acc >= 70 ? "done" : acc >= 45 ? "prog" : "high"}">${esc(t("scoreLabel"))} ${esc(num(score))}% · ${esc(t("accuracyLabel"))} ${esc(num(acc))}%</span>
-      <div class="row-actions"><button class="mini-btn del" type="button" data-action="mock-delete" data-id="${esc(m.id)}">🗑️</button></div></div>`;
+      <div class="row-actions"><button class="mini-btn" type="button" data-action="mock-edit" data-id="${esc(m.id)}" title="${esc(t("edit"))}">✏️</button><button class="mini-btn del" type="button" data-action="mock-delete" data-id="${esc(m.id)}">🗑️</button></div></div>`;
   }).join("") : `<p class="empty">${esc(t("noMocksYet"))}</p>`;
 }
 
@@ -1165,15 +1167,15 @@ function renderProfile() {
   $("#subjManageList").innerHTML = S.subjects.length ? S.subjects.map((s) => `
     <div class="row-item"><span class="dot" style="background:${esc(s.colorHex)}"></span>
     <div class="row-main"><div class="row-title">${esc(subjectName(s))}</div><div class="row-sub">${esc(s.name)} · ${esc(t("weekTargetSub", { h: num(s.targetHoursWeekly) }))}</div></div>
-    <div class="row-actions"><button class="mini-btn del" type="button" data-action="subj-delete" data-id="${esc(s.id)}">🗑️</button></div></div>`).join("")
+    <div class="row-actions"><button class="mini-btn" type="button" data-action="subj-edit" data-id="${esc(s.id)}" title="${esc(t("edit"))}">✏️</button><button class="mini-btn del" type="button" data-action="subj-delete" data-id="${esc(s.id)}">🗑️</button></div></div>`).join("")
     : `<p class="empty">${esc(t("noSubjectsYet"))}</p>`;
   // reviews
   const revs = S.reviews.slice().sort((a, b) => b.dateKey.localeCompare(a.dateKey)).slice(0, 7);
   $("#reviewHistory").innerHTML = revs.length ? revs.map((r) => `
-    <div class="review-item"><div class="row-title">${esc(dateLong(r.dateKey))} <span class="pill">${esc(["😞", "😐", "🙂", "😄", "🤩"][(r.moodRating || 3) - 1] || "🙂")} ${esc(t("moodWord"))} ${esc(num(r.moodRating || 3))}</span>${r.goalMet ? ` <span class="pill done">${esc(t("goalMetBadge"))}</span>` : ""}</div>
+    <div class="row-item"><div class="row-main"><div class="row-title">${esc(dateLong(r.dateKey))} <span class="pill">${esc(["😞", "😐", "🙂", "😄", "🤩"][(r.moodRating || 3) - 1] || "🙂")} ${esc(t("moodWord"))} ${esc(num(r.moodRating || 3))}</span>${r.goalMet ? ` <span class="pill done">${esc(t("goalMetBadge"))}</span>` : ""}</div>
     ${r.completedChapterNote ? `<div class="row-sub">✓ ${esc(r.completedChapterNote)}</div>` : ""}
     ${r.pendingSummary ? `<div class="row-sub">• ${esc(r.pendingSummary)}</div>` : ""}
-    ${r.tomorrowTopGoal ? `<div class="row-sub">🎯 ${esc(r.tomorrowTopGoal)}</div>` : ""}</div>`).join("")
+    ${r.tomorrowTopGoal ? `<div class="row-sub">🎯 ${esc(r.tomorrowTopGoal)}</div>` : ""}</div></div><div class="row-actions"><button class="mini-btn del" type="button" data-action="review-delete" data-id="${esc(r.id)}" title="${esc(t("delete"))}">🗑️</button></div></div>`).join("")
     : `<p class="empty">${esc(t("noReviewsYet"))}</p>`;
   const todayRev = S.reviews.find((r) => r.dateKey === todayKey());
   if (todayRev) {
@@ -1257,30 +1259,94 @@ function buildCsv() {
 }
 
 /* ---------------- sheet forms (exam / mock) ---------------- */
-function examFormHtml() {
+function examFormHtml(ex0) {
+  const ex = ex0 || {};
   return `<form id="examForm" class="form-grid">
-    <label class="field"><span>${esc(t("examNameField"))}</span><input name="name" required placeholder="BUET Admission" /></label>
+    <input type="hidden" name="id" value="${esc(ex.id || "")}" />
+    <label class="field"><span>${esc(t("examNameField"))}</span><input name="name" required value="${esc(ex.name || "")}" placeholder="BUET Admission" /></label>
     <label class="field"><span>${esc(t("categoryField"))}</span><select name="category">
-      ${["BUET", "ENGINEERING", "PUBLIC_UNI", "MEDICAL", "OTHER"].map((c) => `<option value="${c}">${c === "BUET" ? "BUET" : c === "ENGINEERING" ? "Engineering (CKRUET)" : c === "PUBLIC_UNI" ? "Public University" : c === "MEDICAL" ? "Medical" : "অন্যান্য"}</option>`).join("")}</select></label>
-    <label class="field"><span>${esc(t("dateField"))}</span><input name="examDate" type="date" required value="${addDaysKey(todayKey(), 60)}" /></label>
-    <label class="field"><span>${esc(t("targetScoreField"))}</span><input name="targetScore" type="number" min="1" max="100" value="80" /></label>
-    <label class="field"><span>${esc(t("notesField"))}</span><input name="notes" /></label>
-    <button class="btn primary" type="submit">➕ ${esc(t("add"))}</button></form>`;
+      ${["BUET", "ENGINEERING", "PUBLIC_UNI", "MEDICAL", "OTHER"].map((c) => `<option value="${c}"${c === (ex.category || "OTHER") ? " selected" : ""}>${c === "BUET" ? "BUET" : c === "ENGINEERING" ? "Engineering (CKRUET)" : c === "PUBLIC_UNI" ? "Public University" : c === "MEDICAL" ? "Medical" : "অন্যান্য"}</option>`).join("")}</select></label>
+    <label class="field"><span>${esc(t("dateField"))}</span><input name="examDate" type="date" required value="${esc(ex.examDate || addDaysKey(todayKey(), 60))}" /></label>
+    <label class="field"><span>${esc(t("targetScoreField"))}</span><input name="targetScore" type="number" min="1" max="100" value="${ex.targetScore != null ? ex.targetScore : 80}" /></label>
+    <label class="field"><span>${esc(t("notesField"))}</span><input name="notes" value="${esc(ex.notes || "")}" /></label>
+    <button class="btn primary" type="submit">${ex.id ? "💾 " + esc(t("save")) : "➕ " + esc(t("add"))}</button></form>`;
 }
-function mockFormHtml() {
+function mockFormHtml(m0) {
   return `<form id="mockForm" class="form-grid">
-    <label class="field grow"><span>${esc(t("mockTitleField"))}</span><input name="title" required placeholder="Math Weekly Model Test" /></label>
-    <label class="field"><span>${esc(t("subjectField"))}</span><select name="subjectId">${S.subjects.map((s) => `<option value="${esc(s.id)}">${esc(subjectName(s))}</option>`).join("")}</select></label>
-    <label class="field"><span>${esc(t("dateField"))}</span><input name="dateKey" type="date" required value="${todayKey()}" /></label>
-    <label class="field"><span>${esc(t("totalMarksField"))}</span><input name="totalMarks" type="number" min="1" step="any" value="100" /></label>
-    <label class="field"><span>${esc(t("obtainedField"))}</span><input name="obtainedMarks" type="number" min="0" step="any" required /></label>
-    <label class="field"><span>${esc(t("correctField"))}</span><input name="correctCount" type="number" min="0" value="0" /></label>
-    <label class="field"><span>${esc(t("wrongField"))}</span><input name="wrongCount" type="number" min="0" value="0" /></label>
-    <label class="field grow"><span>${esc(t("mistakesField"))}</span><textarea name="mistakeNotes" rows="2"></textarea></label>
-    <button class="btn primary" type="submit">➕ ${esc(t("add"))}</button></form>`;
+    <input type="hidden" name="id" value="${esc((m0 || {}).id || "")}" />
+    <label class="field grow"><span>${esc(t("mockTitleField"))}</span><input name="title" required value="${esc((m0 || {}).title || "")}" placeholder="Math Weekly Model Test" /></label>
+    <label class="field"><span>${esc(t("subjectField"))}</span><select name="subjectId">${S.subjects.map((s) => `<option value="${esc(s.id)}"${s.id === (m0 || {}).subjectId ? " selected" : ""}>${esc(subjectName(s))}</option>`).join("")}</select></label>
+    <label class="field"><span>${esc(t("dateField"))}</span><input name="dateKey" type="date" required value="${esc((m0 || {}).dateKey || todayKey())}" /></label>
+    <label class="field"><span>${esc(t("totalMarksField"))}</span><input name="totalMarks" type="number" min="1" step="any" value="${(m0 || {}).totalMarks != null ? (m0 || {}).totalMarks : 100}" /></label>
+    <label class="field"><span>${esc(t("obtainedField"))}</span><input name="obtainedMarks" type="number" min="0" step="any" value="${(m0 || {}).obtainedMarks != null ? (m0 || {}).obtainedMarks : ""}" required /></label>
+    <label class="field"><span>${esc(t("correctField"))}</span><input name="correctCount" type="number" min="0" value="${(m0 || {}).correctCount != null ? (m0 || {}).correctCount : 0}" /></label>
+    <label class="field"><span>${esc(t("wrongField"))}</span><input name="wrongCount" type="number" min="0" value="${(m0 || {}).wrongCount != null ? (m0 || {}).wrongCount : 0}" /></label>
+    <label class="field grow"><span>${esc(t("mistakesField"))}</span><textarea name="mistakeNotes" rows="2">${esc((m0 || {}).mistakeNotes || "")}</textarea></label>
+    <button class="btn primary" type="submit">${(m0 || {}).id ? "💾 " + esc(t("save")) : "➕ " + esc(t("add"))}</button></form>`;
 }
 
 /* ---------------- events ---------------- */
+function openSubjectEditSheet(id) {
+  const s = S.subjects.find((y) => y.id === id); if (!s) return;
+  openSheet("✏️ " + t("edit") + " — " + subjectName(s), `
+    <form id="subjEditForm" class="form-grid">
+      <input type="hidden" name="id" value="${esc(s.id)}" />
+      <label class="field"><span>${esc(t("subjectNameEn"))}</span><input name="name" required value="${esc(s.name || "")}" /></label>
+      <label class="field"><span>${esc(t("subjectNameBn"))}</span><input name="nameBn" value="${esc(s.nameBn || "")}" /></label>
+      <label class="field"><span>${esc(t("weeklyHoursField"))}</span><input name="targetHoursWeekly" type="number" min="1" max="40" value="${s.targetHoursWeekly || 10}" /></label>
+      <label class="field"><span>${esc(t("colorField"))}</span><input name="colorHex" type="color" value="${esc(s.colorHex || "#6366F1")}" /></label>
+      <button class="btn primary" type="submit">💾 ${esc(t("save"))}</button>
+    </form>`);
+  const f = $("#subjEditForm");
+  if (f) f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(f);
+    Object.assign(s, { name: String(fd.get("name") || "").trim() || s.name, nameBn: String(fd.get("nameBn") || "").trim(), targetHoursWeekly: Math.max(1, Number(fd.get("targetHoursWeekly")) || 10), colorHex: fd.get("colorHex") || s.colorHex });
+    save(); closeSheet(); renderAll(); toast(t("updated"));
+  });
+}
+function openTaskEditSheet(id) {
+  const x = S.tasks.find((y) => y.id === id); if (!x) return;
+  const pri = (v, lbl) => `<option value="${v}"${x.priority === v ? " selected" : ""}>${lbl}</option>`;
+  openSheet("✏️ " + t("edit"), `
+    <form id="taskEditForm" class="form-grid">
+      <input type="hidden" name="id" value="${esc(x.id)}" />
+      <label class="field grow"><span>${esc(t("titleField"))}</span><input name="title" required value="${esc(x.title || "")}" /></label>
+      <label class="field"><span>${esc(t("subjectField"))}</span><select name="subjectId"><option value="">—</option>${S.subjects.map((s) => `<option value="${esc(s.id)}"${s.id === x.subjectId ? " selected" : ""}>${esc(subjectName(s))}</option>`).join("")}</select></label>
+      <label class="field"><span>${esc(t("priorityField"))}</span><select name="priority">${pri("HIGH", "🔴 " + t("priorityHigh"))}${pri("MEDIUM", "🟡 " + t("priorityMedium"))}${pri("LOW", "🟢 " + t("priorityLow"))}</select></label>
+      <label class="field"><span>${esc(t("plannedMinField"))}</span><input name="plannedMinutes" type="number" min="1" step="5" value="${x.plannedMinutes || 60}" /></label>
+      <label class="field"><span>${esc(t("dateField"))}</span><input name="scheduledDate" type="date" value="${esc(x.scheduledDate || "")}" /></label>
+      <label class="field"><span>${esc(t("deadlineField"))}</span><input name="deadlineDate" type="date" value="${esc(x.deadlineDate || "")}" /></label>
+      <button class="btn primary" type="submit">💾 ${esc(t("save"))}</button>
+    </form>`);
+  const f = $("#taskEditForm");
+  if (f) f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(f);
+    Object.assign(x, { title: String(fd.get("title") || "").trim() || x.title, subjectId: fd.get("subjectId") || "", priority: fd.get("priority") || "MEDIUM", plannedMinutes: Math.max(1, Number(fd.get("plannedMinutes")) || 60), scheduledDate: fd.get("scheduledDate") || x.scheduledDate, deadlineDate: fd.get("deadlineDate") || "" });
+    save(); closeSheet(); renderAll(); toast(t("updated"));
+  });
+}
+function openTopicEditSheet(id) {
+  const x = S.topics.find((y) => y.id === id); if (!x) return;
+  openSheet("✏️ " + t("edit"), `
+    <form id="topicEditForm" class="form-grid">
+      <input type="hidden" name="id" value="${esc(x.id)}" />
+      <label class="field"><span>${esc(t("subjectField"))}</span><select name="subjectId"><option value="">—</option>${S.subjects.map((s) => `<option value="${esc(s.id)}"${s.id === x.subjectId ? " selected" : ""}>${esc(subjectName(s))}</option>`).join("")}</select></label>
+      <label class="field"><span>${esc(t("chapterField"))}</span><input name="chapterName" value="${esc(x.chapterName || "")}" /></label>
+      <label class="field grow"><span>${esc(t("titleField"))}</span><input name="title" required value="${esc(x.title || "")}" /></label>
+      <label class="field grow"><span>${esc(t("notesField"))}</span><input name="notes" value="${esc(x.notes || "")}" /></label>
+      <button class="btn primary" type="submit">💾 ${esc(t("save"))}</button>
+    </form>`);
+  const f = $("#topicEditForm");
+  if (f) f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(f);
+    Object.assign(x, { subjectId: fd.get("subjectId") || x.subjectId, chapterName: String(fd.get("chapterName") || "").trim() || "General", title: String(fd.get("title") || "").trim() || x.title, notes: String(fd.get("notes") || "") });
+    save(); closeSheet(); renderAll(); toast(t("updated"));
+  });
+}
+
 function bindEvents() {
   // tabs
   $("#tabbar").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) showView(b.dataset.tab); });
@@ -1354,6 +1420,12 @@ function bindEvents() {
         if (S.routine[id]) { delete S.routine[id]; save(); renderAll(); }
         else { S.routine[id] = { dateKey: todayKey() }; save(); renderAll(); toast(t("routineMarked")); }
       }
+            else if (act === "task-edit") openTaskEditSheet(id);
+      else if (act === "topic-edit") openTopicEditSheet(id);
+      else if (act === "subj-edit") openSubjectEditSheet(id);
+      else if (act === "exam-edit") { const e0 = S.exams.find((y) => y.id === id); if (e0) openSheet("🎓 " + t("edit"), examFormHtml(e0)); }
+      else if (act === "mock-edit") { const m0 = S.mocks.find((y) => y.id === id); if (m0) openSheet("📝 " + t("edit"), mockFormHtml(m0)); }
+      else if (act === "review-delete") { if (await openConfirm(t("confirmDelete"))) { S.reviews = S.reviews.filter((y) => y.id !== id); save(); renderAll(); toast(t("deleted")); } }
       else if (act === "syl-subject") { sylSubjectId = id; renderSyllabus(); }
     })();
   });
@@ -1434,19 +1506,25 @@ function bindEvents() {
     if (f.id === "examForm") {
       e.preventDefault();
       const fd = new FormData(f);
-      S.exams.push({ id: uid("exam"), name: fd.get("name"), category: fd.get("category"), examDate: fd.get("examDate"), targetScore: Number(fd.get("targetScore")) || 80, notes: fd.get("notes") || "", createdAtMillis: Date.now() });
-      save(); closeSheet(); renderAll(); toast(t("savedExam"));
+      const rec = { name: fd.get("name"), category: fd.get("category"), examDate: fd.get("examDate"), targetScore: Number(fd.get("targetScore")) || 80, notes: fd.get("notes") || "" };
+      const eid = fd.get("id");
+      if (eid) { const x = S.exams.find((y) => y.id === eid); if (x) Object.assign(x, rec); }
+      else S.exams.push({ id: uid("exam"), ...rec, createdAtMillis: Date.now() });
+      save(); closeSheet(); renderAll(); toast(eid ? t("updated") : t("savedExam"));
     } else if (f.id === "mockForm") {
       e.preventDefault();
       const fd = new FormData(f);
-      S.mocks.push({
-        id: uid("mock"), examId: "", subjectId: fd.get("subjectId") || "",
+      const rec = {
+        examId: "", subjectId: fd.get("subjectId") || "",
         title: fd.get("title"), dateKey: fd.get("dateKey") || todayKey(),
         totalMarks: Number(fd.get("totalMarks")) || 100, obtainedMarks: Number(fd.get("obtainedMarks")) || 0,
         totalQuestions: 0, correctCount: Number(fd.get("correctCount")) || 0, wrongCount: Number(fd.get("wrongCount")) || 0,
-        mistakeNotes: fd.get("mistakeNotes") || "", createdAtMillis: Date.now(),
-      });
-      save(); closeSheet(); renderAll(); toast(t("savedMock"));
+        mistakeNotes: fd.get("mistakeNotes") || "",
+      };
+      const mid = fd.get("id");
+      if (mid) { const x = S.mocks.find((y) => y.id === mid); if (x) Object.assign(x, rec); }
+      else S.mocks.push({ id: uid("mock"), ...rec, createdAtMillis: Date.now() });
+      save(); closeSheet(); renderAll(); toast(mid ? t("updated") : t("savedMock"));
     }
   });
   // sheet close
