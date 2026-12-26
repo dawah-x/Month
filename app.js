@@ -101,8 +101,8 @@ const I18N = {
     deleteSubjectConfirm: "\"{s}\" বিষয়টি মুছলে এর সব টপিক, টাস্ক ও লগও মুছে যাবে। নিশ্চিত?",
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
-    netOffline: "অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে", tipTitle: "💡 আজকের টিপস", planTodayLeft: "আজ বাকি {n}টি", planFinishedShort: "প্ল্যান সম্পন্ন ✓",
-    versionFooter: "Admission Tracker Web v13 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    netOffline: "অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে", tipTitle: "💡 আজকের টিপস", planTodayLeft: "আজ বাকি {n}টি", planFinishedShort: "প্ল্যান সম্পন্ন ✓", todayPlanTitle: "আজকের পড়া", tomorrowPlanTitle: "পরবর্তী দিনের পড়া", planStartsOn: "প্ল্যান শুরু হবে: {d}", planLocked: "🔒 আগের দিন শেষ হলে এই দিনের পড়া রিভিল হবে", planNextDay: "পরবর্তী দিন", planPastHint: "👆 আগের দিনের কার্ডে ট্যাপ করলে ওই দিনের পড়া দেখা যাবে",
+    versionFooter: "Admission Tracker Web v14 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
@@ -197,8 +197,8 @@ const I18N = {
     deleteSubjectConfirm: "Deleting \"{s}\" also deletes its topics, tasks and logs. Sure?",
     allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
     focusDoneNext: "Focus done! {n}-minute break running 🍵",
-    netOffline: "Offline — data is saved in your browser", tipTitle: "💡 Daily Tip", planTodayLeft: "{n} left today", planFinishedShort: "Plan complete ✓",
-    versionFooter: "Admission Tracker Web v13 · Data stays in this browser",
+    netOffline: "Offline — data is saved in your browser", tipTitle: "💡 Daily Tip", planTodayLeft: "{n} left today", planFinishedShort: "Plan complete ✓", todayPlanTitle: "Today's Study", tomorrowPlanTitle: "Next Day's Study", planStartsOn: "Plan starts on {d}", planLocked: "🔒 This day reveals when the previous day is finished", planNextDay: "Next day", planPastHint: "👆 Tap a past day card to view it",
+    versionFooter: "Admission Tracker Web v14 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -1240,21 +1240,28 @@ function planState() {
   if (remaining > 0 && horizonDays > 0) {
     const order = ROUTINE_SUBJECTS.map((s) => s.id);
     let ptr = 0;
-    const takeRR = (quota) => {
+    const takeRR = (quota, queues) => {
       const out = [];
       let emptyRounds = 0;
       while (out.length < quota && emptyRounds < order.length) {
         const sid = order[ptr % order.length]; ptr++;
-        if (bySub[sid].length) { out.push(bySub[sid].shift()); emptyRounds = 0; }
+        if (queues[sid].length) { out.push(queues[sid].shift()); emptyRounds = 0; }
         else emptyRounds++;
       }
       return out;
     };
     let futureStart = 0;
     if (dayNum >= 1) {
+      // Stable day-start set: queues include lessons completed today so the
+      // assignment only shrinks as lessons get done (never reshuffles).
+      const queuesAll = {};
+      ROUTINE_SUBJECTS.forEach((sb) => { queuesAll[sb.id] = ROUTINE_LESSONS.filter((l) => l.subjectId === sb.id && !(S.routine && S.routine[l.id] && S.routine[l.id].dateKey !== tkNow)); });
       const totalForPace = remaining + doneToday;
       const tToday = Math.min(totalForPace, Math.ceil(totalForPace / horizonDays));
-      buckets[0] = takeRR(Math.max(0, tToday - doneToday));
+      const todaySet = takeRR(tToday, queuesAll);
+      const todaySetIds = new Set(todaySet.map((l) => l.id));
+      buckets[0] = todaySet.filter((l) => !isDone(l));
+      ROUTINE_SUBJECTS.forEach((sb) => { bySub[sb.id] = bySub[sb.id].filter((l) => !todaySetIds.has(l.id)); });
       futureStart = 1;
     }
     const futureDays = horizonDays - futureStart;
@@ -1262,7 +1269,7 @@ function planState() {
     if (futureDays > 0) {
       const base = Math.floor(remAfter / futureDays);
       const extra = remAfter % futureDays;
-      for (let d = futureStart; d < horizonDays; d++) buckets[d] = takeRR(base + (d - futureStart < extra ? 1 : 0));
+      for (let d = futureStart; d < horizonDays; d++) buckets[d] = takeRR(base + (d - futureStart < extra ? 1 : 0), bySub);
     }
     ROUTINE_SUBJECTS.forEach((sb) => { while (bySub[sb.id].length) buckets[horizonDays - 1].push(bySub[sb.id].shift()); });
   }
@@ -1304,12 +1311,23 @@ function renderPlan() {
     cards.push({ dateKey: ps.tk, dayLabel: ps.dayNum, kind: "today", lessons: ps.todayLessons, countText: num(ps.doneToday) + "/" + num(ps.doneToday + ps.todayLessons.length) });
     ps.buckets.slice(1).forEach((b, j) => cards.push({ dateKey: addDaysKey(ps.tk, j + 1), dayLabel: ps.dayNum + j + 1, kind: "future", lessons: b, countText: num(b.length) }));
   }
+  let prevDone = ps.todayLessons.length === 0 && ps.dayNum >= 1;
+  if (ps.dayNum < 1) prevDone = true;
   wrap.innerHTML = cards.map((c) => {
-    const badge = c.kind === "today" ? `<span class="pill prog">${esc(t("planToday"))}</span>` : (c.kind === "past" && c.lessons.length ? `<span class="pill done">${esc(t("planDoneBadge"))}</span>` : "");
-    const body = c.lessons.length ? c.lessons.map(planRowHtml).join("") : `<p class="muted small plan-empty">${c.kind === "past" ? "—" : esc(t("planFinishedShort"))}</p>`;
-    return `<div class="plan-day${c.kind === "today" ? " today" : c.kind === "past" ? " past" : ""}">
-      <div class="plan-day-head"><b>${esc(t("planDay", { n: num(c.dayLabel) }))}</b><span class="muted small">${esc(dateLong(c.dateKey))}</span>${badge}<span class="pill">${esc(c.countText)}</span></div>
-      ${body}
+    let open = false, locked = false;
+    if (c.kind === "today") open = true;
+    else if (c.kind === "future") { open = prevDone; locked = !open; prevDone = c.lessons.length === 0; }
+    const badge = c.kind === "today" ? `<span class="pill prog">${esc(t("planToday"))}</span>`
+      : c.kind === "past" && c.lessons.length ? `<span class="pill done">${esc(t("planDoneBadge"))}</span>`
+      : c.kind === "future" && open ? `<span class="pill prog">${esc(t("planNextDay"))}</span>` : "";
+    const countPill = locked ? `<span class="pill">🔒</span>` : `<span class="pill">${esc(c.countText)}</span>`;
+    const headAttrs = c.kind === "past" ? ` data-action="plan-expand" data-id="${esc(c.dateKey)}" role="button" title="${esc(t("planPastHint"))}"` : "";
+    const bodyInner = locked
+      ? `<p class="muted small plan-lock-note">${esc(t("planLocked"))}</p>`
+      : c.lessons.length ? c.lessons.map(planRowHtml).join("") : `<p class="muted small plan-empty">${c.kind === "past" ? "—" : esc(t("planFinishedShort"))}</p>`;
+    return `<div class="plan-day${c.kind === "today" ? " today" : c.kind === "past" ? " past" : ""}${locked ? " locked" : ""}">
+      <div class="plan-day-head"${headAttrs}><b>${esc(t("planDay", { n: num(c.dayLabel) }))}</b><span class="muted small">${esc(dateLong(c.dateKey))}</span>${badge}${countPill}</div>
+      <div class="plan-day-body"${open ? "" : " hidden"}>${bodyInner}</div>
     </div>`;
   }).join("");
 }
@@ -1338,12 +1356,45 @@ function fillManualTopics() {
   if (list.some((x) => x.id === cur)) sel.value = cur;
 }
 
+function renderTodayPlan() {
+  const body = $("#todayPlanBody"), badge = $("#todayPlanBadge"), titleEl = $("#todayPlanTitleText");
+  if (!body) return;
+  const ps = planState();
+  if (ps.remaining === 0) {
+    if (titleEl) titleEl.textContent = t("todayPlanTitle");
+    if (badge) badge.textContent = "✓ " + num(ps.done) + "/" + num(ROUTINE_LESSONS.length);
+    body.innerHTML = `<p class="today-plan-done">🎉 ${esc(t("planFinished"))}</p>`;
+    return;
+  }
+  let cur = null;
+  if (ps.dayNum >= 1) {
+    if (ps.todayLessons.length) cur = { lessons: ps.todayLessons, dateKey: ps.tk, dayLabel: ps.dayNum, isToday: true };
+    else {
+      for (let j = 1; j < ps.buckets.length; j++) {
+        if (ps.buckets[j].length) { cur = { lessons: ps.buckets[j], dateKey: addDaysKey(ps.tk, j), dayLabel: ps.dayNum + j, isToday: false }; break; }
+      }
+    }
+  }
+  if (!cur) {
+    if (titleEl) titleEl.textContent = t("todayPlanTitle");
+    if (badge) badge.textContent = dateLong(ps.start);
+    body.innerHTML = `<p class="muted small">${esc(t("planStartsOn", { d: dateLong(ps.start) }))}</p>`;
+    return;
+  }
+  const doneOnDay = ROUTINE_LESSONS.filter((l) => S.routine && S.routine[l.id] && S.routine[l.id].dateKey === cur.dateKey).length;
+  const total = doneOnDay + cur.lessons.length;
+  const pct = total ? Math.round((doneOnDay / total) * 100) : 0;
+  if (titleEl) titleEl.textContent = cur.isToday ? t("todayPlanTitle") : t("tomorrowPlanTitle");
+  if (badge) badge.textContent = t("planDay", { n: num(cur.dayLabel) }) + " · " + num(doneOnDay) + "/" + num(total);
+  body.innerHTML = `<div class="plan-bar today-plan-bar"><div class="plan-bar-fill" style="width:${pct}%"></div></div>` + cur.lessons.map(planRowHtml).join("");
+}
+
 /* ---------------- render all ---------------- */
 function refreshMetrics() { M = computeMetrics(); }
 function renderAll() {
   refreshMetrics();
   applyI18n(); fillAllSelects();
-  renderDashboard(); renderTasks(); renderSyllabus(); renderRoutine(); renderReports(); renderProfile(); renderRecentLogs(); renderTopicTimeToday(); renderPlan(); renderTip();
+  renderDashboard(); renderTasks(); renderSyllabus(); renderRoutine(); renderReports(); renderProfile(); renderRecentLogs(); renderTopicTimeToday(); renderPlan(); renderTodayPlan(); renderTip();
   updateTimerUI();
 }
 
@@ -1702,6 +1753,11 @@ function bindEvents() {
         if (!sub) { sub = { id: uid("sub"), name: rsub.en, nameBn: rsub.bn, colorHex: rsub.color, targetHoursWeekly: 10 }; S.subjects.push(sub); }
         S.tasks.push({ id: uid("task"), title: `${l.code} ${l.partLabel}: ${l.topic}`, subjectId: sub.id, topicId: "", priority: "MEDIUM", status: "PENDING", plannedMinutes: 60, scheduledDate: todayKey(), deadlineDate: "", createdAtMillis: Date.now() });
         save(); renderAll(); toast(t("savedTask"));
+      }
+      else if (act === "plan-expand") {
+        const card = a.closest(".plan-day");
+        const bd = card && card.querySelector(".plan-day-body");
+        if (bd) bd.hidden = !bd.hidden;
       }
       else if (act === "routine-toggle") {
         if (!S.routine || typeof S.routine !== "object") S.routine = {};

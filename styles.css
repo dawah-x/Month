@@ -452,3 +452,15 @@ input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px color-mix(in s
 }
 
 .plan-empty { margin: 2px 2px 6px; }
+
+/* ---------- home today-plan + gated day reveal (Web v14) ---------- */
+.today-plan-card { border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line2)); background: linear-gradient(135deg, color-mix(in srgb, var(--accent-solid) 13%, var(--surface)), var(--surface)); }
+.today-plan-bar { margin: 0 0 10px; }
+.plan-bar-fill { transition: width .45s ease; }
+.today-plan-done { font-weight: 700; font-size: 15px; margin: 4px 0 2px; }
+.plan-day.locked { opacity: .8; }
+.plan-day.locked .plan-day-head { color: var(--muted); }
+.plan-day.past .plan-day-head { cursor: pointer; }
+.plan-day.past .plan-day-head:hover { color: var(--accent); }
+.plan-day-body[hidden] { display: none; }
+.plan-lock-note { margin: 2px 2px 8px; }

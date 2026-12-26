@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=9" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
 </head>
 <body>
   <header class="topbar">
@@ -41,6 +41,11 @@
   <main class="main">
     <!-- ================= HOME / DASHBOARD ================= -->
     <section class="view" id="view-home">
+      <div class="card today-plan-card" id="todayPlanCard">
+        <div class="card-head"><h2>☀️ <span id="todayPlanTitleText" data-i18n="todayPlanTitle">আজকের পড়া</span></h2><span class="pill prog" id="todayPlanBadge"></span></div>
+        <div id="todayPlanBody"></div>
+      </div>
+
       <div class="hero-card">
         <img class="hero-img" src="./assets/hero.webp" alt="" />
         <div class="hero-overlay">
@@ -65,14 +70,6 @@
             <div class="ring-center"><b id="readinessScore">0</b><span data-i18n="readinessLabel">প্রস্তুতি স্কোর</span></div>
           </div>
         </div>
-      </div>
-
-      <div class="card tip-card" id="dailyTipCard"><span class="tip-ico">💡</span><div><b data-i18n="tipTitle">আজকের টিপস</b><p id="dailyTip">—</p></div></div>
-
-      <div class="readiness-card card">
-        <div class="card-head"><h2 data-i18n="readinessBreakdownTitle">স্কোরের বিভাজন</h2></div>
-        <div id="readinessBars"></div>
-        <p class="muted small" id="weakLine"></p>
       </div>
 
       <div class="stats-grid">
@@ -107,6 +104,11 @@
         <p class="muted small" id="routineNextText">—</p>
       </div>
 
+      <div class="readiness-card card">
+        <div class="card-head"><h2 data-i18n="readinessBreakdownTitle">স্কোরের বিভাজন</h2></div>
+        <div id="readinessBars"></div>
+        <p class="muted small" id="weakLine"></p>
+      </div>
 
       <div class="grid-2">
         <div class="card">
@@ -125,16 +127,13 @@
         <div id="subjectList"></div>
       </div>
 
-      <div class="card" id="planCard">
-        <div class="card-head"><h2 data-i18n="planTitle">🎯 ২০ দিনের সিলেবাস প্ল্যান</h2><button class="link-btn" type="button" id="btnPlanRestart" data-i18n="planStartToday">আজ থেকে শুরু করুন</button></div>
-        <div id="planStats"></div>
-        <div id="planDays" class="plan-days"></div>
-      </div>
+      <div class="card tip-card" id="dailyTipCard"><span class="tip-ico">💡</span><div><b data-i18n="tipTitle">আজকের টিপস</b><p id="dailyTip">—</p></div></div>
 
       <div class="card">
         <div class="card-head"><h2 data-i18n="todayTasksLabel">আজকের টাস্ক</h2><button class="link-btn" type="button" data-goto="planner" data-i18n="addTaskShort">+ টাস্ক</button></div>
         <div id="todayTasksList"></div>
       </div>
+  
     </section>
 
     <!-- ================= ROUTINE ================= -->
@@ -146,6 +145,11 @@
         <p class="muted small" id="routineTodayText">—</p>
         <div id="routineNextBox"></div>
         <p class="muted small" data-i18n="routineHint">প্রতিটা লেসন শেষ হলে গোল ✓ বাটনে ট্যাপ করুন — কোন তারিখে শেষ করলেন সেটাও সেভ থাকবে। কোডগুলো আপনার অফলাইন ক্লাস রুটিনের সিরিয়াল অনুযায়ী (P = পদার্থ, C = রসায়ন, M = গণিত, Bio = জীববিজ্ঞান)।</p>
+      </div>
+      <div class="card" id="planCard">
+        <div class="card-head"><h2 data-i18n="planTitle">🎯 ২০ দিনের সিলেবাস প্ল্যান</h2><button class="link-btn" type="button" id="btnPlanRestart" data-i18n="planStartToday">আজ থেকে শুরু করুন</button></div>
+        <div id="planStats"></div>
+        <div id="planDays" class="plan-days"></div>
       </div>
       <input id="routineSearch" class="search-input" type="search" data-i18n-ph="routineSearchPh" placeholder="রুটিনে খুঁজুন… (যেমন: ভেক্টর, P-05)" />
       <div class="chips-row" id="routineFilters"></div>
@@ -478,6 +482,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="./app.js?v=13"></script>
+  <script src="./app.js?v=14"></script>
 </body>
 </html>
