@@ -23,6 +23,9 @@ const I18N = {
     cloudStatusOff: "ক্লাউড বন্ধ — ডেটা শুধু এই ব্রাউজারে আছে", cloudStatusOn: "ক্লাউড সক্রিয় ✓ শেষ সিঙ্ক: {d}", cloudStatusNever: "ক্লাউড সক্রিয় ✓ (এখনো সিঙ্ক হয়নি)",
     cloudLoginOk: "ক্লাউডে লগইন হয়েছে ✓", cloudLoginBad: "পাসওয়ার্ড বা API ঠিকানা ভুল — আবার চেষ্টা করুন", cloudSyncFail: "ক্লাউড সিঙ্ক হয়নি — ডেটা ব্রাউজারেই সেভ আছে",
     cloudApiSaved: "API ঠিকানা সেভ হয়েছে",
+    routineAddTask: "আজকের টাস্ক বানান", routineSearchPh: "রুটিনে খুঁজুন… (যেমন: ভেক্টর, P-05)", routineLast7: "শেষ ৭ দিনে রুটিন লেসন সম্পন্ন",
+    printRoutine: "প্রিন্ট", cloudLoginTitle: "☁️ ক্লাউডে লগইন করুন",
+    cloudLoginSheetDesc: "আপনার পাসওয়ার্ড দিন — ডেটা Cloudflare `monthly` ডাটাবেসে সিঙ্ক হবে। চাইলে পরে করি বাটনেও চলা যাবে।", cloudSkip: "পরে করি",
     heroSub: "আজকের লক্ষ্য পূরণে এগিয়ে যান এক ধাপ করে", startFocusCta: "ফোকাস শুরু করুন",
     readinessLabel: "প্রস্তুতি স্কোর", readinessBreakdownTitle: "স্কোরের বিভাজন",
     todayOverview: "আজকের পড়া", tasksDoneLabel: "আজকের টাস্ক", weeklyTotalLabel: "এই সপ্তাহের মোট",
@@ -98,7 +101,7 @@ const I18N = {
     deleteSubjectConfirm: "\"{s}\" বিষয়টি মুছলে এর সব টপিক, টাস্ক ও লগও মুছে যাবে। নিশ্চিত?",
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
-    versionFooter: "Admission Tracker Web v4 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    versionFooter: "Admission Tracker Web v5 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
@@ -115,6 +118,9 @@ const I18N = {
     cloudStatusOff: "Cloud off — data is only in this browser", cloudStatusOn: "Cloud active ✓ Last sync: {d}", cloudStatusNever: "Cloud active ✓ (not synced yet)",
     cloudLoginOk: "Logged in to cloud ✓", cloudLoginBad: "Wrong password or API URL — try again", cloudSyncFail: "Cloud sync failed — data is safe in this browser",
     cloudApiSaved: "API URL saved",
+    routineAddTask: "Add today's task", routineSearchPh: "Search routine… (e.g. vector, P-05)", routineLast7: "Routine lessons done (last 7 days)",
+    printRoutine: "Print", cloudLoginTitle: "☁️ Log in to cloud",
+    cloudLoginSheetDesc: "Enter your password — your data will sync to the Cloudflare `monthly` database. You can also continue offline and log in later.", cloudSkip: "Later",
     heroSub: "Hit today's target, one step at a time", startFocusCta: "Start Focusing",
     readinessLabel: "Readiness", readinessBreakdownTitle: "Score breakdown",
     todayOverview: "Studied today", tasksDoneLabel: "Today's tasks", weeklyTotalLabel: "This week total",
@@ -288,7 +294,10 @@ function emptyState() {
 }
 function save() {
   try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {}
-  if (!cloudApplying) scheduleCloudPush();
+  if (!cloudApplying) {
+    const m = cloudMeta(); m.localUpdatedAt = new Date().toISOString(); saveCloudMeta(m);
+    scheduleCloudPush();
+  }
 }
 function normalizeState(p) {
   if (!p || typeof p !== "object" || !p.profile) return null;
@@ -317,7 +326,7 @@ const CLOUD_META_KEY = "at_cloud_meta_v2";
 let cloudApplying = false;
 let cloudPushTimer = null;
 function cloudMeta() {
-  try { const m = JSON.parse(localStorage.getItem(CLOUD_META_KEY) || "{}"); return { apiBase: m.apiBase || "", updatedAt: m.updatedAt || "" }; } catch (e) { return { apiBase: "", updatedAt: "" }; }
+  try { const m = JSON.parse(localStorage.getItem(CLOUD_META_KEY) || "{}"); return { apiBase: m.apiBase || "", updatedAt: m.updatedAt || "", localUpdatedAt: m.localUpdatedAt || "" }; } catch (e) { return { apiBase: "", updatedAt: "", localUpdatedAt: "" }; }
 }
 function saveCloudMeta(m) { try { localStorage.setItem(CLOUD_META_KEY, JSON.stringify(m)); } catch (e) {} }
 function cloudApiBase() {
@@ -342,6 +351,10 @@ async function cloudPull() {
   const j = await r.json();
   const meta = cloudMeta();
   const cloudAt = j.updatedAt || "";
+  if (j.state && meta.updatedAt && meta.localUpdatedAt > meta.updatedAt && meta.localUpdatedAt > cloudAt) {
+    await cloudPushNow().catch(() => {});
+    return { hasState: true, applied: false };
+  }
   if (j.state && cloudAt && (!meta.updatedAt || cloudAt > meta.updatedAt)) {
     const ns = normalizeState(j.state);
     if (ns) {
@@ -349,7 +362,7 @@ async function cloudPull() {
       S = ns;
       save();
       cloudApplying = false;
-      meta.updatedAt = cloudAt; saveCloudMeta(meta);
+      meta.updatedAt = cloudAt; meta.localUpdatedAt = cloudAt; saveCloudMeta(meta);
       if (ensureExamSchedule()) save();
       M = computeMetrics();
       renderAll();
@@ -367,7 +380,7 @@ async function cloudPushNow() {
   if (!r.ok) throw new Error("push failed");
   const j = await r.json().catch(() => ({}));
   const meta = cloudMeta();
-  if (j.updatedAt) { meta.updatedAt = j.updatedAt; saveCloudMeta(meta); }
+  if (j.updatedAt) { meta.updatedAt = j.updatedAt; meta.localUpdatedAt = j.updatedAt; saveCloudMeta(meta); }
   renderProfile();
   return true;
 }
@@ -378,6 +391,36 @@ function scheduleCloudPush() {
     cloudPushTimer = null;
     cloudPushNow().catch(() => { /* offline: local copy stays safe */ });
   }, 700);
+}
+function maybePromptCloudLogin() {
+  if (!cloudApiBase() || cloudToken()) return;
+  openSheet(t("cloudLoginTitle"), `<p class="muted small" style="margin-bottom:12px">${esc(t("cloudLoginSheetDesc"))}</p>
+    <form id="cloudLoginForm" class="form-grid col">
+      <label class="field grow"><span>${esc(t("cloudPassField"))}</span><input type="password" id="cl_sheetPass" autocomplete="current-password" /></label>
+      <div class="btn-row" style="justify-content:flex-end">
+        <button class="btn" type="button" id="cl_sheetSkip">${esc(t("cloudSkip"))}</button>
+        <button class="btn primary" type="submit">☁️ ${esc(t("cloudLogin"))}</button>
+      </div>
+    </form>`);
+  const skip = $("#cl_sheetSkip"); if (skip) skip.addEventListener("click", () => closeSheet());
+  const form = $("#cloudLoginForm");
+  if (form) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pw = $("#cl_sheetPass").value;
+      try {
+        const tok = await cloudLoginReq(cloudApiBase(), pw);
+        try { sessionStorage.setItem("at_token", tok); } catch (err) {}
+        closeSheet();
+        const r = await cloudPull();
+        if (!r.hasState) await cloudPushNow();
+        if (ensureExamSchedule()) save();
+        renderAll();
+        toast(t("cloudLoginOk"));
+      } catch (err) { toast(t("cloudLoginBad")); }
+    });
+    const passIn = $("#cl_sheetPass"); if (passIn) { try { passIn.focus(); } catch (err) {} }
+  }
 }
 function fillCloudUI() {
   const st = $("#cl_status"); if (!st) return;
@@ -625,6 +668,7 @@ function renderDashboard() {
   $("#todayChip").textContent = dateLong(tk);
   $("#heroExamChip").textContent = "🎯 " + (S.profile.targetExam || "BUET");
   $("#heroStreakChip").textContent = "🔥 " + num(M.streak) + (isBn() ? " দিনের স্ট্রিক" : "-day streak");
+  const _sc = $("#streakChipTop"); if (_sc) _sc.textContent = "🔥 " + num(M.streak);
   $("#readinessScore").textContent = num(M.readiness);
   ringSet($("#readinessRing"), M.readiness / 100);
   const rb = [
@@ -666,7 +710,7 @@ function renderDashboard() {
   } else ne.innerHTML = `<p class="empty">${esc(t("noExam"))}</p>`;
   // subject list
   const sl = $("#subjectList");
-  if (!M.subjSums.length) sl.innerHTML = `<p class="empty">${esc(t("noSubjectsYet"))}</p>`;
+  if (!M.subjSums.length) sl.innerHTML = `<p class="empty">${esc(t("noSubjectsYet"))} <button class="link-btn" type="button" data-goto="profile">${esc(t("loadStarterCta"))}</button></p>`;
   else sl.innerHTML = M.subjSums.map((sm) => {
     const pctS = sm.totalTopics ? Math.round((sm.completedTopics / sm.totalTopics) * 100) : 0;
     return `<div class="row-item"><span class="dot" style="background:${esc(sm.subject.colorHex)}"></span>
@@ -683,6 +727,7 @@ function renderDashboard() {
 /* ---------------- routine tracker ---------------- */
 let routineFilter = "all";
 let routinePendingOnly = false;
+let routineQuery = "";
 function renderRoutine() {
   const list = $("#routineList"); if (!list) return;
   if (!S.routine || typeof S.routine !== "object") S.routine = {};
@@ -694,8 +739,11 @@ function renderRoutine() {
   $("#routineTodayText").textContent = t("routineTodayDone", { n: num(st.today) });
   const nxBox = $("#routineNextBox");
   if (st.next) {
-    const sub = routineSubject(st.next.subjectId);
-    nxBox.innerHTML = `<span class="pill">${esc(t("routineNext"))}</span> <b>${esc(st.next.code)} · ${esc(st.next.partLabel)}</b> <span class="muted">— ${esc(routineSubjectName(sub))}: ${esc(st.next.topic)}</span>`;
+    const next3 = ROUTINE_LESSONS.filter((l) => !S.routine[l.id]).slice(0, 3);
+    nxBox.innerHTML = `<span class="pill">${esc(t("routineNext"))}</span>` + next3.map((l) => {
+      const s2 = routineSubject(l.subjectId);
+      return `<div class="rt-next-row"><button type="button" class="rt-check sm" data-action="routine-toggle" data-id="${esc(l.id)}" aria-label="${esc(l.partLabel)}"></button><div class="rt-topic"><b>${esc(l.code)} · ${esc(l.partLabel)}</b> <span class="muted">— ${esc(routineSubjectName(s2))}: ${esc(l.topic)}</span></div></div>`;
+    }).join("");
   } else nxBox.innerHTML = `<span class="pill done">✓</span> ${esc(t("routineAllDone"))}`;
   // home widget
   const hp = $("#routineHomePct");
@@ -720,12 +768,14 @@ function renderRoutine() {
     if (routineFilter !== "all" && routineFilter !== sub.id) return;
     const bs = st.bySub[sub.id];
     const spct = bs.total ? Math.round((bs.done / bs.total) * 100) : 0;
+    const q = routineQuery;
+    const subMatch = !!q && (sub.bn.includes(q) || sub.en.toLowerCase().includes(q));
     let groups = "";
     sub.items.forEach((it) => {
       const rows = it.slice(1).map((topic, i) => {
         const lid = it[0] + "-" + (i + 1);
         return { lid, partLabel: i === 0 ? "Part-01" : "Part-02", topic, rec: S.routine[lid] };
-      }).filter((r) => !(routinePendingOnly && r.rec));
+      }).filter((r) => !(routinePendingOnly && r.rec)).filter((r) => !q || subMatch || r.topic.toLowerCase().includes(q) || it[0].toLowerCase().includes(q));
       if (!rows.length) return;
       const doneN = it.slice(1).filter((_, i) => S.routine[it[0] + "-" + (i + 1)]).length;
       groups += `<div class="rt-code-group">
@@ -734,6 +784,7 @@ function renderRoutine() {
           <button type="button" class="rt-check${r.rec ? " on" : ""}" data-action="routine-toggle" data-id="${esc(r.lid)}" aria-label="${esc(r.partLabel)}">${r.rec ? "✓" : ""}</button>
           <span class="pill rt-part">${esc(r.partLabel)}</span>
           <div class="rt-topic">${esc(r.topic)}${r.rec ? `<div class="rt-date">✓ ${esc(t("routineDoneOn", { d: dateLong(r.rec.dateKey) }))}</div>` : ""}</div>
+          <button type="button" class="mini-btn" data-action="routine-task" data-id="${esc(r.lid)}" title="${esc(t("routineAddTask"))}">＋</button>
         </div>`).join("")}
       </div>`;
     });
@@ -956,6 +1007,12 @@ function renderReports() {
       <b>${esc(fmtMin(sm.last7))}</b><span class="muted small">/ ${esc(fmtMin(targetM))}</span></div>`;
   }).join("") : `<p class="empty">${esc(t("noSubjectsYet"))}</p>`;
   $("#consistencyDots").innerHTML = s14.map((x) => `<span class="cdot${x.minutes > 0 ? " on" : ""}${x.key === tk ? " today" : ""}" title="${esc(x.key)}">${x.minutes > 0 ? "✓" : num(Number(x.key.slice(8)))}</span>`).join("");
+  const rdots = $("#routineDots");
+  if (rdots) {
+    const rc = {};
+    Object.values(S.routine || {}).forEach((r) => { if (r && r.dateKey) rc[r.dateKey] = (rc[r.dateKey] || 0) + 1; });
+    rdots.innerHTML = lastNDays(7).map((k) => { const c = rc[k] || 0; return `<span class="cdot${c > 0 ? " on" : ""}${k === tk ? " today" : ""}" title="${esc(k)}: ${esc(num(c))}">${c > 0 ? "✓" : num(Number(k.slice(8)))}</span>`; }).join("");
+  }
   // exams
   const exams = S.exams.slice().sort((a, b) => a.examDate.localeCompare(b.examDate));
   $("#examList").innerHTML = exams.length ? exams.map((e) => {
@@ -1227,6 +1284,16 @@ function mockFormHtml() {
 function bindEvents() {
   // tabs
   $("#tabbar").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) showView(b.dataset.tab); });
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey && !e.ctrlKey && !e.metaKey && /^[1-6]$/.test(e.key)) {
+      e.preventDefault();
+      showView(["home", "routine", "planner", "focus", "reports", "profile"][Number(e.key) - 1]);
+    }
+  });
+  const rSearch = $("#routineSearch");
+  if (rSearch) rSearch.addEventListener("input", (e) => { routineQuery = e.target.value.trim().toLowerCase(); renderRoutine(); });
+  const bp = $("#btnRoutinePrint");
+  if (bp) bp.addEventListener("click", () => { try { window.print(); } catch (err) {} });
   $("#routineFilters").addEventListener("click", (e) => {
     const f = e.target.closest("[data-rt-filter]"); const p = e.target.closest("[data-rt-pending]");
     if (f) { routineFilter = f.dataset.rtFilter; renderRoutine(); }
@@ -1273,6 +1340,14 @@ function bindEvents() {
           if (sylSubjectId === id) sylSubjectId = "";
           save(); renderAll(); toast(t("deleted"));
         }
+      }
+      else if (act === "routine-task") {
+        const l = ROUTINE_LESSONS.find((x) => x.id === id); if (!l) return;
+        const rsub = routineSubject(l.subjectId);
+        let sub = S.subjects.find((x) => x.nameBn === rsub.bn || x.name === rsub.en);
+        if (!sub) { sub = { id: uid("sub"), name: rsub.en, nameBn: rsub.bn, colorHex: rsub.color, targetHoursWeekly: 10 }; S.subjects.push(sub); }
+        S.tasks.push({ id: uid("task"), title: `${l.code} ${l.partLabel}: ${l.topic}`, subjectId: sub.id, topicId: "", priority: "MEDIUM", status: "PENDING", plannedMinutes: 60, scheduledDate: todayKey(), deadlineDate: "", createdAtMillis: Date.now() });
+        save(); renderAll(); toast(t("savedTask"));
       }
       else if (act === "routine-toggle") {
         if (!S.routine || typeof S.routine !== "object") S.routine = {};
@@ -1503,5 +1578,6 @@ function bindEvents() {
   updateTimerUI(); startTicking();
   renderAiWelcome();
   if (cloudToken() && cloudApiBase()) { cloudPull().catch(() => {}); }
+  maybePromptCloudLogin();
   if (timer.running) { /* restored paused by loadTimerDraft */ }
 })();

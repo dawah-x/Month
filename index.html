@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
   <header class="topbar">
@@ -22,17 +22,18 @@
     </div>
     <div class="topbar-actions">
       <span class="today-chip" id="todayChip">—</span>
+      <span class="today-chip" id="streakChipTop">🔥 0</span>
       <button class="icon-btn" id="btnTheme" type="button" aria-label="Theme">🌙</button>
     </div>
   </header>
 
   <nav class="tabbar" id="tabbar" aria-label="Main">
-    <button class="nav-btn active" type="button" data-tab="home"><span class="nav-ico">🏠</span><span data-i18n="navHome">হোম</span></button>
-    <button class="nav-btn" type="button" data-tab="routine"><span class="nav-ico">📅</span><span data-i18n="navRoutine">রুটিন</span></button>
-    <button class="nav-btn" type="button" data-tab="planner"><span class="nav-ico">🗓️</span><span data-i18n="navPlanner">প্ল্যানার</span></button>
-    <button class="nav-btn" type="button" data-tab="focus"><span class="nav-ico">⏱️</span><span data-i18n="navFocus">ফোকাস</span></button>
-    <button class="nav-btn" type="button" data-tab="reports"><span class="nav-ico">📊</span><span data-i18n="navReports">রিপোর্ট</span></button>
-    <button class="nav-btn" type="button" data-tab="profile"><span class="nav-ico">👤</span><span data-i18n="navProfile">প্রোফাইল</span></button>
+    <button class="nav-btn active" type="button" data-tab="home" title="Alt+1"><span class="nav-ico">🏠</span><span data-i18n="navHome">হোম</span></button>
+    <button class="nav-btn" type="button" data-tab="routine" title="Alt+2"><span class="nav-ico">📅</span><span data-i18n="navRoutine">রুটিন</span></button>
+    <button class="nav-btn" type="button" data-tab="planner" title="Alt+3"><span class="nav-ico">🗓️</span><span data-i18n="navPlanner">প্ল্যানার</span></button>
+    <button class="nav-btn" type="button" data-tab="focus" title="Alt+4"><span class="nav-ico">⏱️</span><span data-i18n="navFocus">ফোকাস</span></button>
+    <button class="nav-btn" type="button" data-tab="reports" title="Alt+5"><span class="nav-ico">📊</span><span data-i18n="navReports">রিপোর্ট</span></button>
+    <button class="nav-btn" type="button" data-tab="profile" title="Alt+6"><span class="nav-ico">👤</span><span data-i18n="navProfile">প্রোফাইল</span></button>
   </nav>
 
   <main class="main">
@@ -129,13 +130,14 @@
     <!-- ================= ROUTINE ================= -->
     <section class="view" id="view-routine" hidden>
       <div class="card routine-summary">
-        <div class="card-head"><h2 data-i18n="routineTitle2">📅 আমার রুটিন ট্র্যাকার</h2><button class="link-btn" type="button" id="btnRoutineReset" data-i18n="routineReset">রিসেট</button></div>
+        <div class="card-head"><h2 data-i18n="routineTitle2">📅 আমার রুটিন ট্র্যাকার</h2><button class="link-btn" type="button" id="btnRoutineReset" data-i18n="routineReset">রিসেট</button><button class="link-btn" type="button" id="btnRoutinePrint">🖨️ <span data-i18n="printRoutine">প্রিন্ট</span></button></div>
         <div class="routine-home-top"><b id="routineOverallPct">0%</b><div class="bar"><div class="bar-fill" id="routineOverallBar" style="width:0%"></div></div></div>
         <p id="routineOverallText">—</p>
         <p class="muted small" id="routineTodayText">—</p>
         <div id="routineNextBox"></div>
         <p class="muted small" data-i18n="routineHint">প্রতিটা লেসন শেষ হলে গোল ✓ বাটনে ট্যাপ করুন — কোন তারিখে শেষ করলেন সেটাও সেভ থাকবে। কোডগুলো আপনার অফলাইন ক্লাস রুটিনের সিরিয়াল অনুযায়ী (P = পদার্থ, C = রসায়ন, M = গণিত, Bio = জীববিজ্ঞান)।</p>
       </div>
+      <input id="routineSearch" class="search-input" type="search" data-i18n-ph="routineSearchPh" placeholder="রুটিনে খুঁজুন… (যেমন: ভেক্টর, P-05)" />
       <div class="chips-row" id="routineFilters"></div>
       <div id="routineList"></div>
     </section>
@@ -279,6 +281,8 @@
         <div class="card">
           <div class="card-head"><h2 data-i18n="consistencyLabel">ধারাবাহিকতা</h2></div>
           <div id="consistencyDots" class="consistency-dots"></div>
+          <p class="muted small" data-i18n="routineLast7" style="margin-top:12px;font-weight:700">শেষ ৭ দিনে রুটিন লেসন সম্পন্ন</p>
+          <div id="routineDots" class="consistency-dots"></div>
         </div>
       </div>
 
@@ -441,6 +445,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="./app.js?v=4"></script>
+  <script src="./app.js?v=5"></script>
 </body>
 </html>
