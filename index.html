@@ -9,9 +9,22 @@
   <link rel="icon" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=10" />
+  <link rel="stylesheet" href="./styles.css?v=11" />
 </head>
 <body>
+  <div class="gate-overlay" id="gateOverlay" hidden>
+    <div class="gate-box">
+      <div class="gate-logo">🎓</div>
+      <h1 data-i18n="appTitle">Admission Tracker</h1>
+      <p class="gate-sub" data-i18n="gateSub">ঢুকতে পাসওয়ার্ড দিন — আগের মাস ওয়েবসাইটের একই পাসওয়ার্ড</p>
+      <form id="gateForm">
+        <input type="password" id="gatePassword" data-i18n-ph="gatePh" placeholder="পাসওয়ার্ড লিখুন" autocomplete="current-password" />
+        <button type="submit" id="gateBtn" data-i18n="gateEnter">ঢুকুন</button>
+        <p class="gate-msg" id="gateMsg"></p>
+      </form>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="brand">
       <img class="brand-mark" src="./assets/mark.webp" alt="" />
@@ -24,6 +37,7 @@
       <span class="today-chip net-badge" id="netBadge" hidden>📴 <span data-i18n="netOffline">অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে</span></span>
       <span class="today-chip" id="todayChip">—</span>
       <span class="today-chip" id="streakChipTop">🔥 0</span>
+      <button class="icon-btn" id="btnLock" type="button" title="🔒 লক করুন" aria-label="Lock">🔒</button>
       <button class="icon-btn" id="btnClock" type="button" aria-label="Flip clock" title="🕐 Flip Clock">🕐</button>
       <button class="icon-btn" id="btnTheme" type="button" aria-label="Theme">🌙</button>
     </div>
@@ -482,6 +496,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="./app.js?v=14"></script>
+  <script src="./app.js?v=15"></script>
 </body>
 </html>

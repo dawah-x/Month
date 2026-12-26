@@ -101,8 +101,8 @@ const I18N = {
     deleteSubjectConfirm: "\"{s}\" বিষয়টি মুছলে এর সব টপিক, টাস্ক ও লগও মুছে যাবে। নিশ্চিত?",
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
-    netOffline: "অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে", tipTitle: "💡 আজকের টিপস", planTodayLeft: "আজ বাকি {n}টি", planFinishedShort: "প্ল্যান সম্পন্ন ✓", todayPlanTitle: "আজকের পড়া", tomorrowPlanTitle: "পরবর্তী দিনের পড়া", planStartsOn: "প্ল্যান শুরু হবে: {d}", planLocked: "🔒 আগের দিন শেষ হলে এই দিনের পড়া রিভিল হবে", planNextDay: "পরবর্তী দিন", planPastHint: "👆 আগের দিনের কার্ডে ট্যাপ করলে ওই দিনের পড়া দেখা যাবে",
-    versionFooter: "Admission Tracker Web v14 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    netOffline: "অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে", tipTitle: "💡 আজকের টিপস", planTodayLeft: "আজ বাকি {n}টি", planFinishedShort: "প্ল্যান সম্পন্ন ✓", todayPlanTitle: "আজকের পড়া", tomorrowPlanTitle: "পরবর্তী দিনের পড়া", planStartsOn: "প্ল্যান শুরু হবে: {d}", planLocked: "🔒 আগের দিন শেষ হলে এই দিনের পড়া রিভিল হবে", planNextDay: "পরবর্তী দিন", planPastHint: "👆 আগের দিনের কার্ডে ট্যাপ করলে ওই দিনের পড়া দেখা যাবে", gateSub: "ঢুকতে পাসওয়ার্ড দিন — আগের মাস ওয়েবসাইটের একই পাসওয়ার্ড", gatePh: "পাসওয়ার্ড লিখুন", gateEnter: "ঢুকুন", gateEmpty: "পাসওয়ার্ড লিখুন", gateWrong: "ভুল পাসওয়ার্ড", gateNetFail: "সার্ভারের সাথে যোগাযোগ ব্যর্থ", gateWait: "⏳ {n} সেকেন্ড অপেক্ষা করুন", gateTooMany: "অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে",
+    versionFooter: "Admission Tracker Web v15 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
@@ -197,8 +197,8 @@ const I18N = {
     deleteSubjectConfirm: "Deleting \"{s}\" also deletes its topics, tasks and logs. Sure?",
     allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
     focusDoneNext: "Focus done! {n}-minute break running 🍵",
-    netOffline: "Offline — data is saved in your browser", tipTitle: "💡 Daily Tip", planTodayLeft: "{n} left today", planFinishedShort: "Plan complete ✓", todayPlanTitle: "Today's Study", tomorrowPlanTitle: "Next Day's Study", planStartsOn: "Plan starts on {d}", planLocked: "🔒 This day reveals when the previous day is finished", planNextDay: "Next day", planPastHint: "👆 Tap a past day card to view it",
-    versionFooter: "Admission Tracker Web v14 · Data stays in this browser",
+    netOffline: "Offline — data is saved in your browser", tipTitle: "💡 Daily Tip", planTodayLeft: "{n} left today", planFinishedShort: "Plan complete ✓", todayPlanTitle: "Today's Study", tomorrowPlanTitle: "Next Day's Study", planStartsOn: "Plan starts on {d}", planLocked: "🔒 This day reveals when the previous day is finished", planNextDay: "Next day", planPastHint: "👆 Tap a past day card to view it", gateSub: "Enter your password — same as the old মাস website", gatePh: "Enter password", gateEnter: "Enter", gateEmpty: "Enter password", gateWrong: "Wrong password", gateNetFail: "Could not reach the server", gateWait: "⏳ Wait {n} seconds", gateTooMany: "Too many wrong attempts",
+    versionFooter: "Admission Tracker Web v15 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -1661,6 +1661,84 @@ document.addEventListener("keydown", (e) => {
 });
 updateNetBadge();
 
+/* ---------------- entry password gate (same system as the old মাস site) ----------------
+   Password-only entry, verified by the Worker /api/login against the
+   SITE_PASSWORD secret. Token lives only in sessionStorage ("month_token"),
+   so every new browser session asks for the password again — exactly like
+   the old site. 3 wrong tries -> 30s cooldown (same storage keys as before). */
+const GATE_DEFAULT_API = "https://month.ead123628.workers.dev";
+const GATE_TOKEN_KEY = "month_token";
+const GATE_FAIL_KEY = "month_pw_fails";
+const GATE_LOCK_KEY = "month_pw_lock_until";
+function gateApiBase() { return cloudApiBase() || GATE_DEFAULT_API; }
+function gateToken() { try { return sessionStorage.getItem(GATE_TOKEN_KEY) || ""; } catch (e) { return ""; } }
+function gateLockLeft() { try { return Math.max(0, Number(localStorage.getItem(GATE_LOCK_KEY) || 0) - Date.now()); } catch (e) { return 0; } }
+function gateRefreshBtn() {
+  const btn = $("#gateBtn"), msg = $("#gateMsg");
+  if (!btn) return;
+  const left = gateLockLeft();
+  if (left > 0) {
+    btn.disabled = true;
+    btn.textContent = t("gateWait", { n: Math.ceil(left / 1000) });
+    if (msg) msg.textContent = t("gateTooMany");
+    setTimeout(gateRefreshBtn, 250);
+  } else {
+    btn.disabled = false;
+    btn.textContent = t("gateEnter");
+  }
+}
+function showGate() {
+  try { localStorage.removeItem(GATE_TOKEN_KEY); } catch (e) {}
+  const o = $("#gateOverlay");
+  if (o) o.hidden = false;
+  const p = $("#gatePassword");
+  if (p) { p.value = ""; setTimeout(() => { try { p.focus(); } catch (e) {} }, 30); }
+  gateRefreshBtn();
+}
+function hideGate() { const o = $("#gateOverlay"); if (o) o.hidden = true; }
+function unlockGate(token) {
+  try { sessionStorage.setItem(GATE_TOKEN_KEY, token); } catch (e) {}
+  try { localStorage.removeItem(GATE_TOKEN_KEY); } catch (e) {}
+  const cb = cloudApiBase();
+  if (cb && cb === gateApiBase()) { try { sessionStorage.setItem("at_token", token); } catch (e) {} }
+  hideGate();
+}
+function lockGate() { try { sessionStorage.removeItem(GATE_TOKEN_KEY); } catch (e) {} showGate(); }
+async function gateSubmit(e) {
+  if (e) e.preventDefault();
+  const pwEl = $("#gatePassword"), msg = $("#gateMsg"), btn = $("#gateBtn");
+  const pw = pwEl ? pwEl.value : "";
+  if (!pw) { if (msg) msg.textContent = t("gateEmpty"); return; }
+  if (gateLockLeft() > 0) { gateRefreshBtn(); return; }
+  if (btn) btn.disabled = true;
+  if (msg) msg.textContent = "";
+  try {
+    const r = await fetch(gateApiBase() + "/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: pw }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.token) {
+      try { localStorage.removeItem(GATE_FAIL_KEY); localStorage.removeItem(GATE_LOCK_KEY); } catch (err) {}
+      unlockGate(j.token);
+      return;
+    }
+    if (msg) msg.textContent = r.status === 401 ? t("gateWrong") : t("gateNetFail");
+    if (r.status === 401) {
+      try {
+        const fails = Number(localStorage.getItem(GATE_FAIL_KEY) || 0) + 1;
+        if (fails >= 3) {
+          localStorage.setItem(GATE_LOCK_KEY, String(Date.now() + 30000));
+          localStorage.removeItem(GATE_FAIL_KEY);
+          gateRefreshBtn();
+        } else localStorage.setItem(GATE_FAIL_KEY, String(fails));
+      } catch (err) {}
+    }
+  } catch (err) {
+    if (msg) msg.textContent = t("gateNetFail");
+  } finally {
+    if (gateLockLeft() <= 0 && btn) btn.disabled = false;
+  }
+}
+if (!gateToken()) showGate();
+
 function bindEvents() {
   // tabs
   $("#tabbar").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) showView(b.dataset.tab); });
@@ -1675,6 +1753,8 @@ function bindEvents() {
   const bp = $("#btnRoutinePrint");
   if (bp) bp.addEventListener("click", () => { try { window.print(); } catch (err) {} });
 
+  const gateFormEl = $("#gateForm"); if (gateFormEl) gateFormEl.addEventListener("submit", gateSubmit);
+  const btnLockEl = $("#btnLock"); if (btnLockEl) btnLockEl.addEventListener("click", lockGate);
   const bpr = $("#btnPlanRestart");
   if (bpr) bpr.addEventListener("click", async () => {
     if (await openConfirm(t("planRestartConfirm"))) {

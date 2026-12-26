@@ -464,3 +464,29 @@ input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px color-mix(in s
 .plan-day.past .plan-day-head:hover { color: var(--accent); }
 .plan-day-body[hidden] { display: none; }
 .plan-lock-note { margin: 2px 2px 8px; }
+
+/* ---------- entry password gate (same system as the old মাস site) ---------- */
+.gate-overlay {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+  background: linear-gradient(160deg, #4f46e5, #0f172a); padding: 20px;
+}
+.gate-overlay[hidden] { display: none; }
+.gate-box {
+  background: #fff; border-radius: 18px; padding: 30px 24px; width: 100%; max-width: 360px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.35); text-align: center; color: #0f172a;
+}
+.gate-logo { font-size: 44px; line-height: 1.1; }
+.gate-box h1 { margin: 6px 0 2px; font-size: 24px; color: #0f172a; }
+.gate-sub { margin: 0 0 20px; color: #64748b; font-size: 13.5px; }
+.gate-box input {
+  width: 100%; padding: 13px 14px; border: 1px solid #e2e8f0; border-radius: 11px;
+  font-size: 16px; margin-bottom: 14px; background: #f8fafc; color: #0f172a;
+}
+.gate-box input:focus { outline: none; border-color: #4f46e5; background: #fff; box-shadow: 0 0 0 3px rgba(79,70,229,.18); }
+.gate-box button {
+  width: 100%; padding: 13px; border: none; border-radius: 11px; background: #4f46e5;
+  color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+}
+.gate-box button:disabled { opacity: .6; cursor: default; }
+.gate-msg { min-height: 18px; color: #dc2626; font-size: 13px; margin: 8px 0 0; }
+@media print { .gate-overlay { display: none !important; } }
