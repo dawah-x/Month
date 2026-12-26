@@ -65,7 +65,7 @@ const I18N = {
     targetToday: "লক্ষ্যের {p}%", remainingToday: "আরো {m} বাকি", goalDoneToday: "লক্ষ্য পূরণ! 🎉",
     tasksSub: "{d}টি শেষ · {t}টি বাকি", weekAvgSub: "গড় {m}/দিন", streakSub: "🔥 {n} দিনের স্ট্রিক", noStreak: "আজ পড়লেই স্ট্রিক শুরু!",
     noExam: "এখনো কোনো পরীক্ষা যোগ হয়নি। \"ভর্তি পরীক্ষা\" ট্যাব থেকে যোগ করুন।",
-    daysLeft: "{n} দিন বাকি", examToday: "আজই পরীক্ষা! 🔥", examPast: "পরীক্ষা শেষ",
+    daysLeft: "{n} দিন বাকি", discardTimerWarn: "টাইমার বাতিল করলে এই পড়া সেভ হবে না। সত্যি বাতিল করবেন?", examToday: "আজই পরীক্ষা! 🔥", examPast: "পরীক্ষা শেষ",
     noTasksToday: "আজকের কোনো টাস্ক নেই — প্ল্যানার থেকে যোগ করুন।", noTasks: "কোনো টাস্ক নেই।",
     taskDone: "শেষ", taskPending: "বাকি", taskMissed: "মিস", moveTomorrow: "আগামীকাল", markDone: "শেষ হয়েছে",
     noTopicsYet: "এই বিষয়ে এখনো টপিক নেই — উপরে যোগ করুন।", markRevised: "রিভিশন ✓",
@@ -102,7 +102,7 @@ const I18N = {
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
     netOffline: "অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে", tipTitle: "💡 আজকের টিপস", planTodayLeft: "আজ বাকি {n}টি", planFinishedShort: "প্ল্যান সম্পন্ন ✓", todayPlanTitle: "আজকের পড়া", tomorrowPlanTitle: "পরবর্তী দিনের পড়া", planStartsOn: "প্ল্যান শুরু হবে: {d}", planLocked: "🔒 আগের দিন শেষ হলে এই দিনের পড়া রিভিল হবে", planNextDay: "পরবর্তী দিন", planPastHint: "👆 আগের দিনের কার্ডে ট্যাপ করলে ওই দিনের পড়া দেখা যাবে", gateSub: "ঢুকতে পাসওয়ার্ড দিন — আগের মাস ওয়েবসাইটের একই পাসওয়ার্ড", gatePh: "পাসওয়ার্ড লিখুন", gateEnter: "ঢুকুন", gateEmpty: "পাসওয়ার্ড লিখুন", gateWrong: "ভুল পাসওয়ার্ড", gateNetFail: "সার্ভারের সাথে যোগাযোগ ব্যর্থ", gateWait: "⏳ {n} সেকেন্ড অপেক্ষা করুন", gateTooMany: "অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে",
-    versionFooter: "Admission Tracker Web v16 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    versionFooter: "Admission Tracker Web v17 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
@@ -161,7 +161,7 @@ const I18N = {
     targetToday: "{p}% of target", remainingToday: "{m} to go", goalDoneToday: "Target reached! 🎉",
     tasksSub: "{d} done · {t} left", weekAvgSub: "avg {m}/day", streakSub: "🔥 {n}-day streak", noStreak: "Study today to start a streak!",
     noExam: "No exam added yet. Add one from the Admission tab.",
-    daysLeft: "{n} days left", examToday: "Exam today! 🔥", examPast: "Exam over",
+    daysLeft: "{n} days left", discardTimerWarn: "Discarding the timer will lose this session. Discard anyway?", examToday: "Exam today! 🔥", examPast: "Exam over",
     noTasksToday: "No tasks today — add one in Planner.", noTasks: "No tasks.",
     taskDone: "Done", taskPending: "Pending", taskMissed: "Missed", moveTomorrow: "Tomorrow", markDone: "Mark done",
     noTopicsYet: "No topics in this subject yet — add one above.", markRevised: "Revised ✓",
@@ -198,7 +198,7 @@ const I18N = {
     allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
     focusDoneNext: "Focus done! {n}-minute break running 🍵",
     netOffline: "Offline — data is saved in your browser", tipTitle: "💡 Daily Tip", planTodayLeft: "{n} left today", planFinishedShort: "Plan complete ✓", todayPlanTitle: "Today's Study", tomorrowPlanTitle: "Next Day's Study", planStartsOn: "Plan starts on {d}", planLocked: "🔒 This day reveals when the previous day is finished", planNextDay: "Next day", planPastHint: "👆 Tap a past day card to view it", gateSub: "Enter your password — same as the old মাস website", gatePh: "Enter password", gateEnter: "Enter", gateEmpty: "Enter password", gateWrong: "Wrong password", gateNetFail: "Could not reach the server", gateWait: "⏳ Wait {n} seconds", gateTooMany: "Too many wrong attempts",
-    versionFooter: "Admission Tracker Web v16 · Data stays in this browser",
+    versionFooter: "Admission Tracker Web v17 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -636,6 +636,7 @@ function applyI18n() {
 function applyTheme(mode) {
   S.profile.themeMode = mode;
   document.documentElement.dataset.theme = mode === "light" ? "light" : "dark";
+  { const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", mode === "light" ? "#F4F6FB" : "#0B1120"); }
   $("#btnTheme").textContent = mode === "light" ? "☀️" : "🌙";
   setSeg("setTheme", mode === "light" ? "light" : "dark");
 }
@@ -694,6 +695,7 @@ function renderDashboard() {
   $("#greetName").textContent = greeting() + (S.profile.displayName ? ", " + S.profile.displayName : "");
   $("#todayChip").textContent = dateLong(tk);
   $("#heroExamChip").textContent = "🎯 " + (M.nextExam ? M.nextExam.name + " · " + (daysBetween(tk, M.nextExam.examDate) === 0 ? t("examToday") : t("daysLeft", { n: num(daysBetween(tk, M.nextExam.examDate)) })) : (S.profile.targetExam || "—"));
+  document.title = M.nextExam ? ("🎓 " + M.nextExam.name + " · " + (daysBetween(tk, M.nextExam.examDate) === 0 ? t("examToday") : t("daysLeft", { n: num(daysBetween(tk, M.nextExam.examDate)) }))) : "Admission Tracker";
   $("#heroStreakChip").textContent = "🔥 " + num(M.streak) + (isBn() ? " দিনের স্ট্রিক" : "-day streak");
   const _sc = $("#streakChipTop"); if (_sc) _sc.textContent = "🔥 " + num(M.streak);
   $("#readinessScore").textContent = num(M.readiness);
@@ -998,7 +1000,7 @@ function timerMainToggle() {
   saveTimerDraft(); updateTimerUI(); startTicking();
 }
 function timerSaveDiscard(saveIt) {
-  if (saveIt) { if (saveSession(false)) { /* saved */ } }
+  if (saveIt && !saveSession(false)) { updateTimerUI(); return; }
   timer.accumSec = 0; timer.running = false; timer.startedAt = 0;
   if (timer.mode === "POMODORO") timer.phase = "focus";
   saveTimerDraft(); updateTimerUI(); startTicking();
@@ -1801,7 +1803,9 @@ function bindEvents() {
   });
   document.addEventListener("keydown", (e) => {
     const ov = $("#clockOverlay");
-    if (e.key === "Escape" && ov && !ov.hidden) closeClock();
+    if (e.key === "Escape" && ov && !ov.hidden) { closeClock(); return; }
+    const bd = $("#sheetBackdrop");
+    if (e.key === "Escape" && bd && !bd.hidden) { if (confirmResolver) { const r = confirmResolver; confirmResolver = null; r(false); } closeSheet(); }
   });
   document.addEventListener("visibilitychange", () => {
     const ov = $("#clockOverlay");
@@ -1949,7 +1953,8 @@ function bindEvents() {
   }));
   $("#btnTimerMain").addEventListener("click", timerMainToggle);
   $("#btnTimerSave").addEventListener("click", () => timerSaveDiscard(true));
-  $("#btnTimerDiscard").addEventListener("click", () => timerSaveDiscard(false));
+  $("#btnTimerDiscard").addEventListener("click", async () => { if (timerElapsed() >= 30 && !(await openConfirm(t("discardTimerWarn")))) return; timerSaveDiscard(false); });
+  window.addEventListener("beforeunload", (e) => { if (timer && timer.running) { e.preventDefault(); e.returnValue = ""; } });
   // manual form
   $("#manualForm").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -2088,12 +2093,12 @@ function bindEvents() {
   });
   $("#btnResetDemo").addEventListener("click", async () => {
     if (await openConfirm(t("confirmReset"))) {
-      S = seedState(); save(); M = computeMetrics(); applyTheme(S.profile.themeMode); renderAll(); renderAiWelcome(); toast(t("dataReset"));
+      S = seedState(); ensurePlanStart(); save(); M = computeMetrics(); applyTheme(S.profile.themeMode); renderAll(); renderAiWelcome(); toast(t("dataReset"));
     }
   });
   $("#btnClearAll").addEventListener("click", async () => {
     if (await openConfirm(t("confirmClearAll"))) {
-      S = emptyState(); save(); M = computeMetrics(); applyTheme(S.profile.themeMode); renderAll(); renderAiWelcome(); toast(t("dataCleared"));
+      S = emptyState(); ensurePlanStart(); save(); M = computeMetrics(); applyTheme(S.profile.themeMode); renderAll(); renderAiWelcome(); toast(t("dataCleared"));
     }
   });
 }
