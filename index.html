@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body>
   <header class="topbar">
@@ -21,6 +21,7 @@
       </div>
     </div>
     <div class="topbar-actions">
+      <span class="today-chip net-badge" id="netBadge" hidden>📴 <span data-i18n="netOffline">অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে</span></span>
       <span class="today-chip" id="todayChip">—</span>
       <span class="today-chip" id="streakChipTop">🔥 0</span>
       <button class="icon-btn" id="btnClock" type="button" aria-label="Flip clock" title="🕐 Flip Clock">🕐</button>
@@ -66,6 +67,8 @@
           </div>
         </div>
       </div>
+
+      <div class="card tip-card" id="dailyTipCard"><span class="tip-ico">💡</span><div><b data-i18n="tipTitle">আজকের টিপস</b><p id="dailyTip">—</p></div></div>
 
       <div class="readiness-card card">
         <div class="card-head"><h2 data-i18n="readinessBreakdownTitle">স্কোরের বিভাজন</h2></div>
@@ -370,6 +373,7 @@
           <label class="field"><span data-i18n="quizUni">বিশ্ববিদ্যালয়</span><select id="qzBankUni"></select></label>
           <label class="field"><span data-i18n="quizSubject">বিষয়</span><select id="qzBankSubject"></select></label>
         </div>
+        <label class="field qz-search-row"><span data-i18n="quizSearchLabel">প্রশ্ন খুঁজুন</span><input id="qzSearch" type="search" placeholder="টপিক বা প্রশ্নের লেখা লিখুন…" /></label>
         <div id="quizHotTopics"></div>
         <div id="quizBankList"></div>
       </div>
@@ -516,6 +520,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="./app.js?v=11"></script>
+  <script src="./app.js?v=12"></script>
 </body>
 </html>
