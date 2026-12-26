@@ -25,7 +25,7 @@ const I18N = {
     cloudApiSaved: "API ঠিকানা সেভ হয়েছে",
     routineAddTask: "আজকের টাস্ক বানান", routineSearchPh: "রুটিনে খুঁজুন… (যেমন: ভেক্টর, P-05)", routineLast7: "শেষ ৭ দিনে রুটিন লেসন সম্পন্ন",
     printRoutine: "প্রিন্ট", cloudLoginTitle: "☁️ ক্লাউডে লগইন করুন",
-    cloudLoginSheetDesc: "আপনার পাসওয়ার্ড দিন — ডেটা Cloudflare `monthly` ডাটাবেসে সিঙ্ক হবে। চাইলে পরে করি বাটনেও চলা যাবে।", cloudSkip: "পরে করি",
+    cloudLoginSheetDesc: "আপনার পাসওয়ার্ড দিন — ডেটা Cloudflare `monthly` ডাটাবেসে সিঙ্ক হবে। চাইলে পরে করি বাটনেও চলা যাবে।", cloudSkip: "পরে করি", clockTitle: "ফ্লিপ ক্লক", clockHint: "F11 চাপলে ফুল-স্ক্রিন · Esc চাপলে বন্ধ · স্ক্রিন স্লিপ হবে না", clockStatsTasks: "আজ বাকি টাস্ক: {n}টি", clockStatsRoutine: "আজকের রুটিন সম্পন্ন: {n}টি",
     heroSub: "আজকের লক্ষ্য পূরণে এগিয়ে যান এক ধাপ করে", startFocusCta: "ফোকাস শুরু করুন",
     readinessLabel: "প্রস্তুতি স্কোর", readinessBreakdownTitle: "স্কোরের বিভাজন",
     todayOverview: "আজকের পড়া", tasksDoneLabel: "আজকের টাস্ক", weeklyTotalLabel: "এই সপ্তাহের মোট",
@@ -101,7 +101,7 @@ const I18N = {
     deleteSubjectConfirm: "\"{s}\" বিষয়টি মুছলে এর সব টপিক, টাস্ক ও লগও মুছে যাবে। নিশ্চিত?",
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
-    versionFooter: "Admission Tracker Web v6 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    versionFooter: "Admission Tracker Web v7 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
@@ -120,7 +120,7 @@ const I18N = {
     cloudApiSaved: "API URL saved",
     routineAddTask: "Add today's task", routineSearchPh: "Search routine… (e.g. vector, P-05)", routineLast7: "Routine lessons done (last 7 days)",
     printRoutine: "Print", cloudLoginTitle: "☁️ Log in to cloud",
-    cloudLoginSheetDesc: "Enter your password — your data will sync to the Cloudflare `monthly` database. You can also continue offline and log in later.", cloudSkip: "Later",
+    cloudLoginSheetDesc: "Enter your password — your data will sync to the Cloudflare `monthly` database. You can also continue offline and log in later.", cloudSkip: "Later", clockTitle: "Flip Clock", clockHint: "Press F11 for fullscreen · Esc to close · screen stays awake", clockStatsTasks: "Tasks left today: {n}", clockStatsRoutine: "Routine lessons done today: {n}",
     heroSub: "Hit today's target, one step at a time", startFocusCta: "Start Focusing",
     readinessLabel: "Readiness", readinessBreakdownTitle: "Score breakdown",
     todayOverview: "Studied today", tasksDoneLabel: "Today's tasks", weeklyTotalLabel: "This week total",
@@ -196,7 +196,7 @@ const I18N = {
     deleteSubjectConfirm: "Deleting \"{s}\" also deletes its topics, tasks and logs. Sure?",
     allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
     focusDoneNext: "Focus done! {n}-minute break running 🍵",
-    versionFooter: "Admission Tracker Web v6 · Data stays in this browser",
+    versionFooter: "Admission Tracker Web v7 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -1347,6 +1347,68 @@ function openTopicEditSheet(id) {
   });
 }
 
+/* ---------------- flip clock ---------------- */
+let clockTimer = null, clockWake = null, clockLastMin = "";
+function buildFlipRow() {
+  const row = $("#flipRow");
+  if (!row || row.children.length) return;
+  const digit = () => `<div class="flip-digit"><div class="half h-top"><span>0</span></div><div class="half h-bottom"><span>0</span></div><div class="half flap-top"><span>0</span></div><div class="half flap-bottom"><span>0</span></div></div>`;
+  row.innerHTML = digit() + digit() + `<div class="flip-colon">:</div>` + digit() + digit() + `<div class="flip-colon">:</div>` + digit() + digit();
+}
+function flipDigitSet(el, val) {
+  const topSpan = el.querySelector(".h-top span");
+  const botSpan = el.querySelector(".h-bottom span");
+  const cur = topSpan.textContent;
+  if (cur === val) { botSpan.textContent = val; return; }
+  const ftSpan = el.querySelector(".flap-top span");
+  const fbSpan = el.querySelector(".flap-bottom span");
+  ftSpan.textContent = cur;
+  fbSpan.textContent = val;
+  topSpan.textContent = val;
+  botSpan.textContent = cur;
+  if (el._flipT) clearTimeout(el._flipT);
+  el.classList.remove("flipping");
+  void el.offsetWidth;
+  el.classList.add("flipping");
+  el._flipT = setTimeout(() => { botSpan.textContent = val; el.classList.remove("flipping"); }, 620);
+}
+function tickClock() {
+  const now = new Date();
+  const p2 = (n) => String(n).padStart(2, "0");
+  const str = p2(now.getHours()) + p2(now.getMinutes()) + p2(now.getSeconds());
+  $$("#flipRow .flip-digit").forEach((el, i) => flipDigitSet(el, str[i]));
+  $$("#flipRow .flip-colon").forEach((c) => c.classList.toggle("off", now.getSeconds() % 2 === 0));
+  const mk = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate() + "-" + now.getHours() + "-" + now.getMinutes();
+  if (clockLastMin !== mk) {
+    clockLastMin = mk;
+    const cd = $("#clockDate"); if (cd) cd.textContent = dateLong(todayKey());
+    const pend = S.tasks.filter((x) => x.scheduledDate === todayKey() && x.status !== "COMPLETED").length;
+    const rDone = Object.values(S.routine || {}).filter((r) => r && r.dateKey === todayKey()).length;
+    const cs = $("#clockStats"); if (cs) cs.textContent = t("clockStatsTasks", { n: num(pend) }) + " · " + t("clockStatsRoutine", { n: num(rDone) });
+  }
+}
+function requestClockWakeLock() {
+  try {
+    if (navigator.wakeLock && !clockWake) navigator.wakeLock.request("screen").then((l) => { clockWake = l; }).catch(() => {});
+  } catch (e) {}
+}
+function openClock() {
+  const ov = $("#clockOverlay"); if (!ov) return;
+  buildFlipRow();
+  ov.hidden = false;
+  clockLastMin = "";
+  tickClock();
+  if (clockTimer) clearInterval(clockTimer);
+  clockTimer = setInterval(tickClock, 200);
+  requestClockWakeLock();
+}
+function closeClock() {
+  const ov = $("#clockOverlay"); if (ov) ov.hidden = true;
+  if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  if (clockWake) { try { clockWake.release(); } catch (e) {} clockWake = null; }
+  if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
+}
+
 function bindEvents() {
   // tabs
   $("#tabbar").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) showView(b.dataset.tab); });
@@ -1360,6 +1422,23 @@ function bindEvents() {
   if (rSearch) rSearch.addEventListener("input", (e) => { routineQuery = e.target.value.trim().toLowerCase(); renderRoutine(); });
   const bp = $("#btnRoutinePrint");
   if (bp) bp.addEventListener("click", () => { try { window.print(); } catch (err) {} });
+  const bclk = $("#btnClock"); if (bclk) bclk.addEventListener("click", openClock);
+  const bxc = $("#btnClockClose"); if (bxc) bxc.addEventListener("click", closeClock);
+  const bfs = $("#btnClockFs"); if (bfs) bfs.addEventListener("click", () => {
+    const ov = $("#clockOverlay");
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (ov && ov.requestFullscreen) ov.requestFullscreen();
+    } catch (e) {}
+  });
+  document.addEventListener("keydown", (e) => {
+    const ov = $("#clockOverlay");
+    if (e.key === "Escape" && ov && !ov.hidden) closeClock();
+  });
+  document.addEventListener("visibilitychange", () => {
+    const ov = $("#clockOverlay");
+    if (ov && !ov.hidden && document.visibilityState === "visible") requestClockWakeLock();
+  });
   $("#routineFilters").addEventListener("click", (e) => {
     const f = e.target.closest("[data-rt-filter]"); const p = e.target.closest("[data-rt-pending]");
     if (f) { routineFilter = f.dataset.rtFilter; renderRoutine(); }

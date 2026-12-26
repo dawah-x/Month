@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <header class="topbar">
@@ -23,6 +23,7 @@
     <div class="topbar-actions">
       <span class="today-chip" id="todayChip">—</span>
       <span class="today-chip" id="streakChipTop">🔥 0</span>
+      <button class="icon-btn" id="btnClock" type="button" aria-label="Flip clock" title="🕐 Flip Clock">🕐</button>
       <button class="icon-btn" id="btnTheme" type="button" aria-label="Theme">🌙</button>
     </div>
   </header>
@@ -436,6 +437,22 @@
   </main>
 
   <!-- bottom sheet for add/edit forms -->
+  <div id="clockOverlay" class="clock-overlay" hidden>
+    <div class="clock-topbar">
+      <span class="clock-brand">🕐 <span data-i18n="clockTitle">ফ্লিপ ক্লক</span></span>
+      <div class="clock-actions">
+        <button class="icon-btn" id="btnClockFs" type="button" title="⛶ Fullscreen" aria-label="Fullscreen">⛶</button>
+        <button class="icon-btn" id="btnClockClose" type="button" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="clock-body">
+      <div class="flip-row" id="flipRow"></div>
+      <div class="clock-date" id="clockDate"></div>
+      <div class="clock-stats" id="clockStats"></div>
+      <p class="clock-hint" data-i18n="clockHint">F11 চাপলে ফুল-স্ক্রিন · Esc চাপলে বন্ধ · স্ক্রিন স্লিপ হবে না</p>
+    </div>
+  </div>
+
   <div class="sheet-backdrop" id="sheetBackdrop" hidden>
     <div class="sheet" role="dialog" aria-modal="true">
       <div class="sheet-head"><h3 id="sheetTitle"></h3><button class="icon-btn" type="button" id="sheetClose" aria-label="Close">✕</button></div>
@@ -445,6 +462,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="./app.js?v=6"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>
