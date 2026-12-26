@@ -410,31 +410,6 @@ h1, h2, h3 { margin: 0; }
 .plan-finished { margin-top: 8px; font-weight: 800; color: #059669; }
 @media (min-width: 1024px) { .plan-days { grid-template-columns: 1fr 1fr; } }
 
-/* ---------- quiz / question bank ---------- */
-.quiz-opt { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; padding: 12px 14px; margin-top: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
-.quiz-opt:hover:not(:disabled) { border-color: var(--accent-solid); }
-.quiz-opt-letter { font-weight: 800; color: var(--accent-solid); flex: none; }
-.quiz-opt.correct { background: #059669; color: #fff; border-color: #059669; }
-.quiz-opt.correct .quiz-opt-letter { color: #fff; }
-.quiz-opt.wrong { background: #dc2626; color: #fff; border-color: #dc2626; }
-.quiz-opt.wrong .quiz-opt-letter { color: #fff; }
-.quiz-opt:disabled { cursor: default; }
-#quizExplain { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); }
-.quiz-explain-head.ok { color: #059669; font-weight: 800; margin-bottom: 6px; }
-.quiz-explain-head.bad { color: #dc2626; font-weight: 800; margin-bottom: 6px; }
-.quiz-meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.quiz-meta-row .spacer { flex: 1; }
-.quiz-result-score { font-size: 40px; font-weight: 800; }
-.quiz-subj-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 14px; }
-.quiz-subj-row > span:first-child { min-width: 120px; }
-.quiz-mini-bar { flex: 1; margin-top: 0; height: 10px; }
-.quiz-bank-h { margin: 16px 0 4px; }
-.qbank-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
-.qbank-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
-.qbank-q { font-weight: 700; margin-bottom: 6px; }
-.qbank-opts { display: grid; gap: 3px; font-size: 14px; margin-bottom: 8px; }
-.qbank-ans { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
-
 /* ---------- FINAL POLISH (Web v12) ---------- */
 body {
   background:
@@ -475,3 +450,5 @@ input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px color-mix(in s
   .topbar, .tabbar, .net-badge, .tip-card, .hero-ctas { display: none !important; }
   body { background: #fff; }
 }
+
+.plan-empty { margin: 2px 2px 6px; }

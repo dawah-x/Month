@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
 </head>
 <body>
   <header class="topbar">
@@ -36,7 +36,6 @@
     <button class="nav-btn" type="button" data-tab="focus" title="Alt+4"><span class="nav-ico">⏱️</span><span data-i18n="navFocus">ফোকাস</span></button>
     <button class="nav-btn" type="button" data-tab="reports" title="Alt+5"><span class="nav-ico">📊</span><span data-i18n="navReports">রিপোর্ট</span></button>
     <button class="nav-btn" type="button" data-tab="profile" title="Alt+6"><span class="nav-ico">👤</span><span data-i18n="navProfile">প্রোফাইল</span></button>
-    <button class="nav-btn" type="button" data-tab="quiz" title="Alt+7"><span class="nav-ico">❓</span><span data-i18n="navQuiz">কুইজ</span></button>
   </nav>
 
   <main class="main">
@@ -339,47 +338,6 @@
       </div>
     </section>
 
-    <!-- ================= QUIZ ================= -->
-    <section class="view" id="view-quiz" hidden>
-      <div class="card" id="quizSetupCard">
-        <div class="card-head"><h2 data-i18n="quizTitle">❓ প্রশ্ন ব্যাংক ও দৈনিক কুইজ</h2></div>
-        <p class="muted small" id="quizNextExam" style="margin-bottom:10px"></p>
-        <div class="form-grid">
-          <label class="field"><span data-i18n="quizUni">বিশ্ববিদ্যালয়</span><select id="qzUni"></select></label>
-          <label class="field"><span data-i18n="quizSubject">বিষয়</span><select id="qzSubject"></select></label>
-          <label class="field"><span data-i18n="quizCount">প্রশ্ন সংখ্যা</span><select id="qzCount"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option></select></label>
-        </div>
-        <button class="btn primary big-btn" type="button" id="btnQuizStart" style="margin-top:12px">▶ <span data-i18n="quizStart">কুইজ শুরু করুন</span></button>
-        <p class="muted small" id="quizPoolInfo" style="margin-top:10px"></p>
-        <p class="muted small" data-i18n="quizPracticeNote">বিগত বছরের প্রশ্নের ধরন ও টপিক-গুরুত্ব অনুযায়ী তৈরি অনুশীলনী প্রশ্ন — প্রতিটি উত্তরের ব্যাখ্যাসহ যাচাই করা।</p>
-      </div>
-      <div class="card" id="quizRunCard" hidden>
-        <div id="quizProgress"></div>
-        <h3 id="quizQText" style="margin-top:14px"></h3>
-        <div id="quizOptions"></div>
-        <div id="quizExplain" hidden></div>
-        <button class="btn primary" type="button" id="btnQuizNext" hidden style="margin-top:14px">পরের প্রশ্ন →</button>
-      </div>
-      <div class="card" id="quizResultCard" hidden>
-        <div id="quizResultBody"></div>
-        <div class="btn-row" style="margin-top:14px">
-          <button class="btn" type="button" id="btnQuizAgain">↻ <span data-i18n="quizAgain">আবার চেষ্টা</span></button>
-          <button class="btn primary" type="button" id="btnQuizNew"><span data-i18n="quizNewQuiz">নতুন কুইজ</span></button>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h2 data-i18n="quizBankTitle">প্রশ্ন ব্যাংক</h2></div>
-        <div class="form-grid">
-          <label class="field"><span data-i18n="quizUni">বিশ্ববিদ্যালয়</span><select id="qzBankUni"></select></label>
-          <label class="field"><span data-i18n="quizSubject">বিষয়</span><select id="qzBankSubject"></select></label>
-        </div>
-        <label class="field qz-search-row"><span data-i18n="quizSearchLabel">প্রশ্ন খুঁজুন</span><input id="qzSearch" type="search" placeholder="টপিক বা প্রশ্নের লেখা লিখুন…" /></label>
-        <div id="quizHotTopics"></div>
-        <div id="quizBankList"></div>
-      </div>
-    </section>
-
-
     <!-- ================= PROFILE ================= -->
     <section class="view" id="view-profile" hidden>
       <div class="card profile-head-card">
@@ -520,6 +478,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="./app.js?v=12"></script>
+  <script src="./app.js?v=13"></script>
 </body>
 </html>
