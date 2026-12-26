@@ -119,7 +119,8 @@ const I18N = {
     quizEmptyPool: "এই মিলে প্রশ্ন নেই — অন্য বিষয় বেছে নিন।",
     quizDoneToast: "কুইজ শেষ ✓", quizPoolCount: "এই মিলে ব্যাংকে {n}টি প্রশ্ন আছে।",
     quizLast: "শেষ কুইজ ({d}): {c}/{tt} সঠিক",
-    versionFooter: "Admission Tracker Web v11 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    netOffline: "অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে", tipTitle: "💡 আজকের টিপস", quizSearchLabel: "প্রশ্ন খুঁজুন", quizSearchPh: "টপিক বা প্রশ্নের লেখা লিখুন…",
+    versionFooter: "Admission Tracker Web v12 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
@@ -232,7 +233,8 @@ const I18N = {
     quizEmptyPool: "No questions for this filter — pick another subject.",
     quizDoneToast: "Quiz finished ✓", quizPoolCount: "Bank has {n} question(s) for this filter.",
     quizLast: "Last quiz ({d}): {c}/{tt} correct",
-    versionFooter: "Admission Tracker Web v11 · Data stays in this browser",
+    netOffline: "Offline — data is saved in your browser", tipTitle: "💡 Daily Tip", quizSearchLabel: "Search questions", quizSearchPh: "Type a topic or question text…",
+    versionFooter: "Admission Tracker Web v12 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -1330,7 +1332,7 @@ function refreshMetrics() { M = computeMetrics(); }
 function renderAll() {
   refreshMetrics();
   applyI18n(); fillAllSelects();
-  renderDashboard(); renderTasks(); renderSyllabus(); renderRoutine(); renderReports(); renderProfile(); renderRecentLogs(); renderTopicTimeToday(); renderPlan(); renderQuiz();
+  renderDashboard(); renderTasks(); renderSyllabus(); renderRoutine(); renderReports(); renderProfile(); renderRecentLogs(); renderTopicTimeToday(); renderPlan(); renderQuiz(); renderTip();
   updateTimerUI();
 }
 
@@ -1510,6 +1512,7 @@ function renderQuizBank() {
   const code = sel.value || "common";
   const subj = ($("#qzBankSubject") || {}).value || "all";
   const pool = qbPool(code, subj);
+  const poolF = qzQuery ? pool.filter((q) => (q.q + " " + q.topic).toLowerCase().includes(qzQuery)) : pool;
   const byTopic = {};
   qbPool(code, "all").forEach((q) => { byTopic[q.topic] = (byTopic[q.topic] || 0) + (q.freq || 1); });
   const hot = Object.entries(byTopic).sort((a, b) => b[1] - a[1]).slice(0, 6);
@@ -1518,13 +1521,14 @@ function renderQuizBank() {
   const letters = qbLetters();
   const list = $("#quizBankList");
   if (!list) return;
-  list.innerHTML = pool.length ? pool.map((q, i) => `<div class="qbank-item">
+  list.innerHTML = poolF.length ? poolF.map((q, i) => `<div class="qbank-item">
       <div class="qbank-meta"><span class="pill">${esc(num(i + 1))}</span><span class="pill">${esc(qbSubjLabel(q.subj))}</span><span class="pill prog">${esc(q.topic)}</span><span class="pill ${q.src === "prev" ? "high" : ""}">${esc(q.src === "prev" ? t("quizSourcePrev") : t("quizSourceGen"))}</span><span class="pill">${esc(t("quizTimesAsked", { n: num(q.freq) }))}</span></div>
       <div class="qbank-q">${esc(q.q)}</div>
       <div class="qbank-opts">${q.opts.map((o, oi) => `<div>${esc(letters[oi])}. ${esc(o)}</div>`).join("")}</div>
       <div class="qbank-ans"><strong>${esc(t("quizExplainLabel"))}:</strong> ${esc(letters[q.ans])}. ${esc(q.opts[q.ans])} — ${esc(q.exp)}</div>
     </div>`).join("") : `<p class="empty">${esc(t("quizNoQuestions"))}</p>`;
 }
+let qzQuery = "";
 let quizRun = null;
 function shuffleArr(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const tmp = x[i]; x[i] = x[j]; x[j] = tmp; } return x; }
 function startQuiz() {
@@ -1805,6 +1809,55 @@ function closeClock() {
   if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
 }
 
+
+/* ---------------- final polish: daily tip, offline badge, "/" shortcut ---------------- */
+const DAILY_TIPS = {
+  bn: [
+    "প্রতিদিন মাত্র ২৫ মিনিট ফোকাস করে শুরু করুন — ছোট ছোট সেশনই বড় অভ্যাস বানায়।",
+    "ভুল করা প্রশ্নগুলো নোট করে রাখুন; সপ্তাহে একদিন শুধু ওগুলোই রিভিশন দিন।",
+    "ঘুম কমিয়ে পড়বেন না — ঘুমই স্মৃতি মজবুত করে। রাতে ৭–৮ ঘণ্টা ঘুম দিন।",
+    "একটানা না পড়ে ২৫ মিনিট পড়ুন, ৫ মিনিট বিরতি নিন (পোমোডোরো টেকনিক)।",
+    "সকালে কঠিন টপিক (গণিত/পদার্থ) ধরুন, সন্ধ্যায় সহজ রিভিশন ও MCQ।",
+    "স্ট্রিক ধরে রাখতে প্রতিদিন অন্তত ১০ মিনিট পড়ুন — শূন্য দিন যেন না হয়।",
+    "মক টেস্টের পর শুধু স্কোর নয়, সময় ও ভুলের কারণ বিশ্লেষণ করুন।",
+    "একটি টপিক শেষ হলেই সাথে সাথে ৫টি MCQ সলভ করে যাচাই করুন।",
+  ],
+  en: [
+    "Start with just 25 focused minutes a day — small sessions build big habits.",
+    "Note down the questions you get wrong; revise only those one day a week.",
+    "Don't trade sleep for study — sleep consolidates memory. Get 7–8 hours.",
+    "Study in 25-minute bursts with 5-minute breaks (Pomodoro technique).",
+    "Tackle hard topics (Math/Physics) in the morning; easy revision in the evening.",
+    "Keep your streak alive: study at least 10 minutes every day — never a zero day.",
+    "After a mock test, analyse time and mistakes — not just the score.",
+    "Finish a topic? Immediately solve 5 MCQs to verify it stuck.",
+  ],
+};
+function renderTip() {
+  const qs = $("#qzSearch"); if (qs) qs.placeholder = t("quizSearchPh");
+  const el = $("#dailyTip"); if (!el) return;
+  const now = new Date();
+  const doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+  const arr = DAILY_TIPS[lang()] || DAILY_TIPS.bn;
+  el.textContent = arr[doy % arr.length];
+}
+function updateNetBadge() {
+  const b = $("#netBadge"); if (!b) return;
+  b.hidden = !(typeof navigator !== "undefined" && navigator.onLine === false);
+}
+window.addEventListener("online", updateNetBadge);
+window.addEventListener("offline", updateNetBadge);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "/") return;
+  const tg = e.target, tag = tg && tg.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (tg && tg.isContentEditable)) return;
+  const rs = $("#routineSearch"); if (!rs) return;
+  e.preventDefault();
+  showView("routine");
+  setTimeout(() => { try { rs.focus(); } catch (err) {} }, 30);
+});
+updateNetBadge();
+
 function bindEvents() {
   // tabs
   $("#tabbar").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) showView(b.dataset.tab); });
@@ -1824,6 +1877,7 @@ function bindEvents() {
   const qzNew = $("#btnQuizNew"); if (qzNew) qzNew.addEventListener("click", () => { $("#quizRunCard").hidden = true; $("#quizResultCard").hidden = true; $("#quizSetupCard").hidden = false; renderQuiz(); });
   ["qzUni", "qzSubject"].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener("change", () => { el.dataset.touched = "1"; renderQuiz(); }); });
   ["qzBankUni", "qzBankSubject"].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener("change", renderQuizBank); });
+  const qzSearchEl = $("#qzSearch"); if (qzSearchEl) qzSearchEl.addEventListener("input", () => { qzQuery = qzSearchEl.value.trim().toLowerCase(); renderQuizBank(); });
   const bpr = $("#btnPlanRestart");
   if (bpr) bpr.addEventListener("click", async () => {
     if (await openConfirm(t("planRestartConfirm"))) {
