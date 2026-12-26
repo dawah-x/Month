@@ -18,6 +18,11 @@ const I18N = {
     routineReset: "রিসেট", routineResetConfirm: "রুটিনের সব ✓ মুছে আবার শুরু থেকে করতে চান?",
     routineDoneOn: "শেষ করেছেন: {d}", routinePendingOnly: "শুধু বাকিগুলো", routineFilterAll: "সব বিষয়",
     routineHomeText: "{d}/{t} টি লেসন শেষ · আজ {n}টি শেষ করেছেন", routineMarked: "লেসন শেষ হিসেবে মার্ক হয়েছে ✓",
+    cloudTitle: "☁️ ক্লাউড সিঙ্ক (Cloudflare D1)", cloudDesc: "লগইন করলে আপনার ডেটা Cloudflare ডাটাবেসে সেভ হবে — যেকোনো ডিভাইস থেকে একই ডেটা পাবেন। সেটআপ গাইড: README-CLOUD.md।",
+    cloudApiField: "API ঠিকানা (workers.dev লিংক)", cloudPassField: "পাসওয়ার্ড", cloudLogin: "ক্লাউডে লগইন", cloudLogout: "লগআউট",
+    cloudStatusOff: "ক্লাউড বন্ধ — ডেটা শুধু এই ব্রাউজারে আছে", cloudStatusOn: "ক্লাউড সক্রিয় ✓ শেষ সিঙ্ক: {d}", cloudStatusNever: "ক্লাউড সক্রিয় ✓ (এখনো সিঙ্ক হয়নি)",
+    cloudLoginOk: "ক্লাউডে লগইন হয়েছে ✓", cloudLoginBad: "পাসওয়ার্ড বা API ঠিকানা ভুল — আবার চেষ্টা করুন", cloudSyncFail: "ক্লাউড সিঙ্ক হয়নি — ডেটা ব্রাউজারেই সেভ আছে",
+    cloudApiSaved: "API ঠিকানা সেভ হয়েছে",
     heroSub: "আজকের লক্ষ্য পূরণে এগিয়ে যান এক ধাপ করে", startFocusCta: "ফোকাস শুরু করুন",
     readinessLabel: "প্রস্তুতি স্কোর", readinessBreakdownTitle: "স্কোরের বিভাজন",
     todayOverview: "আজকের পড়া", tasksDoneLabel: "আজকের টাস্ক", weeklyTotalLabel: "এই সপ্তাহের মোট",
@@ -51,7 +56,7 @@ const I18N = {
     save: "সেভ করুন", cancel: "বাতিল", delete: "মুছুন", loadStarterCta: "BUET স্টার্টার সিলেবাস লোড করুন",
     manageSubjectsLabel: "বিষয়সমূহ", subjectNameEn: "নাম (English)", subjectNameBn: "নাম (বাংলা)",
     weeklyHoursField: "সাপ্তাহিক ঘণ্টা", colorField: "রঙ", addSubject: "বিষয় যোগ করুন",
-    exportReportLabel: "ডেটা এক্সপোর্ট / রিসেট", dataNote: "সব ডেটা এই ব্রাউজারেই (localStorage) সেভ থাকে। ব্যাকআপ নিতে JSON ডাউনলোড করে রাখুন।",
+    exportReportLabel: "ডেটা এক্সপোর্ট / রিসেট", dataNote: "ডেটা এই ব্রাউজারেই (localStorage) সেভ থাকে — ক্লাউড সিঙ্ক চালু করলে Cloudflare D1 ডাটাবেসেও যাবে। ব্যাকআপ নিতে JSON ডাউনলোড করে রাখুন।",
     exportJson: "JSON ব্যাকআপ", importJson: "JSON ইমপোর্ট", resetDemo: "ডেমো ডেটা রিসেট", clearAll: "সব ডেটা মুছুন",
     greetMorning: "সুপ্রভাত", greetAfternoon: "শুভ অপরাহ্ন", greetEvening: "শুভ সন্ধ্যা", greetNight: "শুভ রাত্রি",
     targetToday: "লক্ষ্যের {p}%", remainingToday: "আরো {m} বাকি", goalDoneToday: "লক্ষ্য পূরণ! 🎉",
@@ -93,7 +98,7 @@ const I18N = {
     deleteSubjectConfirm: "\"{s}\" বিষয়টি মুছলে এর সব টপিক, টাস্ক ও লগও মুছে যাবে। নিশ্চিত?",
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
-    versionFooter: "Admission Tracker Web v3 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    versionFooter: "Admission Tracker Web v4 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
@@ -105,6 +110,11 @@ const I18N = {
     routineReset: "Reset", routineResetConfirm: "Clear all ✓ marks and restart the routine?",
     routineDoneOn: "Finished: {d}", routinePendingOnly: "Pending only", routineFilterAll: "All subjects",
     routineHomeText: "{d}/{t} lessons done · {n} finished today", routineMarked: "Lesson marked done ✓",
+    cloudTitle: "☁️ Cloud Sync (Cloudflare D1)", cloudDesc: "When logged in, your data is saved to Cloudflare D1 — same data on every device. Setup guide: README-CLOUD.md.",
+    cloudApiField: "API URL (workers.dev link)", cloudPassField: "Password", cloudLogin: "Log in to cloud", cloudLogout: "Log out",
+    cloudStatusOff: "Cloud off — data is only in this browser", cloudStatusOn: "Cloud active ✓ Last sync: {d}", cloudStatusNever: "Cloud active ✓ (not synced yet)",
+    cloudLoginOk: "Logged in to cloud ✓", cloudLoginBad: "Wrong password or API URL — try again", cloudSyncFail: "Cloud sync failed — data is safe in this browser",
+    cloudApiSaved: "API URL saved",
     heroSub: "Hit today's target, one step at a time", startFocusCta: "Start Focusing",
     readinessLabel: "Readiness", readinessBreakdownTitle: "Score breakdown",
     todayOverview: "Studied today", tasksDoneLabel: "Today's tasks", weeklyTotalLabel: "This week total",
@@ -138,7 +148,7 @@ const I18N = {
     save: "Save", cancel: "Cancel", delete: "Delete", loadStarterCta: "Load BUET starter syllabus",
     manageSubjectsLabel: "Subjects", subjectNameEn: "Name (English)", subjectNameBn: "Name (বাংলা)",
     weeklyHoursField: "Weekly hours", colorField: "Color", addSubject: "Add subject",
-    exportReportLabel: "Export / reset data", dataNote: "All data stays in this browser (localStorage). Download a JSON backup to keep it safe.",
+    exportReportLabel: "Export / reset data", dataNote: "Data is saved in this browser (localStorage) — enable Cloud Sync to also save it to Cloudflare D1. Download a JSON backup to keep it safe.",
     exportJson: "JSON backup", importJson: "Import JSON", resetDemo: "Reset demo data", clearAll: "Delete all data",
     greetMorning: "Good morning", greetAfternoon: "Good afternoon", greetEvening: "Good evening", greetNight: "Good night",
     targetToday: "{p}% of target", remainingToday: "{m} to go", goalDoneToday: "Target reached! 🎉",
@@ -180,7 +190,7 @@ const I18N = {
     deleteSubjectConfirm: "Deleting \"{s}\" also deletes its topics, tasks and logs. Sure?",
     allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
     focusDoneNext: "Focus done! {n}-minute break running 🍵",
-    versionFooter: "Admission Tracker Web v3 · Data stays in this browser",
+    versionFooter: "Admission Tracker Web v4 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -227,7 +237,7 @@ function dateLong(k) {
 function dayShort(k) { return t("dayShort").split(",")[parseKey(k).getDay()]; }
 
 /* ---------------- state ---------------- */
-const LS_KEY = "admission_tracker_v1";
+const LS_KEY = "admission_tracker_v2";
 const TIMER_KEY = "admission_tracker_timer_v1";
 
 /* ---------------- admission exam schedule 2026-27 (user's chart + BUTEX) ---------------- */
@@ -261,72 +271,12 @@ function ensureExamSchedule() {
   return added;
 }
 function seedState() {
-  const tk = todayKey();
-  const subjects = [
-    { id: "sub_math", name: "Mathematics", nameBn: "উচ্চতর গণিত", colorHex: "#6366F1", targetHoursWeekly: 14 },
-    { id: "sub_physics", name: "Physics", nameBn: "পদার্থবিজ্ঞান", colorHex: "#0EA5E9", targetHoursWeekly: 14 },
-    { id: "sub_chemistry", name: "Chemistry", nameBn: "রসায়ন", colorHex: "#10B981", targetHoursWeekly: 10 },
-    { id: "sub_english", name: "English", nameBn: "ইংরেজি", colorHex: "#F59E0B", targetHoursWeekly: 4 },
-  ];
-  const topicDefs = [
-    ["sub_math", "Calculus", "Limits & Differentiation", "COMPLETED", 2],
-    ["sub_math", "Calculus", "Integration & Area Under Curve", "IN_PROGRESS", 0],
-    ["sub_math", "Conics", "Parabola, Ellipse & Hyperbola", "NOT_STARTED", 0],
-    ["sub_math", "Matrices", "Determinants & Inverse Matrix", "REVISION_REQUIRED", 1],
-    ["sub_physics", "Mechanics", "Newtonian Mechanics & Torque", "COMPLETED", 1],
-    ["sub_physics", "Thermodynamics", "First & Second Law", "IN_PROGRESS", 0],
-    ["sub_physics", "Electrostatics", "Gauss Law & Capacitors", "NOT_STARTED", 0],
-    ["sub_physics", "Optics", "Physical Optics & Interference", "NOT_STARTED", 0],
-    ["sub_chemistry", "Organic Chemistry", "Reaction Mechanisms & Aromaticity", "IN_PROGRESS", 0],
-    ["sub_chemistry", "Physical Chemistry", "Chemical Equilibrium & Kp/Kc", "NOT_STARTED", 0],
-    ["sub_chemistry", "Electrochemistry", "Nernst Equation & Cells", "NOT_STARTED", 0],
-    ["sub_english", "Grammar & Usage", "Conditionals, Tense & Prepositions", "REVISION_REQUIRED", 1],
-  ];
-  const topics = topicDefs.map((x, i) => ({ id: "top_" + i, subjectId: x[0], chapterName: x[1], title: x[2], status: x[3], revisionCount: x[4], notes: "", createdAtMillis: Date.now() - i }));
-  const tasks = [
-    { id: uid("task"), title: "ইন্টিগ্রেশন অনুশীলনী ৭.১ (২০টি অঙ্ক)", subjectId: "sub_math", topicId: "", priority: "HIGH", status: "PENDING", plannedMinutes: 90, scheduledDate: tk, deadlineDate: addDaysKey(tk, 2), createdAtMillis: Date.now() - 1000 },
-    { id: uid("task"), title: "তাপগতিবিদ্যার সূত্র রিভিশন", subjectId: "sub_physics", topicId: "top_5", priority: "MEDIUM", status: "PENDING", plannedMinutes: 60, scheduledDate: tk, deadlineDate: "", createdAtMillis: Date.now() - 900 },
-    { id: uid("task"), title: "সীমা (Limits) নোট শেষ করা", subjectId: "sub_math", topicId: "top_0", priority: "MEDIUM", status: "COMPLETED", plannedMinutes: 45, scheduledDate: tk, deadlineDate: "", createdAtMillis: Date.now() - 800 },
-    { id: uid("task"), title: "জৈব রসায়ন: নামকরণ অনুশীলন", subjectId: "sub_chemistry", topicId: "top_8", priority: "LOW", status: "COMPLETED", plannedMinutes: 40, scheduledDate: tk, deadlineDate: "", createdAtMillis: Date.now() - 700 },
-    { id: uid("task"), title: "ম্যাট্রিক্স: ডিটারমিন্যান্টের ধারণা", subjectId: "sub_math", topicId: "top_3", priority: "HIGH", status: "PENDING", plannedMinutes: 75, scheduledDate: addDaysKey(tk, 1), deadlineDate: addDaysKey(tk, 3), createdAtMillis: Date.now() - 600 },
-    { id: uid("task"), title: "কেমিস্ট্রি সাপ্তাহিক মক টেস্ট", subjectId: "sub_chemistry", topicId: "", priority: "HIGH", status: "PENDING", plannedMinutes: 100, scheduledDate: addDaysKey(tk, 3), deadlineDate: "", createdAtMillis: Date.now() - 500 },
-    { id: uid("task"), title: "ইংরেজি গ্রামার: কন্ডিশনালস", subjectId: "sub_english", topicId: "top_11", priority: "LOW", status: "MISSED", plannedMinutes: 30, scheduledDate: addDaysKey(tk, -1), deadlineDate: "", createdAtMillis: Date.now() - 400 },
-  ];
-  const sessions = [];
-  const sessPlan = [
-    [0, "sub_physics", 50], [0, "sub_math", 25],
-    [-1, "sub_math", 110], [-1, "sub_chemistry", 45],
-    [-2, "sub_physics", 90], [-2, "sub_english", 30],
-    [-3, "sub_math", 140],
-    [-4, "sub_chemistry", 80], [-4, "sub_physics", 60],
-    [-5, "sub_math", 100], [-5, "sub_english", 25],
-    [-6, "sub_physics", 120],
-  ];
-  sessPlan.forEach((x, i) => {
-    const mins = x[2];
-    sessions.push({ id: uid("ses"), subjectId: x[1], topicId: "", mode: i % 3 === 0 ? "POMODORO" : "STOPWATCH", durationSeconds: mins * 60, dateKey: addDaysKey(tk, x[0]), status: "COMPLETED", createdAtMillis: Date.now() - i * 3600000 });
-  });
-  const manual = [
-    { id: uid("man"), subjectId: "sub_physics", topicId: "", durationMinutes: 35, dateKey: tk, sourceLabel: "Self Study", note: "বইয়ের উদাহরণ সমাধান", createdAtMillis: Date.now() - 2000 },
-    { id: uid("man"), subjectId: "sub_math", topicId: "", durationMinutes: 55, dateKey: addDaysKey(tk, -1), sourceLabel: "Self Study", note: "", createdAtMillis: Date.now() - 3000 },
-    { id: uid("man"), subjectId: "sub_chemistry", topicId: "", durationMinutes: 40, dateKey: addDaysKey(tk, -3), sourceLabel: "Self Study", note: "সূত্র মুখস্থ", createdAtMillis: Date.now() - 4000 },
-  ];
-  const exams = [
-    { id: uid("exam"), name: "BUET Admission Test", category: "BUET", examDate: "2027-02-01", targetScore: 80, notes: "লক্ষ্য: প্রথম ১০০-তে থাকা", createdAtMillis: Date.now() - 5000 },
-    { id: uid("exam"), name: "HSC Test Exam", category: "OTHER", examDate: addDaysKey(tk, 24), targetScore: 85, notes: "", createdAtMillis: Date.now() - 4900 },
-  ];
-  const mocks = [
-    { id: uid("mock"), examId: "", subjectId: "sub_math", title: "Math Weekly Model Test 4", dateKey: addDaysKey(tk, -2), totalMarks: 100, obtainedMarks: 72, totalQuestions: 30, correctCount: 21, wrongCount: 6, mistakeNotes: "ইন্টিগ্রালে ক্যালকুলাস মিসটেক", createdAtMillis: Date.now() - 6000 },
-    { id: uid("mock"), examId: "", subjectId: "sub_physics", title: "Physics Mock — Mechanics", dateKey: addDaysKey(tk, -5), totalMarks: 100, obtainedMarks: 64, totalQuestions: 25, correctCount: 16, wrongCount: 7, mistakeNotes: "টর্কের সূত্র প্রয়োগে ভুল", createdAtMillis: Date.now() - 6100 },
-    { id: uid("mock"), examId: "", subjectId: "sub_chemistry", title: "Chemistry Quiz 2", dateKey: addDaysKey(tk, -8), totalMarks: 50, obtainedMarks: 38, totalQuestions: 20, correctCount: 15, wrongCount: 3, mistakeNotes: "", createdAtMillis: Date.now() - 6200 },
-  ];
-  const reviews = [
-    { id: uid("rev"), dateKey: addDaysKey(tk, -1), moodRating: 4, completedChapterNote: "লিমিটস ও ডেরিভেটিভের বেসিক শেষ", pendingSummary: "ইন্টিগ্রেশন বাকি", tomorrowTopGoal: "ইন্টিগ্রেশন অনুশীলনী ৭.১", goalMet: false, createdAtMillis: Date.now() - 7000 },
-  ];
+  // Clean start — no demo entries. The exam schedule (EXAM_SCHEDULE) is
+  // added once by ensureExamSchedule() at init.
   return {
     v: 1,
     profile: { displayName: "শিক্ষার্থী", targetExam: "BUET", dailyTargetMinutes: 360, language: "bn", themeMode: "dark" },
-    subjects, topics, tasks, sessions, manual, exams, mocks, reviews, routine: {},
+    subjects: [], topics: [], tasks: [], sessions: [], manual: [], exams: [], mocks: [], reviews: [], routine: {},
   };
 }
 function emptyState() {
@@ -336,13 +286,109 @@ function emptyState() {
     subjects: [], topics: [], tasks: [], sessions: [], manual: [], exams: [], mocks: [], reviews: [], routine: {}, examScheduleV1: 1,
   };
 }
-function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {}
+  if (!cloudApplying) scheduleCloudPush();
+}
+function normalizeState(p) {
+  if (!p || typeof p !== "object" || !p.profile) return null;
+  const arr = (x) => (Array.isArray(x) ? x : []);
+  const out = {
+    v: 1,
+    profile: { displayName: "শিক্ষার্থী", targetExam: "BUET", dailyTargetMinutes: 360, language: "bn", themeMode: "dark", ...p.profile },
+    subjects: arr(p.subjects), topics: arr(p.topics), tasks: arr(p.tasks),
+    sessions: arr(p.sessions), manual: arr(p.manual), exams: arr(p.exams),
+    mocks: arr(p.mocks), reviews: arr(p.reviews),
+    routine: (p.routine && typeof p.routine === "object") ? p.routine : {},
+  };
+  if (p.examScheduleV1) out.examScheduleV1 = 1;
+  return out;
+}
 function load() {
   try {
     const raw = localStorage.getItem(LS_KEY);
-    if (raw) { const p = JSON.parse(raw); if (p && p.v === 1 && p.profile) { if (!p.routine || typeof p.routine !== "object") p.routine = {}; return p; } }
+    if (raw) { const n = normalizeState(JSON.parse(raw)); if (n) return n; }
   } catch (e) {}
   return null;
+}
+
+/* ---------------- cloud sync (Cloudflare D1 via Worker API) ---------------- */
+const CLOUD_META_KEY = "at_cloud_meta_v2";
+let cloudApplying = false;
+let cloudPushTimer = null;
+function cloudMeta() {
+  try { const m = JSON.parse(localStorage.getItem(CLOUD_META_KEY) || "{}"); return { apiBase: m.apiBase || "", updatedAt: m.updatedAt || "" }; } catch (e) { return { apiBase: "", updatedAt: "" }; }
+}
+function saveCloudMeta(m) { try { localStorage.setItem(CLOUD_META_KEY, JSON.stringify(m)); } catch (e) {} }
+function cloudApiBase() {
+  try { const q = new URLSearchParams(location.search).get("api"); if (q) return q.replace(/\/+$/, ""); } catch (e) {}
+  const m = cloudMeta().apiBase;
+  if (m) return m.replace(/\/+$/, "");
+  return (window.AT_API_BASE || "").replace(/\/+$/, "");
+}
+function cloudToken() { try { return sessionStorage.getItem("at_token") || ""; } catch (e) { return ""; } }
+function cloudHeaders() { return { "Content-Type": "application/json", Authorization: "Bearer " + cloudToken() }; }
+async function cloudLoginReq(apiBase, password) {
+  const r = await fetch(apiBase + "/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.token) throw new Error("login failed");
+  return j.token;
+}
+async function cloudPull() {
+  const base = cloudApiBase();
+  if (!base || !cloudToken()) return { hasState: false, applied: false };
+  const r = await fetch(base + "/api/state", { headers: cloudHeaders() });
+  if (!r.ok) throw new Error("pull failed");
+  const j = await r.json();
+  const meta = cloudMeta();
+  const cloudAt = j.updatedAt || "";
+  if (j.state && cloudAt && (!meta.updatedAt || cloudAt > meta.updatedAt)) {
+    const ns = normalizeState(j.state);
+    if (ns) {
+      cloudApplying = true;
+      S = ns;
+      save();
+      cloudApplying = false;
+      meta.updatedAt = cloudAt; saveCloudMeta(meta);
+      if (ensureExamSchedule()) save();
+      M = computeMetrics();
+      renderAll();
+      return { hasState: true, applied: true };
+    }
+  }
+  if (cloudAt && cloudAt !== meta.updatedAt) { meta.updatedAt = cloudAt; saveCloudMeta(meta); }
+  renderProfile();
+  return { hasState: !!j.state, applied: false };
+}
+async function cloudPushNow() {
+  const base = cloudApiBase();
+  if (!base || !cloudToken()) return false;
+  const r = await fetch(base + "/api/state", { method: "PUT", headers: cloudHeaders(), body: JSON.stringify({ state: S }) });
+  if (!r.ok) throw new Error("push failed");
+  const j = await r.json().catch(() => ({}));
+  const meta = cloudMeta();
+  if (j.updatedAt) { meta.updatedAt = j.updatedAt; saveCloudMeta(meta); }
+  renderProfile();
+  return true;
+}
+function scheduleCloudPush() {
+  if (!cloudApiBase() || !cloudToken()) return;
+  if (cloudPushTimer) clearTimeout(cloudPushTimer);
+  cloudPushTimer = setTimeout(() => {
+    cloudPushTimer = null;
+    cloudPushNow().catch(() => { /* offline: local copy stays safe */ });
+  }, 700);
+}
+function fillCloudUI() {
+  const st = $("#cl_status"); if (!st) return;
+  const base = cloudApiBase(), tok = cloudToken(), meta = cloudMeta();
+  const apiIn = $("#cl_api"); if (apiIn && document.activeElement !== apiIn) apiIn.value = base;
+  const lg = $("#cl_login"), lo = $("#cl_logout");
+  if (lg) lg.hidden = !!tok;
+  if (lo) lo.hidden = !tok;
+  if (!base || !tok) st.textContent = t("cloudStatusOff");
+  else if (meta.updatedAt && /^\d{4}-\d{2}-\d{2}/.test(meta.updatedAt)) st.textContent = t("cloudStatusOn", { d: dateLong(meta.updatedAt.slice(0, 10)) });
+  else st.textContent = t("cloudStatusNever");
 }
 
 /* ---------------- routine (offline class / marathon live chart) ---------------- */
@@ -1051,6 +1097,7 @@ function renderAiWelcome() {
 
 /* ---------------- profile ---------------- */
 function renderProfile() {
+  fillCloudUI();
   $("#profileNameShow").textContent = S.profile.displayName || "—";
   $("#profileMeta").textContent = "🎯 " + (S.profile.targetExam || "") + " · " + fmtMin(S.profile.dailyTargetMinutes) + "/" + (isBn() ? "দিন" : "day") + " · " + t("versionFooter");
   $("#setName").value = S.profile.displayName || "";
@@ -1384,13 +1431,39 @@ function bindEvents() {
   // data actions
   $("#btnCsv").addEventListener("click", () => { download("admission-study-report.csv", buildCsv(), "text/csv"); toast(t("exportedCsv")); });
   $("#btnJson").addEventListener("click", () => { download("admission-tracker-backup.json", JSON.stringify(S, null, 2), "application/json"); toast(t("exportedJson")); });
+  $("#cl_saveApi").addEventListener("click", () => {
+    const v = $("#cl_api").value.trim().replace(/\/+$/, "");
+    const m = cloudMeta(); m.apiBase = v; saveCloudMeta(m);
+    fillCloudUI(); toast(t("cloudApiSaved"));
+  });
+  $("#cl_login").addEventListener("click", async () => {
+    const base = $("#cl_api").value.trim().replace(/\/+$/, "") || cloudApiBase();
+    const pw = $("#cl_pass").value;
+    if (!base || !pw) { toast(t("cloudLoginBad")); return; }
+    const m = cloudMeta(); m.apiBase = base; saveCloudMeta(m);
+    try {
+      const tok = await cloudLoginReq(base, pw);
+      try { sessionStorage.setItem("at_token", tok); } catch (e) {}
+      $("#cl_pass").value = "";
+      const r = await cloudPull();
+      if (!r.hasState) await cloudPushNow();
+      if (ensureExamSchedule()) save();
+      renderAll();
+      toast(t("cloudLoginOk"));
+    } catch (e) { toast(t("cloudLoginBad")); renderProfile(); }
+  });
+  $("#cl_logout").addEventListener("click", () => {
+    try { sessionStorage.removeItem("at_token"); } catch (e) {}
+    renderProfile();
+    toast(t("cloudLogout"));
+  });
   $("#importFile").addEventListener("change", (e) => {
     const f = e.target.files[0]; if (!f) return;
     f.text().then((txt) => {
       try {
         const p = JSON.parse(txt);
         if (!p || p.v !== 1 || !p.profile || !Array.isArray(p.subjects)) throw new Error("bad");
-        if (!p.routine || typeof p.routine !== "object") p.routine = {}; S = p; save(); M = computeMetrics(); applyTheme(S.profile.themeMode || "dark"); renderAll(); renderAiWelcome(); toast(t("importOk"));
+        const ns = normalizeState(p); if (!ns) throw new Error("bad"); S = ns; save(); M = computeMetrics(); applyTheme(S.profile.themeMode || "dark"); renderAll(); renderAiWelcome(); toast(t("importOk"));
       } catch (err) { toast(t("importBad")); }
       e.target.value = "";
     });
@@ -1429,5 +1502,6 @@ function bindEvents() {
   if (timer.topicId) $("#timerTopic").value = timer.topicId;
   updateTimerUI(); startTicking();
   renderAiWelcome();
+  if (cloudToken() && cloudApiBase()) { cloudPull().catch(() => {}); }
   if (timer.running) { /* restored paused by loadTimerDraft */ }
 })();

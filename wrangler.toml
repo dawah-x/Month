@@ -1,0 +1,14 @@
+name = "admission-tracker-api"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+# Password for the API login is NOT stored in this file (public repo!).
+# Set it as a secret:  npx wrangler secret put SITE_PASSWORD
+
+[[d1_databases]]
+binding = "DB"
+# After creating the database (npx wrangler d1 create admission-tracker),
+# paste the returned database_id here.
+database_name = "admission-tracker"
+database_id = "PUT_YOUR_DATABASE_ID_HERE"
+migrations_dir = "migrations"
