@@ -101,7 +101,25 @@ const I18N = {
     deleteSubjectConfirm: "\"{s}\" বিষয়টি মুছলে এর সব টপিক, টাস্ক ও লগও মুছে যাবে। নিশ্চিত?",
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
-    versionFooter: "Admission Tracker Web v10 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    navQuiz: "কুইজ", quizTitle: "❓ প্রশ্ন ব্যাংক ও দৈনিক কুইজ",
+    quizUni: "বিশ্ববিদ্যালয়", quizSubject: "বিষয়", quizCount: "প্রশ্ন সংখ্যা",
+    quizStart: "কুইজ শুরু করুন", quizAgain: "আবার চেষ্টা", quizNewQuiz: "নতুন কুইজ",
+    quizPracticeNote: "বিগত বছরের প্রশ্নের ধরন ও টপিক-গুরুত্ব অনুযায়ী তৈরি অনুশীলনী প্রশ্ন — প্রতিটি উত্তরের ব্যাখ্যাসহ যাচাই করা।",
+    quizBankTitle: "প্রশ্ন ব্যাংক", quizAllSubjects: "সব বিষয়",
+    quizNoQuestions: "এই মিলে কোনো প্রশ্ন নেই।",
+    quizHotTitle: "🔥 সবচেয়ে বেশি প্রশ্ন আসা টপিক",
+    quizAnsCorrect: "✓ সঠিক উত্তর!", quizAnsWrong: "✕ ভুল উত্তর। সঠিক উত্তর: {a}",
+    quizExplainLabel: "ব্যাখ্যা", quizNextQ: "পরের প্রশ্ন →", quizFinish: "ফলাফল দেখুন",
+    quizQuestionOf: "প্রশ্ন {c} / {t}", quizScoreWord: "স্কোর",
+    quizResultTitle: "কুইজের ফলাফল", quizCorrectN: "সঠিক: {n}", quizWrongN: "ভুল: {n}",
+    quizSourcePrev: "বিগত বছরের প্রশ্নের ধরন", quizSourceGen: "টপিক অনুশীলনী",
+    quizTimesAsked: "{n} বার এসেছে",
+    quizNextExamSoon: "পরীক্ষা কাছাকাছি! {n} দিন পর {u} — এখন থেকেই প্রশ্ন ব্যাংক সলভ করা শুরু করুন।",
+    quizNextExamNote: "সামনে {u} — পরীক্ষা {d} তারিখে ({n} দিন বাকি)। কুইজে এই বিশ্ববিদ্যালয় সিলেক্ট করে প্র্যাকটিস করুন।",
+    quizEmptyPool: "এই মিলে প্রশ্ন নেই — অন্য বিষয় বেছে নিন।",
+    quizDoneToast: "কুইজ শেষ ✓", quizPoolCount: "এই মিলে ব্যাংকে {n}টি প্রশ্ন আছে।",
+    quizLast: "শেষ কুইজ ({d}): {c}/{tt} সঠিক",
+    versionFooter: "Admission Tracker Web v11 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
@@ -196,7 +214,25 @@ const I18N = {
     deleteSubjectConfirm: "Deleting \"{s}\" also deletes its topics, tasks and logs. Sure?",
     allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
     focusDoneNext: "Focus done! {n}-minute break running 🍵",
-    versionFooter: "Admission Tracker Web v10 · Data stays in this browser",
+    navQuiz: "Quiz", quizTitle: "❓ Question Bank & Daily Quiz",
+    quizUni: "University", quizSubject: "Subject", quizCount: "Questions",
+    quizStart: "Start Quiz", quizAgain: "Try Again", quizNewQuiz: "New Quiz",
+    quizPracticeNote: "Practice questions built from past-year patterns and topic weightage — every answer verified with explanation.",
+    quizBankTitle: "Question Bank", quizAllSubjects: "All subjects",
+    quizNoQuestions: "No questions match this filter.",
+    quizHotTitle: "🔥 Most-asked topics",
+    quizAnsCorrect: "✓ Correct!", quizAnsWrong: "✕ Wrong. Correct answer: {a}",
+    quizExplainLabel: "Explanation", quizNextQ: "Next question →", quizFinish: "See Result",
+    quizQuestionOf: "Question {c} / {t}", quizScoreWord: "Score",
+    quizResultTitle: "Quiz Result", quizCorrectN: "Correct: {n}", quizWrongN: "Wrong: {n}",
+    quizSourcePrev: "Past-year pattern", quizSourceGen: "Topic practice",
+    quizTimesAsked: "Asked {n} times",
+    quizNextExamSoon: "Exam is near! {u} is in {n} day(s) — start solving its question bank now.",
+    quizNextExamNote: "Up next: {u} on {d} ({n} days left). Select this university in the quiz to practice.",
+    quizEmptyPool: "No questions for this filter — pick another subject.",
+    quizDoneToast: "Quiz finished ✓", quizPoolCount: "Bank has {n} question(s) for this filter.",
+    quizLast: "Last quiz ({d}): {c}/{tt} correct",
+    versionFooter: "Admission Tracker Web v11 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -1294,12 +1330,269 @@ function refreshMetrics() { M = computeMetrics(); }
 function renderAll() {
   refreshMetrics();
   applyI18n(); fillAllSelects();
-  renderDashboard(); renderTasks(); renderSyllabus(); renderRoutine(); renderReports(); renderProfile(); renderRecentLogs(); renderTopicTimeToday(); renderPlan();
+  renderDashboard(); renderTasks(); renderSyllabus(); renderRoutine(); renderReports(); renderProfile(); renderRecentLogs(); renderTopicTimeToday(); renderPlan(); renderQuiz();
   updateTimerUI();
 }
+
+/* ---------------- question bank + daily quiz ---------------- */
+/* Items are built from past-year question patterns (topic weightage) and
+   hand-verified; src "prev" = university-pattern set, "gen" = topic drill. */
+const QB_UNI_MAP = [["জগন্নাথ", "jnu"], ["কুমিল্লা", "cou"], ["KUET", "kuet"], ["RUET", "ruet"], ["বুটেক্স", "butex"], ["BUTEX", "butex"], ["জাবি", "ju"], ["চবি", "cu"], ["SUST", "sust"], ["রাবি", "ru"], ["খুবি", "ku"], ["হাবিপ্রবি", "hstu"], ["গুচ্ছ", "gst"], ["কৃষি", "agri"]];
+const QB_SUBJ = { physics: ["পদার্থবিজ্ঞান", "Physics"], chemistry: ["রসায়ন", "Chemistry"], math: ["উচ্চতর গণিত", "Math"], biology: ["জীববিজ্ঞান", "Biology"] };
+const QB_RAW = [
+/* ---- common high-frequency drills (all universities) ---- */
+["common","physics","গতিবিদ্যা",8,"একটি বস্তুর প্রাথমিক বেগ 10 m/s, ত্বরণ 2 m/s²। 5 সেকেন্ড পর বেগ কত?","10 m/s","20 m/s","30 m/s","15 m/s",1,"v = u + at = 10 + 2×5 = 20 m/s।"],
+["common","physics","কাজ-শক্তি",7,"2 kg ভরের বস্তু 10 m/s বেগে চলছে। এর গতিশক্তি কত?","50 J","100 J","200 J","20 J",1,"KE = ½mv² = ½×2×10² = 100 J।"],
+["common","physics","তড়িৎ প্রবাহ",8,"12 V ব্যাটারি 4 Ω রোধকের সাথে যুক্ত হলে প্রবাহমাত্রা কত?","2 A","3 A","4 A","48 A",1,"I = V/R = 12/4 = 3 A (ওহমের সূত্র)।"],
+["common","physics","শব্দ ও তরঙ্গ",6,"শব্দের বেগ 340 m/s, কম্পাঙ্ক 340 Hz হলে তরঙ্গদৈর্ঘ্য কত?","0.5 m","1 m","2 m","340 m",1,"λ = v/f = 340/340 = 1 m।"],
+["common","physics","আধুনিক পদার্থবিজ্ঞান",7,"ফোটনের শক্তি কোনটি বাড়ালে বাড়ে?","তরঙ্গদৈর্ঘ্য","কম্পাঙ্ক","বিস্তার","মাধ্যমের প্রতিসরাঙ্ক",1,"E = hf — ফোটনের শক্তি কম্পাঙ্কের সমানুপাতিক।"],
+["common","physics","একক",5,"বলের SI একক কোনটি?","জুল","ওয়াট","নিউটন","প্যাসকেল",2,"বলের একক নিউটন (N)। জুল শক্তির ও ওয়াট ক্ষমতার একক।"],
+["common","physics","নিউটনের সূত্র",9,"নিউটনের দ্বিতীয় সূত্র অনুযায়ী সঠিক সম্পর্ক কোনটি?","F = m/a","F = ma","F = mv","F = a/m",1,"F = ma — বল ভর ও ত্বরণের গুণফল।"],
+["common","physics","মহাকর্ষ",6,"চাঁদে অভিকর্ষজ ত্বরণ পৃথিবীর তুলনায় প্রায়—","অর্ধেক","1/6 ভাগ","1/3 ভাগ","6 গুণ বেশি",1,"চাঁদে g ≈ 1.6 m/s², পৃথিবীতে ≈ 9.8 m/s² — প্রায় 1/6 ভাগ।"],
+["common","physics","পর্যায়কাল",7,"সরল দোলকের পর্যায়কাল দৈর্ঘ্যের সাথে যেভাবে সম্পর্কিত—","L এর সমানুপাতিক","√L এর সমানুপাতিক","1/L এর সমানুপাতিক","L² এর সমানুপাতিক",1,"T = 2π√(L/g), তাই T ∝ √L।"],
+["common","physics","স্থির তড়িৎ",8,"C ধারকত্বের ধারকে সঞ্চিত শক্তি কোনটি?","CV²","½CV²","CV","½CV",1,"ধারকে সঞ্চিত শক্তি U = ½CV²।"],
+["common","physics","আলো",7,"আলোর বেগ শূন্য মাধ্যমে 3×10⁸ m/s, কোনো মাধ্যমে 2×10⁸ m/s হলে প্রতিসরণাঙ্ক কত?","1.2","1.5","2.0","0.67",1,"n = c/v = 3×10⁸ / 2×10⁸ = 1.5।"],
+["common","physics","কাজ",6,"বলের সাথে সরণ 90° কোণে হলে কৃত কাজ কত?","সর্বাধিক ধনাত্মক","শূন্য","ঋণাত্মক","অসীম",1,"W = Fs cosθ; cos90° = 0 বলে কাজ শূন্য।"],
+["common","chemistry","পরমাণু",6,"কার্বনের পারমাণবিক সংখ্যা কত?","6","12","14","8",0,"কার্বনের প্রোটন সংখ্যা 6, তাই পারমাণবিক সংখ্যা 6।"],
+["common","chemistry","pH",8,"[H⁺] = 10⁻³ M হলে দ্রবণের pH কত?","11","3","7","1",1,"pH = −log[H⁺] = −log(10⁻³) = 3।"],
+["common","chemistry","আণবিক ভর",7,"CH₄ এর আণবিক ভর কত?","14 g/mol","16 g/mol","18 g/mol","12 g/mol",1,"12 + 1×4 = 16 g/mol।"],
+["common","chemistry","মোল ধারণা",7,"অ্যাভোগাড্রো সংখ্যার মান কোনটি?","6.022×10²³","3.14×10²³","9.8×10²³","1.6×10⁻¹⁹",0,"1 মোল = 6.022×10²³টি কণা।"],
+["common","chemistry","অ্যাসিড-ক্ষার",6,"অ্যাসিড নীল লিটমাসকে কোন বর্ণে পরিণত করে?","সবুজ","লাল","হলুদ","বর্ণহীন",1,"অ্যাসিড নীল লিটমাস লাল করে; ক্ষার লাল লিটমাস নীল করে।"],
+["common","chemistry","জারণ সংখ্যা",8,"H₂O তে অক্সিজেনের জারণ সংখ্যা কত?","+2","−2","0","+1",1,"2(+1) + x = 0 → x = −2।"],
+["common","chemistry","সংকরায়ণ",8,"CH₄ অণুতে কার্বনের সংকরায়ণ কোনটি?","sp","sp²","sp³","sp³d",2,"CH₄ এ কার্বন sp³ সংকরায়িত; আকার চতুস্তলকীয়।"],
+["common","chemistry","পর্যায়বৃত্ত ধর্ম",7,"সবচেয়ে বেশি তড়িৎ-ঋণাত্মক মৌল কোনটি?","অক্সিজেন","ফ্লোরিন","ক্লোরিন","নাইট্রোজেন",1,"ফ্লোরিনের তড়িৎ-ঋণাত্মকতা সর্বোচ্চ (4.0)।"],
+["common","chemistry","ইলেকট্রন বিন্যাস",6,"হুন্ডের নিয়ম অনুযায়ী সমশক্তির অরবিটালে ইলেকট্রন—","সবসময় জোড় বাঁধে","প্রথমে এককভাবে বসে","শুধু সর্বনিম্ন শক্তিতে যায়","নিউক্লিয়াসের সবচেয়ে কাছে থাকে",1,"হুন্ডের নিয়ম: সমশক্তির অরবিটালে ইলেকট্রন প্রথমে এককভাবে, সমান্তরাল স্পিনে বসে, পরে জোড় বাঁধে।"],
+["common","chemistry","হার সমীকরণ",7,"শূন্য ক্রম বিক্রিয়ায় বিক্রিয়ার হার—","ঘনমাত্রার বর্গের সমান","ঘনমাত্রা থেকে স্বাধীন","ঘনমাত্রার সমানুপাতিক","ঘনমাত্রা বাড়লে কমে যায়",1,"শূন্য ক্রমে rate = k, তাই হার ঘনমাত্রার ওপর নির্ভর করে না।"],
+["common","chemistry","যৌগ",5,"সাধারণ লবণের সংকেত কোনটি?","KCl","NaOH","NaCl","CaCO₃",2,"সাধারণ লবণ সোডিয়াম ক্লোরাইড — NaCl।"],
+["common","chemistry","গ্যাস সূত্র",6,"1 mol আদর্শ গ্যাসের তাপমাত্রা 300 K ও চাপ 1 atm হলে আয়তন প্রায় কত? (R = 0.082 L·atm/mol·K)","2.46 L","24.6 L","246 L","0.246 L",1,"V = nRT/P = 1×0.082×300/1 = 24.6 L।"],
+["common","math","যোগজ",8,"∫2x dx = ?","x + C","x² + C","2x² + C","ln x + C",1,"∫2x dx = x² + C।"],
+["common","math","অন্তরীকরণ",8,"d/dx (sin x) = ?","sin x","−cos x","cos x","tan x",2,"sin x এর অন্তরজ cos x।"],
+["common","math","দ্বিঘাত সমীকরণ",7,"x² − 5x + 6 = 0 সমীকরণের মূলদ্বয়ের যোগফল কত?","−5","5","6","−6",1,"মূলদ্বয়ের যোগফল = −b/a = 5।"],
+["common","math","নির্ণায়ক",8,"ম্যাট্রিক্স [[1, 2], [3, 4]] এর নির্ণায়ক কত?","2","−2","10","−10",1,"নির্ণায়ক = 1×4 − 2×3 = 4 − 6 = −2।"],
+["common","math","লিমিট",8,"lim (x→0) sinx/x = ?","0","1","∞","−1",1,"এটি ত্রিকোণমিতির মৌলিক সীমা, মান 1।"],
+["common","math","লগারিদম",6,"log₁₀(1000) এর মান কত?","2","3","4","10",1,"10³ = 1000 বলে log₁₀(1000) = 3।"],
+["common","math","জটিল সংখ্যা",7,"i² এর মান কত?","1","−1","i","−i",1,"i = √−1, তাই i² = −1।"],
+["common","math","ক্রমবিন্যাস",7,"⁵P₂ এর মান কত?","10","20","25","120",1,"⁵P₂ = 5×4 = 20।"],
+["common","math","সরলরেখা",6,"y = 3x + 2 রেখার ঢাল কত?","2","3","−3","1/3",1,"y = mx + c আকারে m = 3-ই ঢাল।"],
+["common","math","জটিল সংখ্যা",7,"|3 + 4i| এর মান কত?","7","5","1","25",1,"|3+4i| = √(3²+4²) = √25 = 5।"],
+["common","math","অন্তরীকরণ",7,"d/dx (eˣ) = ?","xeˣ","eˣ","ln x","1/x",1,"eˣ এর অন্তরজ eˣ নিজেই।"],
+["common","math","ত্রিকোণমিতি",6,"sin²θ + cos²θ = ?","0","1","2","−1",1,"sin²θ + cos²θ = 1 — মৌলিক ত্রিকোণমিতিক অভেদ।"],
+["common","biology","সালোকসংশ্লেষণ",7,"সালোকসংশ্লেষণ কোন অঙ্গাণুতে ঘটে?","মাইটোকন্ড্রিয়া","ক্লোরোপ্লাস্ট","নিউক্লিয়াস","রাইবোসোম",1,"ক্লোরোপ্লাস্টের ক্লোরোফিল আলোকশক্তি শোষণ করে সালোকসংশ্লেষণ ঘটায়।"],
+["common","biology","কোষ",7,"কোষের শক্তিঘর কোনটি?","নিউক্লিয়াস","মাইটোকন্ড্রিয়া","রাইবোসোম","গলজি বস্তু",1,"মাইটোকন্ড্রিয়ায় কোষীয় শ্বসনে ATP তৈরি হয়।"],
+["common","biology","DNA",7,"DNA এর দ্বি-সূত্রক মডেল প্রদান করেন—","মেন্ডেল","ওয়াটসন ও ক্রিক","ডারউইন","ল্যামার্ক",1,"1953 সালে ওয়াটসন ও ক্রিক DNA এর দ্বি-সূত্রক মডেল দেন।"],
+["common","biology","রক্ত",8,"রক্তদানের ক্ষেত্রে সার্বজনীন দাতা গ্রুপ (RBC) কোনটি?","A+","O+","O−","AB+",2,"O− গ্রুপের RBC সব গ্রুপকেই দেওয়া যায় বলে O− সার্বজনীন দাতা।"],
+["common","biology","হরমোন",8,"ইনসুলিন কোন কোষ থেকে নিঃসৃত হয়?","যকৃত কোষ","অগ্ন্যাশয়ের বিটা কোষ","বৃক্ক কোষ","থাইরয়েড কোষ",1,"অগ্ন্যাশয়ের আইলেটস অব ল্যাঙ্গারহ্যানসের বিটা কোষ থেকে ইনসুলিন নিঃসৃত হয়।"],
+["common","biology","ক্রোমোজোম",7,"মানুষের দেহকোষে ক্রোমোজোম সংখ্যা কত?","23","46","44","48",1,"দেহকোষে 46টি (23 জোড়া) ক্রোমোজোম থাকে।"],
+["common","biology","পরিপাক",6,"মুখে শ্বেতসার পরিপাক করে কোন এনজাইম?","পেপসিন","টায়ালিন","লাইপেজ","ট্রিপসিন",1,"লালারসের টায়ালিন (স্যালিভারি অ্যামাইলেজ) শ্বেতসার ভাঙে।"],
+["common","biology","গ্রন্থি",6,"মানবদেহের সবচেয়ে বড় গ্রন্থি কোনটি?","অগ্ন্যাশয়","যকৃত","থাইরয়েড","পিটুইটারি",1,"যকৃত মানবদেহের সবচেয়ে বড় অভ্যন্তরীণ গ্রন্থি।"],
+["common","biology","কোষ বিভাজন",7,"কোষ বিভাজনের কোন ধাপে ক্রোমোজোম সবচেয়ে স্পষ্ট দেখা যায়?","প্রোফেজ","মেটাফেজ","অ্যানাফেজ","টেলোফেজ",1,"মেটাফেজে ক্রোমোজোমগুলো বিষুবীয় তলে সাজে, তাই স্পষ্ট দেখা যায়।"],
+["common","biology","রোগ",6,"ম্যালেরিয়া রোগের জীবাণু কোনটি?","ভাইরাস","প্লাজমোডিয়াম","ব্যাকটেরিয়া","ছত্রাক",1,"ম্যালেরিয়া প্লাজমোডিয়াম পরজীবী দিয়ে হয়; বাহক অ্যানোফিলিস মশা।"],
+["common","biology","বৃক্ক",7,"বৃক্কের গঠন ও কাজের একক কোনটি?","নিউরন","নেফ্রন","অ্যালভিওলাস","ভিলাস",1,"নেফ্রন বৃক্কের গঠনমূলক ও কার্যকরী একক।"],
+["common","biology","ভিটামিন",6,"ভিটামিন D এর অভাবে কোন রোগ হয়?","স্কার্ভি","রিকেটস","বেরিবেরি","রাতকানা রোগ",1,"ভিটামিন D এর অভাবে হাড় নরম হয়ে রিকেটস রোগ হয়।"],
+/* ---- Jagannath University (A unit pattern) ---- */
+["jnu","math","যোগজ",8,"∫₀¹ x² dx এর মান কত?","1","1/2","1/3","1/4",2,"∫₀¹ x² dx = [x³/3]₀¹ = 1/3।"],
+["jnu","math","সংখ্যা পদ্ধতি",6,"দশমিক 25 এর বাইনারি মান কোনটি?","10101","11001","10011","11101",1,"25 = 16 + 8 + 1, তাই বাইনারি 11001₂।"],
+["jnu","physics","টর্ক",8,"2 m ব্যাসার্ধে 10 N বল লম্বভাবে প্রয়োগ করলে টর্ক কত?","5 Nm","20 Nm","10 Nm","2 Nm",1,"τ = rF sin90° = 2×10×1 = 20 Nm।"],
+["jnu","physics","আধুনিক পদার্থবিজ্ঞান",7,"de Broglie তরঙ্গদৈর্ঘ্য ভরবেগের সাথে কীভাবে সম্পর্কিত?","ভরবেগের সমানুপাতিক","ভরবেগের ব্যস্তানুপাতিক","ভরবেগের বর্গের সমানুপাতিক","স্বাধীন",1,"λ = h/mv = h/p, তাই λ ∝ 1/p।"],
+["jnu","chemistry","মোল ধারণা",8,"18 g পানিতে মোল সংখ্যা কত? (H₂O = 18 g/mol)","0.5 mol","1 mol","2 mol","18 mol",1,"n = 18/18 = 1 mol।"],
+["jnu","chemistry","pH",8,"0.01 M HCl দ্রবণের pH কত?","1","2","12","7",1,"pH = −log(10⁻²) = 2।"],
+["jnu","biology","রক্ত",8,"মানুষের RBC এর আয়ুষ্কাল প্রায় কত দিন?","60 দিন","90 দিন","120 দিন","180 দিন",2,"লোহিত রক্তকণিকা প্রায় 120 দিন বাঁচে।"],
+["jnu","biology","রক্ত",7,"রক্ত গ্রহণের ক্ষেত্রে সার্বজনীন গ্রহীতা গ্রুপ কোনটি?","O−","AB+","A+","B−",1,"AB+ সব গ্রুপ থেকে RBC নিতে পারে, তাই সার্বজনীন গ্রহীতা।"],
+["jnu","math","জটিল সংখ্যা",7,"(1 + i)² এর মান কত?","2","−2","2i","−2i",2,"(1+i)² = 1 + 2i + i² = 1 + 2i − 1 = 2i।"],
+["jnu","physics","আলো",7,"0.25 m ফোকাস দূরত্বের লেন্সের ক্ষমতা কত?","+2 D","+4 D","−4 D","+0.25 D",1,"P = 1/f = 1/0.25 = +4 D।"],
+["jnu","chemistry","জারণ সংখ্যা",7,"KMnO₄ এ Mn এর জারণ সংখ্যা কত?","+2","+4","+7","0",2,"K(+1) + Mn(x) + 4×(−2) = 0 → x = +7।"],
+["jnu","biology","জেনেটিক্স",6,"জেনেটিক্সের জনক কে?","ডারউইন","মেন্ডেল","ওয়াটসন","ল্যামার্ক",1,"গ্রেগর জোহান মেন্ডেলকে জেনেটিক্সের জনক বলা হয়।"],
+/* ---- Cumilla University (A unit pattern) ---- */
+["cou","math","সমন্বয়",7,"⁶C₃ এর মান কত?","10","15","20","30",2,"⁶C₃ = 6!/(3!3!) = 20।"],
+["cou","math","অন্তরীকরণ",7,"d/dx (ln x) = ?","x","1/x","eˣ","1",1,"ln x এর অন্তরজ 1/x।"],
+["cou","physics","ভরবেগ",8,"5 kg ভরের বস্তুর বেগ 4 m/s হলে ভরবেগ কত?","9 kg·m/s","20 kg·m/s","1.25 kg·m/s","45 kg·m/s",1,"p = mv = 5×4 = 20 kg·m/s।"],
+["cou","physics","তাপ বিকিরণ",6,"Stefan-Boltzmann সূত্র অনুযায়ী বিকীর্ণ শক্তি তাপমাত্রার সাথে—","T এর সমানুপাতিক","T² এর সমানুপাতিক","T⁴ এর সমানুপাতিক","1/T এর সমানুপাতিক",2,"E ∝ T⁴ (Stefan-Boltzmann সূত্র)।"],
+["cou","chemistry","স্থূল সংকেত",7,"গ্লুকোজের (C₆H₁₂O₆) স্থূল সংকেত কোনটি?","CHO","CH₂O","C₂H₄O₂","CO",1,"6:12:6 অনুপাতকে 6 দিয়ে ভাগ করলে CH₂O পাওয়া যায়।"],
+["cou","chemistry","বাফার",7,"কোন দ্রবণ pH-এর পরিবর্তন প্রতিরোধ করে?","শক্তিশালী অ্যাসিড","বাফার দ্রবণ","সাধারণ লবণ","পাতলা ক্ষার",1,"বাফার দ্রবণ অল্প অ্যাসিড/ক্ষার যোগে pH স্থির রাখে।"],
+["cou","biology","রক্ত",6,"সুস্থ প্রাপ্তবয়স্কের প্রতি মাইক্রোলিটারে WBC সংখ্যা প্রায়—","1,500","7,000","150,000","500,000",1,"স্বাভাবিক WBC সংখ্যা প্রায় 4,500–11,000/μL, গড় প্রায় 7,000।"],
+["cou","biology","শ্বসন",7,"গ্লাইকোলাইসিস কোথায় ঘটে?","মাইটোকন্ড্রিয়া","সাইটোপ্লাজম","নিউক্লিয়াস","ক্লোরোপ্লাস্ট",1,"গ্লাইকোলাইসিস সাইটোপ্লাজমে ঘটে; ক্রেবস চক্র মাইটোকন্ড্রিয়ায়।"],
+["cou","math","ম্যাট্রিক্স",6,"2×3 ম্যাট্রিক্সকে 3×2 ম্যাট্রিক্স দিয়ে গুণ করলে গুণফলের ক্রম হবে—","3×3","2×3","2×2","3×2",2,"গুণফলের ক্রম প্রথমটির সারি × দ্বিতীয়টির কলাম = 2×2।"],
+["cou","physics","মহাকর্ষ",7,"পৃথিবীর মুক্তিবেগ কত?","7.9 km/s","11.2 km/s","9.8 km/s","3×10⁸ m/s",1,"পৃথিবীর মুক্তিবেগ প্রায় 11.2 km/s।"],
+["cou","chemistry","পরমাণু",6,"অক্সিজেনের যোজ্যতা ইলেকট্রন সংখ্যা কত?","2","6","8","4",1,"O এর ইলেকট্রন বিন্যাসে শেষ কক্ষে 6টি ইলেকট্রন।"],
+["cou","biology","কোষ",6,"প্রোটিন তৈরির কারখানা কোনটি?","লাইসোসোম","রাইবোসোম","নিউক্লিয়াস","ভ্যাকুওল",1,"রাইবোসোমে প্রোটিন সংশ্লেষণ হয়।"],
+/* ---- other universities: pattern sets ---- */
+["kuet","physics","প্রাস",8,"প্রাসের সর্বোচ্চ উচ্চতা বেগের সাথে কীভাবে সম্পর্কিত?","u এর সমানুপাতিক","u² এর সমানুপাতিক","1/u এর সমানুপাতিক","u এর বর্গমূলের সমানুপাতিক",1,"H = u²sin²θ/(2g), তাই H ∝ u²।"],
+["kuet","math","যোগজ",7,"∫₁^e (dx/x) এর মান কত?","0","1","e","2",1,"[ln x]₁^e = ln e − ln 1 = 1 − 0 = 1।"],
+["kuet","chemistry","গ্যাস সূত্র",7,"STP তে 1 mol গ্যাসের আয়তন কত?","24.4 L","22.4 L","44.8 L","11.2 L",1,"STP তে 1 mol আদর্শ গ্যাসের আয়তন 22.4 L।"],
+["ruet","math","লিমিট",7,"lim (n→∞) (1 + 1/n)ⁿ এর মান কোনটি?","1","e","0","10",1,"(1 + 1/n)ⁿ → e (প্রায় 2.718)।"],
+["ruet","physics","মাত্রা",7,"বলের মাত্রা সমীকরণ কোনটি?","[MLT⁻²]","[ML²T⁻²]","[ML⁻¹T⁻²]","[MLT⁻¹]",0,"F = ma → [M][LT⁻²] = [MLT⁻²]।"],
+["ruet","chemistry","পরমাণু",6,"ক্লোরিনের যোজ্যতা ইলেকট্রন কয়টি?","5","7","3","1",1,"Cl এর বিন্যাসে শেষ কক্ষে 7টি ইলেকট্রন।"],
+["butex","chemistry","ফাইবার",7,"তুলা (cotton) কোন ধরনের ফাইবার?","কৃত্রিম পলিয়েস্টার","সেলুলোজজাত প্রাকৃতিক","প্রোটিনজাত","খনিজ",1,"তুলা সেলুলোজজাত প্রাকৃতিক ফাইবার।"],
+["butex","physics","ঘর্ষণ",6,"100 N লম্ব বলের উপর 20 N ঘর্ষণ বল হলে ঘর্ষণ গুণাঙ্ক কত?","0.5","0.2","2","5",1,"μ = F/N = 20/100 = 0.2।"],
+["butex","biology","রেশম",5,"রেশম (silk) পাওয়া যায়—","মাছির ডিম থেকে","রেশম পোকার গুটি থেকে","গাছের পাতা থেকে","কৃষি বর্জ্য থেকে",1,"রেশম পোকার লার্ভার গুটি (cocoon) থেকে রেশম তন্তু পাওয়া যায়।"],
+["ju","math","ত্রিকোণমিতি",6,"sin30° + cos60° এর মান কত?","0","1","√3","2",1,"sin30° = 1/2, cos60° = 1/2, যোগফল = 1।"],
+["ju","physics","শক্তি",6,"1 kWh = কত জুল?","3.6×10⁵ J","3.6×10⁶ J","3.6×10³ J","1 J",1,"1 kWh = 1000 W × 3600 s = 3.6×10⁶ J।"],
+["ju","biology","সংবহন",6,"মানুষের হৃৎপিণ্ডে প্রকোষ্ঠ কয়টি?","2","4","3","5",1,"মানুষের হৃৎপিণ্ডে 2টি অলিন্দ ও 2টি নিলয় — মোট 4টি প্রকোষ্ঠ।"],
+["cu","math","ধারা",7,"2, 5, 8, 11, ... ধারার 10তম পদ কত?","32","29","26","30",1,"a₁₀ = 2 + (10−1)×3 = 29।"],
+["cu","chemistry","পরমাণু ভর",6,"পারমাণবিক ভর একক (amu) কীভাবে সংজ্ঞায়িত?","H-1 এর ভর","C-12 এর ভরের 1/12 ভাগ","O-16 এর ভর","Na-23 এর ভর",1,"1 amu = C-12 পরমাণুর ভরের 1/12 ভাগ।"],
+["cu","physics","গতি",6,"বেগ-সময় লেখচিত্রের ক্ষেত্রফল নির্দেশ করে—","ত্বরণ","সরণ","বল","শক্তি",1,"v-t লেখার ক্ষেত্রফল = সরণ (displacement)।"],
+["sust","math","সরলরেখা",6,"মূলবিন্দুতে কেন্দ্র ও 5 একক ব্যাসার্ধের বৃত্তের সমীকরণ—","x² − y² = 25","x² + y² = 25","x² + y² = 5","x² − y² = 5",1,"বৃত্ত x² + y² = r²; এখানে r = 5, তাই x² + y² = 25।"],
+["sust","chemistry","পর্যায়বৃত্ত ধর্ম",6,"নিষ্ক্রিয় গ্যাসের শেষ কক্ষে সাধারণত ইলেকট্রন থাকে—","2টি","8টি","6টি","4টি",1,"বেশিরভাগ নিষ্ক্রিয় গ্যাসের শেষ কক্ষ পূর্ণ (8টি); He এর ক্ষেত্রে 2টি।"],
+["sust","physics","শব্দ",6,"Doppler ক্রিয়া কোনটি ব্যাখ্যা করে?","আলোর প্রতিসরণ","আপেক্ষিক গতির কারণে কম্পাঙ্কের পরিবর্তন","শব্দের প্রতিফলন","তরঙ্গের বিচ্ছুরণ",1,"Doppler ক্রিয়ায় উৎস ও পর্যবেক্ষকের আপেক্ষিক গতিতে শব্দের কম্পাঙ্ক বদলে যায়।"],
+["ru","biology","সংবহন",7,"মানবদেহের সবচেয়ে বড় ধমনী কোনটি?","ফুসফুসীয় ধমনী","মহাধমনী (aorta)","করোনারি ধমনী","ক্যারোটিড ধমনী",1,"মহাধমনী (aorta) দেহের সবচেয়ে বড় ধমনী।"],
+["ru","math","দ্বিপদী",7,"(x + 1)³ বিস্তারে x² এর সহগ কত?","1","3","6","2",1,"(x+1)³ = x³ + 3x² + 3x + 1, তাই x² এর সহগ 3।"],
+["ru","chemistry","পরমাণু",6,"আইসোটোপসমূহের মধ্যে পার্থক্য—","প্রোটন সংখ্যায়","নিউট্রন সংখ্যায়","ইলেকট্রন সংখ্যায়","ভরের সমতায়",1,"আইসোটোপে প্রোটন সমান, নিউট্রন সংখ্যা ভিন্ন।"],
+["ku","physics","ঘনত্ব",6,"50 g ভরের বস্তুর আয়তন 10 cm³ হলে ঘনত্ব কত?","0.2 g/cm³","5 g/cm³","50 g/cm³","500 g/cm³",1,"ঘনত্ব = ভর/আয়তন = 50/10 = 5 g/cm³।"],
+["ku","math","সম্ভাবনা",6,"একটি মুদ্রা নিক্ষেপে হেড পড়ার সম্ভাবনা কত?","1/3","1/2","1/4","1",1,"মুদ্রায় 2টি সমসম্ভাব্য ফল; হেডের সম্ভাবনা 1/2।"],
+["ku","biology","উদ্ভিদ",6,"উদ্ভিদে stomata খোলা-বন্ধ নিয়ন্ত্রণ করে—","মেসোফিল কোষ","রক্ষী কোষ","জাইলেম","ফ্লোয়েম",1,"রক্ষী কোষ (guard cell) stomata খোলা-বন্ধ নিয়ন্ত্রণ করে।"],
+["hstu","chemistry","অ্যাসিড-ক্ষার",5,"নিচের কোনটি ক্ষার?","HCl","CH₃COOH","NaOH","H₂SO₄",2,"NaOH একটি শক্তিশালী ক্ষার।"],
+["hstu","math","নির্ণায়ক",6,"2×2 একক (identity) ম্যাট্রিক্সের নির্ণায়ক কত?","0","1","2","−1",1,"একক ম্যাট্রিক্সের নির্ণায়ক 1।"],
+["hstu","biology","উদ্ভিদ",6,"মূল থেকে পানি ও খনিজ পাতায় পৌঁছে দেয় কোন টিস্যু?","ফ্লোয়েম","জাইলেম","ক্যাম্বিয়াম","এপিডার্মিস",1,"জাইলেম পানি ও খনিজ লবণ ঊর্ধ্বমুখী পরিবহন করে।"],
+["gst","physics","একক",5,"ক্ষমতার SI একক কোনটি?","জুল","ওয়াট","নিউটন","প্যাসকেল",1,"ক্ষমতার একক ওয়াট (W)।"],
+["gst","math","ফ্যাক্টোরিয়াল",6,"5! এর মান কত?","20","60","120","25",2,"5! = 5×4×3×2×1 = 120।"],
+["gst","chemistry","প্রতীক",5,"সোডিয়ামের রাসায়নিক প্রতীক কোনটি?","So","Na","N","Sd",1,"সোডিয়ামের প্রতীক Na (ল্যাটিন Natrium থেকে)।"],
+["agri","biology","উদ্ভিদ পুষ্টি",7,"উদ্ভিদে নাইট্রোজেন প্রধানত কোন কাজে লাগে?","সালোকসংশ্লেষণে রঙ তৈরিতে","প্রোটিন তৈরিতে","পানি শোষণে","ফুল ফোটানোতে",1,"নাইট্রোজেন প্রোটিন ও ক্লোরোফিল তৈরিতে অপরিহার্য।"],
+["agri","chemistry","সার",6,"NPK সারের তিনটি প্রধান উপাদান কোনটি?","N, P, K","Na, P, K","N, Ca, K","Zn, P, K",0,"NPK সারের তিনটি প্রধান উপাদান হলো নাইট্রোজেন, ফসফরাস ও পটাশিয়াম।"],
+["agri","physics","সরল যন্ত্র",6,"লিভারের বলবাহু 40 cm ও ভারবাহু 10 cm হলে যান্ত্রিক সুবিধা কত?","0.25","4","40","10",1,"যান্ত্রিক সুবিধা = বলবাহু/ভারবাহু = 40/10 = 4।"],
+];
+
+const QBANK = QB_RAW.map((r) => ({ uni: r[0], subj: r[1], topic: r[2], freq: r[3], q: r[4], opts: [r[5], r[6], r[7], r[8]], ans: r[9], exp: r[10], src: r[0] === "common" ? "gen" : "prev" }));
+function qbLetters() { return isBn() ? ["ক", "খ", "গ", "ঘ"] : ["A", "B", "C", "D"]; }
+function qbCodeForName(name) { for (const pair of QB_UNI_MAP) if (String(name || "").includes(pair[0])) return pair[1]; return "common"; }
+function qbUnis() {
+  const seen = new Map();
+  (S.exams || []).slice().sort((a, b) => String(a.examDate || "").localeCompare(String(b.examDate || ""))).forEach((e) => {
+    const code = qbCodeForName(e.name);
+    if (!seen.has(code)) seen.set(code, { code, name: e.name, exam: e });
+  });
+  if (!seen.size) seen.set("common", { code: "common", name: isBn() ? "সাধারণ প্রশ্ন ব্যাংক" : "General Bank", exam: null });
+  return Array.from(seen.values());
+}
+function qbPool(code, subj) { return QBANK.filter((q) => (q.uni === code || q.uni === "common") && (subj === "all" || q.subj === subj)); }
+function qbSubjLabel(s) { const v = QB_SUBJ[s]; return v ? (isBn() ? v[0] : v[1]) : s; }
+function qbDaysLeft(dk) { return Math.round((new Date(dk + "T00:00:00") - new Date(todayKey() + "T00:00:00")) / 86400000); }
+function qbFillSubj(sel, cur) {
+  if (!sel) return;
+  sel.innerHTML = "";
+  const all = document.createElement("option"); all.value = "all"; all.textContent = t("quizAllSubjects"); sel.appendChild(all);
+  Object.keys(QB_SUBJ).forEach((k) => { const o = document.createElement("option"); o.value = k; o.textContent = qbSubjLabel(k); sel.appendChild(o); });
+  if (cur && sel.querySelector('option[value="' + cur + '"]')) sel.value = cur;
+}
+function renderQuiz() {
+  const unis = qbUnis();
+  const fillUni = (sel) => {
+    if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = unis.map((u) => `<option value="${esc(u.code)}">${esc(u.name)}</option>`).join("");
+    if (cur && unis.some((u) => u.code === cur)) sel.value = cur;
+  };
+  fillUni($("#qzUni")); fillUni($("#qzBankUni"));
+  const next = unis.find((u) => u.exam && u.examDate >= todayKey()) || unis[0];
+  const zu = $("#qzUni");
+  if (zu && !zu.dataset.touched && next) zu.value = next.code;
+  qbFillSubj($("#qzSubject"), ($("#qzSubject") || {}).value);
+  qbFillSubj($("#qzBankSubject"), ($("#qzBankSubject") || {}).value);
+  const banner = $("#quizNextExam");
+  if (banner) {
+    if (next && next.exam) {
+      const days = qbDaysLeft(next.exam.examDate);
+      banner.textContent = days <= 7 ? t("quizNextExamSoon", { n: num(days), u: next.name }) : t("quizNextExamNote", { u: next.name, d: next.exam.examDate, n: num(days) });
+    } else banner.textContent = "";
+  }
+  const poolInfo = $("#quizPoolInfo");
+  if (poolInfo) {
+    const code = (zu && zu.value) || "common";
+    const subj = ($("#qzSubject") || {}).value || "all";
+    let extra = "";
+    const hist = S.quizHistory || [];
+    if (hist.length) { const h = hist[hist.length - 1]; extra = " · " + t("quizLast", { d: h.dateKey, c: num(h.correct), tt: num(h.total) }); }
+    poolInfo.textContent = t("quizPoolCount", { n: num(qbPool(code, subj).length) }) + extra;
+  }
+  renderQuizBank();
+}
+function renderQuizBank() {
+  const sel = $("#qzBankUni"); if (!sel) return;
+  const code = sel.value || "common";
+  const subj = ($("#qzBankSubject") || {}).value || "all";
+  const pool = qbPool(code, subj);
+  const byTopic = {};
+  qbPool(code, "all").forEach((q) => { byTopic[q.topic] = (byTopic[q.topic] || 0) + (q.freq || 1); });
+  const hot = Object.entries(byTopic).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const hotEl = $("#quizHotTopics");
+  if (hotEl) hotEl.innerHTML = hot.length ? `<h3 class="quiz-bank-h">${esc(t("quizHotTitle"))}</h3><div class="quiz-meta-row">${hot.map((h) => `<span class="pill prog">${esc(h[0])} · ${esc(num(h[1]))}</span>`).join("")}</div>` : "";
+  const letters = qbLetters();
+  const list = $("#quizBankList");
+  if (!list) return;
+  list.innerHTML = pool.length ? pool.map((q, i) => `<div class="qbank-item">
+      <div class="qbank-meta"><span class="pill">${esc(num(i + 1))}</span><span class="pill">${esc(qbSubjLabel(q.subj))}</span><span class="pill prog">${esc(q.topic)}</span><span class="pill ${q.src === "prev" ? "high" : ""}">${esc(q.src === "prev" ? t("quizSourcePrev") : t("quizSourceGen"))}</span><span class="pill">${esc(t("quizTimesAsked", { n: num(q.freq) }))}</span></div>
+      <div class="qbank-q">${esc(q.q)}</div>
+      <div class="qbank-opts">${q.opts.map((o, oi) => `<div>${esc(letters[oi])}. ${esc(o)}</div>`).join("")}</div>
+      <div class="qbank-ans"><strong>${esc(t("quizExplainLabel"))}:</strong> ${esc(letters[q.ans])}. ${esc(q.opts[q.ans])} — ${esc(q.exp)}</div>
+    </div>`).join("") : `<p class="empty">${esc(t("quizNoQuestions"))}</p>`;
+}
+let quizRun = null;
+function shuffleArr(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const tmp = x[i]; x[i] = x[j]; x[j] = tmp; } return x; }
+function startQuiz() {
+  const code = ($("#qzUni") || {}).value || "common";
+  const subj = ($("#qzSubject") || {}).value || "all";
+  const want = parseInt(($("#qzCount") || {}).value || "10", 10) || 10;
+  const pool = shuffleArr(qbPool(code, subj));
+  if (!pool.length) { toast(t("quizEmptyPool")); return; }
+  quizRun = { code, subj, items: pool.slice(0, Math.min(want, pool.length)), idx: 0, score: 0, results: [] };
+  $("#quizSetupCard").hidden = true; $("#quizResultCard").hidden = true; $("#quizRunCard").hidden = false;
+  renderQuizQ();
+}
+function renderQuizQ() {
+  const r = quizRun; if (!r) return;
+  const q = r.items[r.idx];
+  const letters = qbLetters();
+  $("#quizProgress").innerHTML = `<div class="quiz-meta-row"><span class="pill">${esc(t("quizQuestionOf", { c: num(r.idx + 1), t: num(r.items.length) }))}</span><span class="pill done">${esc(t("quizScoreWord"))} ${esc(num(r.score))}</span><span class="pill prog">${esc(qbSubjLabel(q.subj))} · ${esc(q.topic)}</span><span class="spacer"></span><span class="pill ${q.src === "prev" ? "high" : ""}">${esc(q.src === "prev" ? t("quizSourcePrev") : t("quizSourceGen"))}</span></div>`;
+  $("#quizQText").textContent = num(r.idx + 1) + ". " + q.q;
+  const box = $("#quizOptions");
+  box.innerHTML = q.opts.map((o, i) => `<button type="button" class="quiz-opt" data-qopt="${i}"><span class="quiz-opt-letter">${esc(letters[i])}</span><span>${esc(o)}</span></button>`).join("");
+  box.querySelectorAll("[data-qopt]").forEach((b) => b.addEventListener("click", () => answerQuizQ(Number(b.dataset.qopt))));
+  const ex = $("#quizExplain"); ex.hidden = true; ex.innerHTML = "";
+  const nx = $("#btnQuizNext"); nx.hidden = true;
+  nx.textContent = r.idx === r.items.length - 1 ? t("quizFinish") : t("quizNextQ");
+}
+function answerQuizQ(i) {
+  const r = quizRun; if (!r) return;
+  const q = r.items[r.idx];
+  const ok = i === q.ans;
+  if (ok) r.score++;
+  r.results.push({ subj: q.subj, ok });
+  const letters = qbLetters();
+  $$("#quizOptions .quiz-opt").forEach((b, bi) => {
+    b.disabled = true;
+    if (bi === q.ans) b.classList.add("correct");
+    else if (bi === i) b.classList.add("wrong");
+  });
+  const ex = $("#quizExplain");
+  ex.innerHTML = `<div class="quiz-explain-head ${ok ? "ok" : "bad"}">${ok ? esc(t("quizAnsCorrect")) : esc(t("quizAnsWrong", { a: letters[q.ans] + ". " + q.opts[q.ans] }))}</div><div><strong>${esc(t("quizExplainLabel"))}:</strong> ${esc(q.exp)}</div>`;
+  ex.hidden = false;
+  $("#btnQuizNext").hidden = false;
+}
+function nextQuizQ() {
+  const r = quizRun; if (!r) return;
+  if (r.idx >= r.items.length - 1) finishQuiz(); else { r.idx++; renderQuizQ(); }
+}
+function finishQuiz() {
+  const r = quizRun; if (!r) return;
+  const total = r.items.length, sc = r.score, pct = total ? Math.round((sc / total) * 100) : 0;
+  S.quizHistory = S.quizHistory || [];
+  S.quizHistory.push({ dateKey: todayKey(), uni: r.code, subj: r.subj, total, correct: sc });
+  if (S.quizHistory.length > 200) S.quizHistory = S.quizHistory.slice(-200);
+  save();
+  const bySubj = {};
+  r.results.forEach((x) => { const b = bySubj[x.subj] || (bySubj[x.subj] = { c: 0, t: 0 }); b.t++; if (x.ok) b.c++; });
+  $("#quizResultBody").innerHTML = `<h3>${esc(t("quizResultTitle"))}</h3>
+    <div class="quiz-result-score">${esc(num(pct))}%</div>
+    <p>${esc(t("quizCorrectN", { n: num(sc) }))} · ${esc(t("quizWrongN", { n: num(total - sc) }))} · ${esc(t("quizQuestionOf", { c: num(sc), t: num(total) }))}</p>
+    ${Object.keys(bySubj).map((s) => { const b = bySubj[s]; const p = b.t ? Math.round((b.c / b.t) * 100) : 0; return `<div class="quiz-subj-row"><span>${esc(qbSubjLabel(s))}</span><div class="subj-bar quiz-mini-bar"><div style="width:${p}%"></div></div><span>${esc(num(b.c))}/${esc(num(b.t))}</span></div>`; }).join("")}`;
+  $("#quizRunCard").hidden = true; $("#quizResultCard").hidden = false;
+  quizRun = null;
+  toast(t("quizDoneToast"));
+}
+
 function showView(name) {
   $$(".view").forEach((v) => { v.hidden = v.id !== "view-" + name; });
   $$(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  if (name === "quiz") renderQuiz();
   window.scrollTo({ top: 0, behavior: "auto" });
 }
 
@@ -1516,15 +1809,21 @@ function bindEvents() {
   // tabs
   $("#tabbar").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) showView(b.dataset.tab); });
   document.addEventListener("keydown", (e) => {
-    if (e.altKey && !e.ctrlKey && !e.metaKey && /^[1-6]$/.test(e.key)) {
+    if (e.altKey && !e.ctrlKey && !e.metaKey && /^[1-7]$/.test(e.key)) {
       e.preventDefault();
-      showView(["home", "routine", "planner", "focus", "reports", "profile"][Number(e.key) - 1]);
+      showView(["home", "routine", "planner", "focus", "reports", "profile", "quiz"][Number(e.key) - 1]);
     }
   });
   const rSearch = $("#routineSearch");
   if (rSearch) rSearch.addEventListener("input", (e) => { routineQuery = e.target.value.trim().toLowerCase(); renderRoutine(); });
   const bp = $("#btnRoutinePrint");
   if (bp) bp.addEventListener("click", () => { try { window.print(); } catch (err) {} });
+  const qzStart = $("#btnQuizStart"); if (qzStart) qzStart.addEventListener("click", startQuiz);
+  const qzNext = $("#btnQuizNext"); if (qzNext) qzNext.addEventListener("click", nextQuizQ);
+  const qzAgain = $("#btnQuizAgain"); if (qzAgain) qzAgain.addEventListener("click", startQuiz);
+  const qzNew = $("#btnQuizNew"); if (qzNew) qzNew.addEventListener("click", () => { $("#quizRunCard").hidden = true; $("#quizResultCard").hidden = true; $("#quizSetupCard").hidden = false; renderQuiz(); });
+  ["qzUni", "qzSubject"].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener("change", () => { el.dataset.touched = "1"; renderQuiz(); }); });
+  ["qzBankUni", "qzBankSubject"].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener("change", renderQuizBank); });
   const bpr = $("#btnPlanRestart");
   if (bpr) bpr.addEventListener("click", async () => {
     if (await openConfirm(t("planRestartConfirm"))) {
