@@ -101,8 +101,8 @@ const I18N = {
     deleteSubjectConfirm: "\"{s}\" বিষয়টি মুছলে এর সব টপিক, টাস্ক ও লগও মুছে যাবে। নিশ্চিত?",
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
-    netOffline: "অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে", tipTitle: "💡 আজকের টিপস", planTodayLeft: "আজ বাকি {n}টি", prayerTitle: "আজকের নামাজ", prayerFajr: "ফজর", prayerZuhr: "যোহর", prayerAsr: "আসর", prayerMaghrib: "মাগরিব", prayerIsha: "ইশা", prayerMosque: "মসজিদে", prayerHome: "বাসায়", prayerMissed: "পড়িনি", prayerToday: "আজ", prayerRemaining: "বাকি {n}টি", prayerStreakNow: "🔥 বর্তমান স্ট্রিক: {n} দিন", prayerStreakBest: "সর্বোচ্চ স্ট্রিক: {n} দিন", prayerStatsTitle: "🕌 নামাজের হিসাব", prayerTotalPrayed: "মোট পড়েছি", prayerMosqueShare: "মসজিদে পড়ার হার", prayerWeekTitle: "শেষ ৭ দিন", namazMonthTitle: "🕌 নামাজের মাসিক হিসাব", namazThisMonth: "এই মাস", namazFullDays: "সব ওয়াক্ত পড়া দিন", namazViewMonth: "পুরো মাসের হিসাব দেখুন →", namazTapDay: "যেকোনো দিনে ট্যাপ করে ওই দিনের নামাজ ঠিক করুন",  prayerNoData: "এখনো কোনো নামাজের হিসাব নেই — হোম থেকে আজকের নামাজ মার্ক করুন।",  planFinishedShort: "প্ল্যান সম্পন্ন ✓", todayPlanTitle: "আজকের পড়া", tomorrowPlanTitle: "পরবর্তী দিনের পড়া", planStartsOn: "প্ল্যান শুরু হবে: {d}", planLocked: "🔒 আগের দিন শেষ হলে এই দিনের পড়া রিভিল হবে", planNextDay: "পরবর্তী দিন", planPastHint: "👆 আগের দিনের কার্ডে ট্যাপ করলে ওই দিনের পড়া দেখা যাবে", gateSub: "ঢুকতে পাসওয়ার্ড দিন — আগের মাস ওয়েবসাইটের একই পাসওয়ার্ড", gatePh: "পাসওয়ার্ড লিখুন", gateEnter: "ঢুকুন", gateEmpty: "পাসওয়ার্ড লিখুন", gateWrong: "ভুল পাসওয়ার্ড", gateNetFail: "সার্ভারের সাথে যোগাযোগ ব্যর্থ", gateWait: "⏳ {n} সেকেন্ড অপেক্ষা করুন", gateTooMany: "অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে",
-    versionFooter: "Admission Tracker Web v19 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    netOffline: "অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে", tipTitle: "💡 আজকের টিপস", planTodayLeft: "আজ বাকি {n}টি", prayerTitle: "আজকের নামাজ", prayerFajr: "ফজর", prayerZuhr: "যোহর", prayerAsr: "আসর", prayerMaghrib: "মাগরিব", prayerIsha: "ইশা", prayerMosque: "মসজিদে", prayerHome: "বাসায়", prayerMissed: "পড়িনি", prayerToday: "আজ", prayerJumuah: "জুম্মা", prayerRemaining: "বাকি {n}টি", prayerStreakNow: "🔥 বর্তমান স্ট্রিক: {n} দিন", prayerStreakBest: "সর্বোচ্চ স্ট্রিক: {n} দিন", prayerStatsTitle: "🕌 নামাজের হিসাব", prayerTotalPrayed: "মোট পড়েছি", prayerMosqueShare: "মসজিদে পড়ার হার", prayerWeekTitle: "শেষ ৭ দিন", namazMonthTitle: "🕌 নামাজের মাসিক হিসাব", namazThisMonth: "এই মাস", namazFullDays: "সব ওয়াক্ত পড়া দিন", namazViewMonth: "পুরো মাসের হিসাব দেখুন →", namazTapDay: "যেকোনো দিনে ট্যাপ করে ওই দিনের নামাজ ঠিক করুন",  prayerNoData: "এখনো কোনো নামাজের হিসাব নেই — হোম থেকে আজকের নামাজ মার্ক করুন।",  planFinishedShort: "প্ল্যান সম্পন্ন ✓", todayPlanTitle: "আজকের পড়া", tomorrowPlanTitle: "পরবর্তী দিনের পড়া", planStartsOn: "প্ল্যান শুরু হবে: {d}", planLocked: "🔒 আগের দিন শেষ হলে এই দিনের পড়া রিভিল হবে", planNextDay: "পরবর্তী দিন", planPastHint: "👆 আগের দিনের কার্ডে ট্যাপ করলে ওই দিনের পড়া দেখা যাবে", gateSub: "ঢুকতে পাসওয়ার্ড দিন — আগের মাস ওয়েবসাইটের একই পাসওয়ার্ড", gatePh: "পাসওয়ার্ড লিখুন", gateEnter: "ঢুকুন", gateEmpty: "পাসওয়ার্ড লিখুন", gateWrong: "ভুল পাসওয়ার্ড", gateNetFail: "সার্ভারের সাথে যোগাযোগ ব্যর্থ", gateWait: "⏳ {n} সেকেন্ড অপেক্ষা করুন", gateTooMany: "অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে",
+    versionFooter: "Admission Tracker Web v20 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
@@ -197,8 +197,8 @@ const I18N = {
     deleteSubjectConfirm: "Deleting \"{s}\" also deletes its topics, tasks and logs. Sure?",
     allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
     focusDoneNext: "Focus done! {n}-minute break running 🍵",
-    netOffline: "Offline — data is saved in your browser", tipTitle: "💡 Daily Tip", planTodayLeft: "{n} left today", prayerTitle: "Today's Prayers", prayerFajr: "Fajr", prayerZuhr: "Zuhr", prayerAsr: "Asr", prayerMaghrib: "Maghrib", prayerIsha: "Isha", prayerMosque: "Mosque", prayerHome: "Home", prayerMissed: "Missed", prayerToday: "Today", prayerRemaining: "{n} left", prayerStreakNow: "🔥 Current streak: {n} days", prayerStreakBest: "Best streak: {n} days", prayerStatsTitle: "🕌 Prayer Record", prayerTotalPrayed: "Total prayed", prayerMosqueShare: "Prayed in mosque", prayerWeekTitle: "Last 7 days", namazMonthTitle: "🕌 Monthly Prayer Record", namazThisMonth: "This month", namazFullDays: "Full days (all 5 prayed)", namazViewMonth: "View full month →", namazTapDay: "Tap any day to edit that day's prayers",  prayerNoData: "No prayer record yet — mark today's prayers from Home.",  planFinishedShort: "Plan complete ✓", todayPlanTitle: "Today's Study", tomorrowPlanTitle: "Next Day's Study", planStartsOn: "Plan starts on {d}", planLocked: "🔒 This day reveals when the previous day is finished", planNextDay: "Next day", planPastHint: "👆 Tap a past day card to view it", gateSub: "Enter your password — same as the old মাস website", gatePh: "Enter password", gateEnter: "Enter", gateEmpty: "Enter password", gateWrong: "Wrong password", gateNetFail: "Could not reach the server", gateWait: "⏳ Wait {n} seconds", gateTooMany: "Too many wrong attempts",
-    versionFooter: "Admission Tracker Web v19 · Data stays in this browser",
+    netOffline: "Offline — data is saved in your browser", tipTitle: "💡 Daily Tip", planTodayLeft: "{n} left today", prayerTitle: "Today's Prayers", prayerFajr: "Fajr", prayerZuhr: "Zuhr", prayerAsr: "Asr", prayerMaghrib: "Maghrib", prayerIsha: "Isha", prayerMosque: "Mosque", prayerHome: "Home", prayerMissed: "Missed", prayerToday: "Today", prayerJumuah: "Jumu'ah", prayerRemaining: "{n} left", prayerStreakNow: "🔥 Current streak: {n} days", prayerStreakBest: "Best streak: {n} days", prayerStatsTitle: "🕌 Prayer Record", prayerTotalPrayed: "Total prayed", prayerMosqueShare: "Prayed in mosque", prayerWeekTitle: "Last 7 days", namazMonthTitle: "🕌 Monthly Prayer Record", namazThisMonth: "This month", namazFullDays: "Full days (all 5 prayed)", namazViewMonth: "View full month →", namazTapDay: "Tap any day to edit that day's prayers",  prayerNoData: "No prayer record yet — mark today's prayers from Home.",  planFinishedShort: "Plan complete ✓", todayPlanTitle: "Today's Study", tomorrowPlanTitle: "Next Day's Study", planStartsOn: "Plan starts on {d}", planLocked: "🔒 This day reveals when the previous day is finished", planNextDay: "Next day", planPastHint: "👆 Tap a past day card to view it", gateSub: "Enter your password — same as the old মাস website", gatePh: "Enter password", gateEnter: "Enter", gateEmpty: "Enter password", gateWrong: "Wrong password", gateNetFail: "Could not reach the server", gateWait: "⏳ Wait {n} seconds", gateTooMany: "Too many wrong attempts",
+    versionFooter: "Admission Tracker Web v20 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -355,11 +355,12 @@ function cloudMeta() {
   try { const m = JSON.parse(localStorage.getItem(CLOUD_META_KEY) || "{}"); return { apiBase: m.apiBase || "", updatedAt: m.updatedAt || "", localUpdatedAt: m.localUpdatedAt || "" }; } catch (e) { return { apiBase: "", updatedAt: "", localUpdatedAt: "" }; }
 }
 function saveCloudMeta(m) { try { localStorage.setItem(CLOUD_META_KEY, JSON.stringify(m)); } catch (e) {} }
+const CLOUD_DEFAULT_API = "https://month.ead123628.workers.dev";
 function cloudApiBase() {
   try { const q = new URLSearchParams(location.search).get("api"); if (q) return q.replace(/\/+$/, ""); } catch (e) {}
   const m = cloudMeta().apiBase;
   if (m) return m.replace(/\/+$/, "");
-  return (window.AT_API_BASE || "").replace(/\/+$/, "");
+  return (window.AT_API_BASE || CLOUD_DEFAULT_API).replace(/\/+$/, "");
 }
 function cloudToken() { try { return sessionStorage.getItem("at_token") || ""; } catch (e) { return ""; } }
 function cloudHeaders() { return { "Content-Type": "application/json", Authorization: "Bearer " + cloudToken() }; }
@@ -419,7 +420,7 @@ function scheduleCloudPush() {
   }, 700);
 }
 function maybePromptCloudLogin() {
-  if (!cloudApiBase() || cloudToken()) return;
+  if (!cloudApiBase() || cloudToken() || !$("#gateOverlay").hidden) return;
   openSheet(t("cloudLoginTitle"), `<p class="muted small" style="margin-bottom:12px">${esc(t("cloudLoginSheetDesc"))}</p>
     <form id="cloudLoginForm" class="form-grid col">
       <label class="field grow"><span>${esc(t("cloudPassField"))}</span><input type="password" id="cl_sheetPass" autocomplete="current-password" /></label>
@@ -1420,6 +1421,7 @@ function prayerDateLabel(k) {
   return S.profile.language === "en" ? (EN_MONTHS[p[1] - 1] + " " + num(p[2])) : (num(p[2]) + " " + BN_MONTHS[p[1] - 1]);
 }
 function prayerKeyName(s) { return "prayer" + s.charAt(0).toUpperCase() + s.slice(1); }
+function prayerNameFor(dateKey, p) { if (p === "zuhr" && new Date(dateKey + "T00:00:00").getDay() === 5) return t("prayerJumuah"); return t(prayerKeyName(p)); }
 function renderPrayers() {
   if (!S.prayers || typeof S.prayers !== "object") S.prayers = {};
   const tk = todayKey();
@@ -1430,7 +1432,7 @@ function renderPrayers() {
   $("#prayerNextBtn").disabled = prayerDate >= tk;
   $("#prayerRows").innerHTML = PRAYERS.map((p) => {
     const v = day[p] || "";
-    return '<div class="prayer-row"><span class="prayer-name">' + esc(t(prayerKeyName(p))) + '</span><span class="seg prayer-seg">' + ["mosque", "home", "missed"].map((sv) => '<button type="button" data-prayer="' + p + '" data-val="' + sv + '" class="' + (v === sv ? "on " + sv : "") + '">' + PRAYER_ICON[sv] + " " + esc(t(prayerKeyName(sv))) + "</button>").join("") + "</span></div>";
+    return '<div class="prayer-row"><span class="prayer-name">' + esc(prayerNameFor(prayerDate, p)) + '</span><span class="seg prayer-seg">' + ["mosque", "home", "missed"].map((sv) => '<button type="button" data-prayer="' + p + '" data-val="' + sv + '" class="' + (v === sv ? "on " + sv : "") + '">' + PRAYER_ICON[sv] + " " + esc(t(prayerKeyName(sv))) + "</button>").join("") + "</span></div>";
   }).join("");
   const c = { mosque: 0, home: 0, missed: 0, left: 0 };
   PRAYERS.forEach((p) => { const v = day[p]; if (v === "mosque") c.mosque++; else if (v === "home") c.home++; else if (v === "missed") c.missed++; else c.left++; });
@@ -1512,7 +1514,7 @@ function renderNamazDayEditor() {
   $("#namazSelLabel").textContent = prayerDateLabel(namazSelDate);
   box.innerHTML = PRAYERS.map((pp) => {
     const v = day[pp] || "";
-    return '<div class="prayer-row"><span class="prayer-name">' + esc(t(prayerKeyName(pp))) + '</span><span class="seg prayer-seg">' + ["mosque", "home", "missed"].map((sv) => '<button type="button" data-prayer="' + pp + '" data-val="' + sv + '" class="' + (v === sv ? "on " + sv : "") + '">' + PRAYER_ICON[sv] + " " + esc(t(prayerKeyName(sv))) + "</button>").join("") + "</span></div>";
+    return '<div class="prayer-row"><span class="prayer-name">' + esc(prayerNameFor(namazSelDate, pp)) + '</span><span class="seg prayer-seg">' + ["mosque", "home", "missed"].map((sv) => '<button type="button" data-prayer="' + pp + '" data-val="' + sv + '" class="' + (v === sv ? "on " + sv : "") + '">' + PRAYER_ICON[sv] + " " + esc(t(prayerKeyName(sv))) + "</button>").join("") + "</span></div>";
   }).join("");
 }
 
@@ -1823,7 +1825,7 @@ updateNetBadge();
    SITE_PASSWORD secret. Token lives only in sessionStorage ("month_token"),
    so every new browser session asks for the password again — exactly like
    the old site. 3 wrong tries -> 30s cooldown (same storage keys as before). */
-const GATE_DEFAULT_API = "https://month.ead123628.workers.dev";
+const GATE_DEFAULT_API = CLOUD_DEFAULT_API;
 const GATE_TOKEN_KEY = "month_token";
 const GATE_FAIL_KEY = "month_pw_fails";
 const GATE_LOCK_KEY = "month_pw_lock_until";
@@ -1875,6 +1877,7 @@ async function gateSubmit(e) {
     if (r.ok && j.token) {
       try { localStorage.removeItem(GATE_FAIL_KEY); localStorage.removeItem(GATE_LOCK_KEY); } catch (err) {}
       unlockGate(j.token);
+      if (cloudToken()) cloudPull().catch(() => {});
       return;
     }
     if (msg) msg.textContent = r.status === 401 ? t("gateWrong") : t("gateNetFail");
