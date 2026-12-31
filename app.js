@@ -13,7 +13,7 @@ const I18N = {
     navHome: "হোম", navPlanner: "প্ল্যানার", navFocus: "ফোকাস", navReports: "রিপোর্ট", navNamaz: "নামাজ", navProfile: "প্রোফাইল", navRoutine: "রুটিন", navPlanner2: "প্ল্যানার দেখুন",
     routineTitle: "📅 আমার রুটিন", routineTitle2: "📅 আমার রুটিন ট্র্যাকার", routineViewAll: "রুটিন দেখুন →",
     routineHint: "প্রতিটা লেসন শেষ হলে গোল ✓ বাটনে ট্যাপ করুন — কোন তারিখে শেষ করলেন সেটাও সেভ থাকবে। কোডগুলো আপনার অফলাইন ক্লাস রুটিনের সিরিয়াল অনুযায়ী (P = পদার্থ, C = রসায়ন, M = গণিত, Bio = জীববিজ্ঞান)।",
-    routineOverall: "মোট অগ্রগতি", routineLessonsDone: "{d}/{t} টি লেসন শেষ", routineTodayDone: "আজ শেষ করেছেন {n}টি লেসন",
+    routineLessonsDone: "{d}/{t} টি লেসন শেষ", routineTodayDone: "আজ শেষ করেছেন {n}টি লেসন",
     routineNext: "পরবর্তী লেসন", routineAllDone: "সব ৮০টি লেসন শেষ! 🎉 এখন রিভিশন ও মক টেস্টে মন দিন।",
     routineReset: "রিসেট", routineResetConfirm: "রুটিনের সব ✓ মুছে আবার শুরু থেকে করতে চান?",
     routineDoneOn: "শেষ করেছেন: {d}", routinePendingOnly: "শুধু বাকিগুলো", routineFilterAll: "সব বিষয়",
@@ -25,7 +25,7 @@ const I18N = {
     cloudApiSaved: "API ঠিকানা সেভ হয়েছে",
     routineAddTask: "আজকের টাস্ক বানান", routineSearchPh: "রুটিনে খুঁজুন… (যেমন: ভেক্টর, P-05)", routineLast7: "শেষ ৭ দিনে রুটিন লেসন সম্পন্ন",
     printRoutine: "প্রিন্ট", cloudLoginTitle: "☁️ ক্লাউডে লগইন করুন",
-    cloudLoginSheetDesc: "আপনার পাসওয়ার্ড দিন — ডেটা Cloudflare `monthly` ডাটাবেসে সিঙ্ক হবে। চাইলে পরে করি বাটনেও চলা যাবে।", cloudSkip: "পরে করি", planTitle: "🎯 ২০ দিনের সিলেবাস প্ল্যান", planDay: "দিন {n}", planDayOf: "প্ল্যানের দিন {n}", planToday: "আজ", planDoneBadge: "✓ সম্পন্ন", planStartToday: "আজ থেকে শুরু করুন", planRestarted: "প্ল্যান আজ থেকে শুরু হয়েছে ✓", planRestartConfirm: "প্ল্যানটি আজ থেকে নতুন করে শুরু করতে চান? আগের ✓ গুলো থেকে যাবে।", planRemaining: "{n}টি লেসন বাকি", planAvg: "গড়ে প্রতিদিন {n}টি করে শেষ", planNeed: "শেষ করতে প্রতিদিন {n}টি করে লাগবে", planFinished: "🎉 ২০ দিনের প্ল্যান সম্পন্ন! সব লেসন শেষ", logStartField: "শুরু (ঐচ্ছিক)", logEndField: "শেষ (ঐচ্ছিক)", manualTopicField: "টপিক", topicTimeTitle: "আজকের টপিক অনুযায়ী সময়", topicTimeEmpty: "আজ এখনো কোনো টপিক লগ হয়নি — টাইমার বা ম্যানুয়াল লগে টপিক সিলেক্ট করুন", clockTitle: "ফ্লিপ ক্লক", clockHint: "F11 চাপলে ফুল-স্ক্রিন · Esc চাপলে বন্ধ · স্ক্রিন স্লিপ হবে না", clockStatsTasks: "আজ বাকি টাস্ক: {n}টি", clockStatsRoutine: "আজকের রুটিন সম্পন্ন: {n}টি",
+    cloudLoginSheetDesc: "আপনার পাসওয়ার্ড দিন — ডেটা Cloudflare `monthly` ডাটাবেসে সিঙ্ক হবে। চাইলে পরে করি বাটনেও চলা যাবে।", cloudSkip: "পরে করি", planTitle: "🎯 ২০ দিনের সিলেবাস প্ল্যান", planDay: "দিন {n}", planToday: "আজ", planDoneBadge: "✓ সম্পন্ন", planStartToday: "আজ থেকে শুরু করুন", planRestarted: "প্ল্যান আজ থেকে শুরু হয়েছে ✓", planRestartConfirm: "প্ল্যানটি আজ থেকে নতুন করে শুরু করতে চান? আগের ✓ গুলো থেকে যাবে।", planRemaining: "{n}টি লেসন বাকি", planAvg: "গড়ে প্রতিদিন {n}টি করে শেষ", planNeed: "শেষ করতে প্রতিদিন {n}টি করে লাগবে", planFinished: "🎉 ২০ দিনের প্ল্যান সম্পন্ন! সব লেসন শেষ", logStartField: "শুরু (ঐচ্ছিক)", logEndField: "শেষ (ঐচ্ছিক)", manualTopicField: "টপিক", topicTimeTitle: "আজকের টপিক অনুযায়ী সময়", topicTimeEmpty: "আজ এখনো কোনো টপিক লগ হয়নি — টাইমার বা ম্যানুয়াল লগে টপিক সিলেক্ট করুন", clockTitle: "ফ্লিপ ক্লক", clockHint: "F11 চাপলে ফুল-স্ক্রিন · Esc চাপলে বন্ধ · স্ক্রিন স্লিপ হবে না", clockStatsTasks: "আজ বাকি টাস্ক: {n}টি", clockStatsRoutine: "আজকের রুটিন সম্পন্ন: {n}টি",
     heroSub: "আজকের লক্ষ্য পূরণে এগিয়ে যান এক ধাপ করে", startFocusCta: "ফোকাস শুরু করুন",
     readinessLabel: "প্রস্তুতি স্কোর", readinessBreakdownTitle: "স্কোরের বিভাজন",
     todayOverview: "আজকের পড়া", tasksDoneLabel: "আজকের টাস্ক", weeklyTotalLabel: "এই সপ্তাহের মোট",
@@ -75,7 +75,7 @@ const I18N = {
     noReviewsYet: "এখনো কোনো রিভিউ নেই।", noExamsYet: "কোনো পরীক্ষা যোগ হয়নি।",
     phaseFocus: "ফোকাস", phaseBreak: "বিরতি", pausedLabel: "থামানো আছে", readyLabel: "প্রস্তুত",
     cyclesDone: "সম্পন্ন সাইকেল: {n}", timerTooShort: "কমপক্ষে ৩০ সেকেন্ড পড়ুন, তারপর সেভ করুন।",
-    savedSession: "সেশন সেভ হয়েছে ✓", savedManual: "ম্যানুয়াল লগ যোগ হয়েছে ✓", manualBadRange: "শুরু-শেষ সময় বা মিনিট ঠিক করুন", savedTask: "টাস্ক যোগ হয়েছে ✓",
+    savedSession: "সেশন সেভ হয়েছে ✓", savedManual: "ম্যানুয়াল লগ যোগ হয়েছে ✓", storageFull: "ব্রাউজারে জায়গা শেষ! Profile থেকে JSON ব্যাকআপ নিন", manualBadRange: "শুরু-শেষ সময় বা মিনিট ঠিক করুন", savedTask: "টাস্ক যোগ হয়েছে ✓",
     savedTopic: "টপিক যোগ হয়েছে ✓", savedExam: "পরীক্ষা যোগ হয়েছে ✓", savedMock: "মক টেস্ট যোগ হয়েছে ✓",
     savedSubject: "বিষয় যোগ হয়েছে ✓", savedReview: "রিভিউ সেভ হয়েছে ✓", savedSettings: "সেটিংস সেভ হয়েছে ✓",
     deleted: "মুছে ফেলা হয়েছে", starterLoaded: "স্টার্টার সিলেবাস লোড হয়েছে 📚", dataReset: "ডেমো ডেটা রিসেট হয়েছে",
@@ -97,19 +97,19 @@ const I18N = {
     rbSyllabus: "সিলেবাস অগ্রগতি", rbTarget: "লক্ষ্য পূরণ (৭ দিন)", rbConsistency: "ধারাবাহিকতা", rbMock: "মক accuracy",
     topicsDoneOf: "{d}/{t} টপিক শেষ", todayMinSub: "আজ {m}", weekTargetSub: "সাপ্তাহিক লক্ষ্য {h}ঘণ্টা",
     revisionsLeft: "{n}টি রিভিশন বাকি", goalMetBadge: "লক্ষ্য পূরণ ✓", moodWord: "মুড",
-    pendingTasksWord: "বাকি টাস্ক", missedTasksWord: "মিস হওয়া টাস্ক", plannedWord: "পরিকল্পিত",
+    missedTasksWord: "মিস হওয়া টাস্ক",
     deleteSubjectConfirm: "\"{s}\" বিষয়টি মুছলে এর সব টপিক, টাস্ক ও লগও মুছে যাবে। নিশ্চিত?",
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
     netOffline: "অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে", tipTitle: "💡 আজকের টিপস", planTodayLeft: "আজ বাকি {n}টি", prayerTitle: "আজকের নামাজ", prayerFajr: "ফজর", prayerZuhr: "যোহর", prayerAsr: "আসর", prayerMaghrib: "মাগরিব", prayerIsha: "ইশা", prayerMosque: "মসজিদে", prayerHome: "বাসায়", prayerMissed: "পড়িনি", prayerToday: "আজ", prayerJumuah: "জুম্মা", palettePh: "খুঁজুন — সেকশন, লেসন, টাস্ক, পরীক্ষা…", paletteEmpty: "কিছু পাওয়া যায়নি", installApp: "অ্যাপ ইনস্টল করুন", themeAuto: "অটো", weekGoalTitle: "সাপ্তাহিক লক্ষ্য", weekGoalOf: "{a} / {b} মিনিট", heatTitle: "গত ১২ সপ্তাহের পড়াশোনা", heatLess: "কম", heatMore: "বেশি", prayerAllMosque: "সব মসজিদে", prayerAllHome: "সব বাসায়",  prayerRemaining: "বাকি {n}টি", prayerStreakNow: "🔥 বর্তমান স্ট্রিক: {n} দিন", prayerStreakBest: "সর্বোচ্চ স্ট্রিক: {n} দিন", prayerStatsTitle: "🕌 নামাজের হিসাব", prayerTotalPrayed: "মোট পড়েছি", prayerMosqueShare: "মসজিদে পড়ার হার", prayerWeekTitle: "শেষ ৭ দিন", namazMonthTitle: "🕌 নামাজের মাসিক হিসাব", namazThisMonth: "এই মাস", namazFullDays: "সব ওয়াক্ত পড়া দিন", namazViewMonth: "পুরো মাসের হিসাব দেখুন →", namazTapDay: "যেকোনো দিনে ট্যাপ করে ওই দিনের নামাজ ঠিক করুন",  prayerNoData: "এখনো কোনো নামাজের হিসাব নেই — হোম থেকে আজকের নামাজ মার্ক করুন।",  planFinishedShort: "প্ল্যান সম্পন্ন ✓", todayPlanTitle: "আজকের পড়া", tomorrowPlanTitle: "পরবর্তী দিনের পড়া", planStartsOn: "প্ল্যান শুরু হবে: {d}", planLocked: "🔒 আগের দিন শেষ হলে এই দিনের পড়া রিভিল হবে", planNextDay: "পরবর্তী দিন", planPastHint: "👆 আগের দিনের কার্ডে ট্যাপ করলে ওই দিনের পড়া দেখা যাবে", gateSub: "ঢুকতে পাসওয়ার্ড দিন — আগের মাস ওয়েবসাইটের একই পাসওয়ার্ড", gatePh: "পাসওয়ার্ড লিখুন", gateEnter: "ঢুকুন", gateEmpty: "পাসওয়ার্ড লিখুন", gateWrong: "ভুল পাসওয়ার্ড", gateNetFail: "সার্ভারের সাথে যোগাযোগ ব্যর্থ", gateWait: "⏳ {n} সেকেন্ড অপেক্ষা করুন", gateTooMany: "অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে",
-    versionFooter: "Admission Tracker Web v23 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    versionFooter: "Admission Tracker Web v24 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
     navHome: "Home", navPlanner: "Planner", navFocus: "Focus", navReports: "Reports", navNamaz: "Namaz", navProfile: "Profile", navRoutine: "Routine", navPlanner2: "Open Planner",
     routineTitle: "📅 My Routine", routineTitle2: "📅 My Routine Tracker", routineViewAll: "Open routine →",
     routineHint: "Tap the round ✓ button when you finish a lesson — the completion date is saved too. Codes follow your offline class routine serial (P = Physics, C = Chemistry, M = Math, Bio = Biology).",
-    routineOverall: "Overall progress", routineLessonsDone: "{d}/{t} lessons done", routineTodayDone: "Finished {n} lesson(s) today",
+    routineLessonsDone: "{d}/{t} lessons done", routineTodayDone: "Finished {n} lesson(s) today",
     routineNext: "Next lesson", routineAllDone: "All 80 lessons done! 🎉 Time for revision and mock tests.",
     routineReset: "Reset", routineResetConfirm: "Clear all ✓ marks and restart the routine?",
     routineDoneOn: "Finished: {d}", routinePendingOnly: "Pending only", routineFilterAll: "All subjects",
@@ -121,7 +121,7 @@ const I18N = {
     cloudApiSaved: "API URL saved",
     routineAddTask: "Add today's task", routineSearchPh: "Search routine… (e.g. vector, P-05)", routineLast7: "Routine lessons done (last 7 days)",
     printRoutine: "Print", cloudLoginTitle: "☁️ Log in to cloud",
-    cloudLoginSheetDesc: "Enter your password — your data will sync to the Cloudflare `monthly` database. You can also continue offline and log in later.", cloudSkip: "Later", planTitle: "🎯 20-Day Syllabus Plan", planDay: "Day {n}", planDayOf: "Plan day {n}", planToday: "Today", planDoneBadge: "✓ Done", planStartToday: "Restart from today", planRestarted: "Plan restarted from today ✓", planRestartConfirm: "Restart the plan from today? Your ✓ marks stay.", planRemaining: "{n} lessons left", planAvg: "Avg {n}/day done", planNeed: "Need {n}/day to finish on time", planFinished: "🎉 20-day plan complete!", logStartField: "Start (optional)", logEndField: "End (optional)", manualTopicField: "Topic", topicTimeTitle: "Time by topic today", topicTimeEmpty: "No topic logged today yet — pick a topic in the timer/manual log", clockTitle: "Flip Clock", clockHint: "Press F11 for fullscreen · Esc to close · screen stays awake", clockStatsTasks: "Tasks left today: {n}", clockStatsRoutine: "Routine lessons done today: {n}",
+    cloudLoginSheetDesc: "Enter your password — your data will sync to the Cloudflare `monthly` database. You can also continue offline and log in later.", cloudSkip: "Later", planTitle: "🎯 20-Day Syllabus Plan", planDay: "Day {n}", planToday: "Today", planDoneBadge: "✓ Done", planStartToday: "Restart from today", planRestarted: "Plan restarted from today ✓", planRestartConfirm: "Restart the plan from today? Your ✓ marks stay.", planRemaining: "{n} lessons left", planAvg: "Avg {n}/day done", planNeed: "Need {n}/day to finish on time", planFinished: "🎉 20-day plan complete!", logStartField: "Start (optional)", logEndField: "End (optional)", manualTopicField: "Topic", topicTimeTitle: "Time by topic today", topicTimeEmpty: "No topic logged today yet — pick a topic in the timer/manual log", clockTitle: "Flip Clock", clockHint: "Press F11 for fullscreen · Esc to close · screen stays awake", clockStatsTasks: "Tasks left today: {n}", clockStatsRoutine: "Routine lessons done today: {n}",
     heroSub: "Hit today's target, one step at a time", startFocusCta: "Start Focusing",
     readinessLabel: "Readiness", readinessBreakdownTitle: "Score breakdown",
     todayOverview: "Studied today", tasksDoneLabel: "Today's tasks", weeklyTotalLabel: "This week total",
@@ -171,7 +171,7 @@ const I18N = {
     noReviewsYet: "No reviews yet.", noExamsYet: "No exams added.",
     phaseFocus: "Focus", phaseBreak: "Break", pausedLabel: "Paused", readyLabel: "Ready",
     cyclesDone: "Cycles done: {n}", timerTooShort: "Study at least 30 seconds before saving.",
-    savedSession: "Session saved ✓", savedManual: "Manual log added ✓", manualBadRange: "Check the start/end time or minutes", savedTask: "Task added ✓",
+    savedSession: "Session saved ✓", savedManual: "Manual log added ✓", storageFull: "Browser storage is full — export a JSON backup from Profile", manualBadRange: "Check the start/end time or minutes", savedTask: "Task added ✓",
     savedTopic: "Topic added ✓", savedExam: "Exam added ✓", savedMock: "Mock test added ✓",
     savedSubject: "Subject added ✓", savedReview: "Review saved ✓", savedSettings: "Settings saved ✓",
     deleted: "Deleted", starterLoaded: "Starter syllabus loaded 📚", dataReset: "Demo data reset",
@@ -193,12 +193,12 @@ const I18N = {
     rbSyllabus: "Syllabus progress", rbTarget: "Target hit (7d)", rbConsistency: "Consistency", rbMock: "Mock accuracy",
     topicsDoneOf: "{d}/{t} topics done", todayMinSub: "Today {m}", weekTargetSub: "Weekly target {h}h",
     revisionsLeft: "{n} revisions pending", goalMetBadge: "Goal met ✓", moodWord: "Mood",
-    pendingTasksWord: "pending tasks", missedTasksWord: "missed tasks", plannedWord: "planned",
+    missedTasksWord: "missed tasks",
     deleteSubjectConfirm: "Deleting \"{s}\" also deletes its topics, tasks and logs. Sure?",
     allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
     focusDoneNext: "Focus done! {n}-minute break running 🍵",
     netOffline: "Offline — data is saved in your browser", tipTitle: "💡 Daily Tip", planTodayLeft: "{n} left today", prayerTitle: "Today's Prayers", prayerFajr: "Fajr", prayerZuhr: "Zuhr", prayerAsr: "Asr", prayerMaghrib: "Maghrib", prayerIsha: "Isha", prayerMosque: "Mosque", prayerHome: "Home", prayerMissed: "Missed", prayerToday: "Today", prayerJumuah: "Jumu'ah", palettePh: "Search sections, lessons, tasks, exams…", paletteEmpty: "No results found", installApp: "Install app", themeAuto: "Auto", weekGoalTitle: "Weekly goal", weekGoalOf: "{a} / {b} minutes", heatTitle: "Last 12 weeks of study", heatLess: "Less", heatMore: "More", prayerAllMosque: "All at mosque", prayerAllHome: "All at home",  prayerRemaining: "{n} left", prayerStreakNow: "🔥 Current streak: {n} days", prayerStreakBest: "Best streak: {n} days", prayerStatsTitle: "🕌 Prayer Record", prayerTotalPrayed: "Total prayed", prayerMosqueShare: "Prayed in mosque", prayerWeekTitle: "Last 7 days", namazMonthTitle: "🕌 Monthly Prayer Record", namazThisMonth: "This month", namazFullDays: "Full days (all 5 prayed)", namazViewMonth: "View full month →", namazTapDay: "Tap any day to edit that day's prayers",  prayerNoData: "No prayer record yet — mark today's prayers from Home.",  planFinishedShort: "Plan complete ✓", todayPlanTitle: "Today's Study", tomorrowPlanTitle: "Next Day's Study", planStartsOn: "Plan starts on {d}", planLocked: "🔒 This day reveals when the previous day is finished", planNextDay: "Next day", planPastHint: "👆 Tap a past day card to view it", gateSub: "Enter your password — same as the old মাস website", gatePh: "Enter password", gateEnter: "Enter", gateEmpty: "Enter password", gateWrong: "Wrong password", gateNetFail: "Could not reach the server", gateWait: "⏳ Wait {n} seconds", gateTooMany: "Too many wrong attempts",
-    versionFooter: "Admission Tracker Web v23 · Data stays in this browser",
+    versionFooter: "Admission Tracker Web v24 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -233,7 +233,7 @@ function keyOf(d) {
   const p = (n) => String(n).padStart(2, "0");
   return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
 }
-function parseKey(k) { const a = k.split("-").map(Number); return new Date(a[0], (a[1] || 1) - 1, a[2] || 1); }
+function parseKey(k) { const a = String(k || "").split("-").map(Number); return new Date(a[0], (a[1] || 1) - 1, a[2] || 1); }
 function todayKey() { return keyOf(new Date()); }
 function addDaysKey(k, n) { const d = parseKey(k); d.setDate(d.getDate() + n); return keyOf(d); }
 function daysBetween(a, b) { return Math.round((parseKey(b) - parseKey(a)) / 86400000); }
@@ -315,24 +315,46 @@ function emptyState() {
     subjects: [], topics: [], tasks: [], sessions: [], manual: [], exams: [], mocks: [], reviews: [], routine: {}, prayers: {}, examScheduleV1: 1, examScheduleV2: 1, examScheduleV3: 1,
   };
 }
+let storageWarned = false;
 function save() {
-  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {}
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); storageWarned = false; }
+  catch (e) { if (!storageWarned) { storageWarned = true; try { toast(t("storageFull")); } catch (_) {} } }
   if (!cloudApplying) {
     const m = cloudMeta(); m.localUpdatedAt = new Date().toISOString(); saveCloudMeta(m);
     scheduleCloudPush();
   }
 }
+let __healed = false;
 function normalizeState(p) {
-  if (!p || typeof p !== "object" || !p.profile) return null;
-  const arr = (x) => (Array.isArray(x) ? x : []);
+  if (!p || typeof p !== "object" || Array.isArray(p)) return null;
+  const prof0 = { displayName: "শিক্ষার্থী", targetExam: "BUET", dailyTargetMinutes: 360, language: "bn", themeMode: "dark" };
+  const profOk = p.profile && typeof p.profile === "object" && !Array.isArray(p.profile);
+  if (!profOk) __healed = true;
+  const ss = (v) => (typeof v === "string" ? v : v == null ? "" : String(v));
+  const objs = (x) => {
+    const a = Array.isArray(x) ? x : [];
+    const f = a.filter((v) => v && typeof v === "object" && !Array.isArray(v));
+    if (f.length !== a.length) __healed = true;
+    return f;
+  };
+  const withStr = (x, keys) => objs(x).map((o) => {
+    const c = { ...o };
+    keys.forEach((k) => { const v = ss(o[k]); if (v !== o[k]) __healed = true; c[k] = v; });
+    return c;
+  });
   const out = {
     v: 1,
-    profile: { displayName: "শিক্ষার্থী", targetExam: "BUET", dailyTargetMinutes: 360, language: "bn", themeMode: "dark", ...p.profile },
-    subjects: arr(p.subjects), topics: arr(p.topics), tasks: arr(p.tasks),
-    sessions: arr(p.sessions), manual: arr(p.manual), exams: arr(p.exams),
-    mocks: arr(p.mocks), reviews: arr(p.reviews),
-    routine: (p.routine && typeof p.routine === "object") ? p.routine : {},
-    prayers: (p.prayers && typeof p.prayers === "object") ? p.prayers : {},
+    profile: { ...prof0, ...(profOk ? p.profile : {}) },
+    subjects: withStr(p.subjects, ["id"]),
+    topics: withStr(p.topics, ["id", "subjectId", "chapterName"]),
+    tasks: withStr(p.tasks, ["id", "subjectId", "topicId", "scheduledDate", "deadlineDate"]),
+    sessions: withStr(p.sessions, ["id", "subjectId", "topicId", "dateKey", "mode", "status"]),
+    manual: withStr(p.manual, ["id", "subjectId", "topicId", "dateKey"]),
+    exams: withStr(p.exams, ["id", "examDate", "category"]),
+    mocks: withStr(p.mocks, ["id", "examId", "subjectId", "dateKey"]),
+    reviews: withStr(p.reviews, ["id", "dateKey"]),
+    routine: (p.routine && typeof p.routine === "object" && !Array.isArray(p.routine)) ? p.routine : {},
+    prayers: (p.prayers && typeof p.prayers === "object" && !Array.isArray(p.prayers)) ? p.prayers : {},
   };
   if (p.examScheduleV1) out.examScheduleV1 = 1;
   if (p.examScheduleV2) out.examScheduleV2 = 1;
@@ -351,6 +373,7 @@ function load() {
 const CLOUD_META_KEY = "at_cloud_meta_v2";
 let cloudApplying = false;
 let cloudPushTimer = null;
+let cloudFailShown = false;
 function cloudMeta() {
   try { const m = JSON.parse(localStorage.getItem(CLOUD_META_KEY) || "{}"); return { apiBase: m.apiBase || "", updatedAt: m.updatedAt || "", localUpdatedAt: m.localUpdatedAt || "", promptOff: !!m.promptOff }; } catch (e) { return { apiBase: "", updatedAt: "", localUpdatedAt: "", promptOff: false }; }
 }
@@ -408,6 +431,7 @@ async function cloudPushNow() {
   const j = await r.json().catch(() => ({}));
   const meta = cloudMeta();
   if (j.updatedAt) { meta.updatedAt = j.updatedAt; meta.localUpdatedAt = j.updatedAt; saveCloudMeta(meta); }
+  cloudFailShown = false;
   renderProfile();
   return true;
 }
@@ -416,7 +440,7 @@ function scheduleCloudPush() {
   if (cloudPushTimer) clearTimeout(cloudPushTimer);
   cloudPushTimer = setTimeout(() => {
     cloudPushTimer = null;
-    cloudPushNow().catch(() => { /* offline: local copy stays safe */ });
+    cloudPushNow().catch(() => { if (!cloudFailShown) { cloudFailShown = true; try { toast(t("cloudSyncFail")); } catch (_) {} } });
   }, 700);
 }
 function maybePromptCloudLogin() {
@@ -609,23 +633,31 @@ function toast(msg) {
   const el = $("#toast"); el.textContent = msg; el.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
 }
+function settleConfirm(v) { const r = confirmResolver; confirmResolver = null; if (r) r(v); }
 function openSheet(title, html) {
+  settleConfirm(false);
   $("#sheetTitle").textContent = title;
   $("#sheetBody").innerHTML = html;
   $("#sheetBackdrop").hidden = false;
+  setTimeout(() => {
+    let f = null;
+    try { f = $("#sheetBody").querySelector("input:not([type=hidden]),select,textarea") || $("#sheetClose"); if (f) f.focus({ preventScroll: true }); }
+    catch (e) { try { f = $("#sheetBody").querySelector("input:not([type=hidden]),select,textarea") || $("#sheetClose"); if (f) f.focus(); } catch (e2) {} }
+  }, 30);
 }
-function closeSheet() { $("#sheetBackdrop").hidden = true; $("#sheetBody").innerHTML = ""; }
+function closeSheet() { settleConfirm(false); $("#sheetBackdrop").hidden = true; $("#sheetBody").innerHTML = ""; }
 let confirmResolver = null;
 function openConfirm(msg) {
   return new Promise((res) => {
-    confirmResolver = res;
     openSheet(t("confirmTitle"), `<p style="margin:4px 0 16px">${esc(msg)}</p>
       <div class="btn-row" style="justify-content:flex-end">
         <button class="btn" type="button" id="cfNo">${esc(t("cancel"))}</button>
         <button class="btn primary" type="button" id="cfYes">${esc(t("delete"))}</button>
       </div>`);
-    $("#cfYes").addEventListener("click", () => { closeSheet(); const r = confirmResolver; confirmResolver = null; r && r(true); });
-    $("#cfNo").addEventListener("click", () => { closeSheet(); const r = confirmResolver; confirmResolver = null; r && r(false); });
+    confirmResolver = res;
+    $("#cfYes").addEventListener("click", () => { confirmResolver = null; closeSheet(); res(true); });
+    $("#cfNo").addEventListener("click", () => { confirmResolver = null; closeSheet(); res(false); });
+    setTimeout(() => { try { $("#cfNo").focus({ preventScroll: true }); } catch (e) {} }, 40);
   });
 }
 
@@ -978,7 +1010,7 @@ function timerBeep() {
 function startTicking() {
   if (timerInt) clearInterval(timerInt);
   timerInt = setInterval(() => {
-    if (!timer || !timer.running) return;
+    if (!timer || !timer.running) { if (timerInt) { clearInterval(timerInt); timerInt = null; } return; }
     const el = timerElapsed();
     const tgt = timer.mode === "STOPWATCH" ? Infinity : timerTargetSec();
     if (el >= tgt) { onTimerComplete(); return; }
@@ -1626,16 +1658,16 @@ function buildCsv() {
   const subMap = {}; S.subjects.forEach((s) => { subMap[s.id] = s.name; });
   const lines = ["Type,Date,Subject,DurationMinutes,StatusOrSource,Details"];
   S.sessions.slice().sort((a, b) => b.dateKey.localeCompare(a.dateKey)).forEach((s) => {
-    lines.push(`Timer,${s.dateKey},"${(subMap[s.subjectId] || s.subjectId || "").replace(/"/g, "'")}",${Math.round((s.durationSeconds || 0) / 60)},"${s.mode}/${s.status}",""`);
+    lines.push(`Timer,${s.dateKey},"${(subMap[s.subjectId] || s.subjectId || "").replace(/["\r\n]+/g, "'")}",${Math.round((s.durationSeconds || 0) / 60)},"${s.mode}/${s.status}",""`);
   });
   S.manual.slice().sort((a, b) => b.dateKey.localeCompare(a.dateKey)).forEach((m) => {
-    lines.push(`Manual,${m.dateKey},"${(subMap[m.subjectId] || m.subjectId || "").replace(/"/g, "'")}",${m.durationMinutes || 0},"${(m.sourceLabel || "").replace(/"/g, "'")}","${(((m.startTime && m.endTime) ? "🕐" + m.startTime + "-" + m.endTime + " " : "") + (m.note || "")).replace(/"/g, "'")}"`);
+    lines.push(`Manual,${m.dateKey},"${(subMap[m.subjectId] || m.subjectId || "").replace(/["\r\n]+/g, "'")}",${m.durationMinutes || 0},"${(m.sourceLabel || "").replace(/["\r\n]+/g, "'")}","${(((m.startTime && m.endTime) ? "🕐" + m.startTime + "-" + m.endTime + " " : "") + (m.note || "")).replace(/["\r\n]+/g, "'")}"`);
   });
   if (S.mocks.length) {
     lines.push("", "MockTest,Date,Title,ObtainedMarks,TotalMarks,AccuracyPercent,Mistakes");
     S.mocks.slice().sort((a, b) => b.dateKey.localeCompare(a.dateKey)).forEach((m) => {
       const acc = (m.correctCount + m.wrongCount) > 0 ? ((m.correctCount / (m.correctCount + m.wrongCount)) * 100).toFixed(1) : "0.0";
-      lines.push(`Mock,${m.dateKey},"${(m.title || "").replace(/"/g, "'")}",${m.obtainedMarks},${m.totalMarks},${acc},"${(m.mistakeNotes || "").replace(/"/g, "'")}"`);
+      lines.push(`Mock,${m.dateKey},"${(m.title || "").replace(/["\r\n]+/g, "'")}",${m.obtainedMarks},${m.totalMarks},${acc},"${(m.mistakeNotes || "").replace(/["\r\n]+/g, "'")}"`);
     });
   }
   if (S.prayers && Object.keys(S.prayers).length) {
@@ -1646,7 +1678,7 @@ function buildCsv() {
   ROUTINE_LESSONS.forEach((l) => {
     const d = S.routine && S.routine[l.id];
     const sn = (routineSubject(l.subjectId) || {}).en || l.subjectId;
-    lines.push(`Routine,${l.code},${l.partLabel},"${sn}",${d ? "DONE" : "PENDING"},${d ? d.dateKey : ""},"${l.topic.replace(/"/g, "'")}"`);
+    lines.push(`Routine,${l.code},${l.partLabel},"${sn}",${d ? "DONE" : "PENDING"},${d ? d.dateKey : ""},"${l.topic.replace(/["\r\n]+/g, "'")}"`);
   });
   return lines.join("\n");
 }
@@ -1720,6 +1752,7 @@ function openPalette() {
   const ov = $("#paletteOverlay"); if (!ov) return;
   palItems = palAllItems(); palActive = 0;
   const inp = $("#paletteInput"); if (inp) inp.value = "";
+  ov.setAttribute("aria-label", t("palettePh"));
   ov.hidden = false; renderPalList();
   setTimeout(() => { try { if (inp) inp.focus(); } catch (e) {} }, 30);
 }
@@ -2388,8 +2421,9 @@ function bindEvents() {
 
 /* ---------------- init ---------------- */
 (function init() {
-  S = load() || seedState();
-  if (!load()) save();
+  const __loaded = load();
+  S = __loaded || seedState();
+  if (!__loaded || __healed) save();
   { const __ep = ensurePlanStart(), __ee = ensureExamSchedule(); if (__ep || __ee) save(); }
   M = computeMetrics();
   const tk = todayKey();
