@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=12" />
+  <link rel="stylesheet" href="./styles.css?v=13" />
 </head>
 <body>
   <div class="gate-overlay" id="gateOverlay" hidden>
@@ -49,7 +49,8 @@
     <button class="nav-btn" type="button" data-tab="planner" title="Alt+3"><span class="nav-ico">🗓️</span><span data-i18n="navPlanner">প্ল্যানার</span></button>
     <button class="nav-btn" type="button" data-tab="focus" title="Alt+4"><span class="nav-ico">⏱️</span><span data-i18n="navFocus">ফোকাস</span></button>
     <button class="nav-btn" type="button" data-tab="reports" title="Alt+5"><span class="nav-ico">📊</span><span data-i18n="navReports">রিপোর্ট</span></button>
-    <button class="nav-btn" type="button" data-tab="profile" title="Alt+6"><span class="nav-ico">👤</span><span data-i18n="navProfile">প্রোফাইল</span></button>
+    <button class="nav-btn" type="button" data-tab="namaz" title="Alt+6"><span class="nav-ico">🕌</span><span data-i18n="navNamaz">নামাজ</span></button>
+    <button class="nav-btn" type="button" data-tab="profile" title="Alt+7"><span class="nav-ico">👤</span><span data-i18n="navProfile">প্রোফাইল</span></button>
   </nav>
 
   <main class="main">
@@ -72,6 +73,7 @@
         </div>
         <div id="prayerRows"></div>
         <div id="prayerFoot" class="muted small prayer-foot"></div>
+        <div style="margin-top:8px"><button type="button" class="mini-btn" id="prayerOpenMonth" data-i18n="namazViewMonth">পুরো মাসের হিসাব দেখুন →</button></div>
       </div>
 
       <div class="hero-card">
@@ -375,6 +377,33 @@
     </section>
 
     <!-- ================= PROFILE ================= -->
+    <!-- ================= NAMAZ / MONTH ================= -->
+    <section class="view" id="view-namaz" hidden>
+      <div class="card">
+        <div class="card-head prayer-head">
+          <h2>🕌 <span data-i18n="namazMonthTitle">নামাজের মাসিক হিসাব</span></h2>
+          <span class="prayer-nav">
+            <button type="button" class="mini-btn" id="namazPrevMonth" aria-label="previous month">‹</button>
+            <span id="namazMonthLabel" class="prayer-date-label">—</span>
+            <button type="button" class="mini-btn" id="namazNextMonth" aria-label="next month">›</button>
+            <button type="button" class="mini-btn" id="namazThisMonthBtn" hidden data-i18n="namazThisMonth">এই মাস</button>
+          </span>
+        </div>
+        <div id="namazMonthSummary"></div>
+        <div id="namazGrid" class="namaz-grid"></div>
+        <div class="namaz-legend muted small">
+          <span><i class="namaz-dot mosque"></i> <span data-i18n="prayerMosque">মসজিদে</span></span>
+          <span><i class="namaz-dot home"></i> <span data-i18n="prayerHome">বাসায়</span></span>
+          <span><i class="namaz-dot missed"></i> <span data-i18n="prayerMissed">পড়িনি</span></span>
+          <span data-i18n="namazTapDay">যেকোনো দিনে ট্যাপ করে ওই দিনের নামাজ ঠিক করুন</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>📅 <span id="namazSelLabel">আজ</span></h2></div>
+        <div id="namazDayEditor"></div>
+      </div>
+    </section>
+
     <section class="view" id="view-profile" hidden>
       <div class="card profile-head-card">
         <img class="avatar-mark" src="./assets/mark.webp" alt="" />
@@ -514,6 +543,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="./app.js?v=18"></script>
+  <script src="./app.js?v=19"></script>
 </body>
 </html>
