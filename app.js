@@ -101,8 +101,8 @@ const I18N = {
     deleteSubjectConfirm: "\"{s}\" বিষয়টি মুছলে এর সব টপিক, টাস্ক ও লগও মুছে যাবে। নিশ্চিত?",
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
-    netOffline: "অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে", tipTitle: "💡 আজকের টিপস", planTodayLeft: "আজ বাকি {n}টি", planFinishedShort: "প্ল্যান সম্পন্ন ✓", todayPlanTitle: "আজকের পড়া", tomorrowPlanTitle: "পরবর্তী দিনের পড়া", planStartsOn: "প্ল্যান শুরু হবে: {d}", planLocked: "🔒 আগের দিন শেষ হলে এই দিনের পড়া রিভিল হবে", planNextDay: "পরবর্তী দিন", planPastHint: "👆 আগের দিনের কার্ডে ট্যাপ করলে ওই দিনের পড়া দেখা যাবে", gateSub: "ঢুকতে পাসওয়ার্ড দিন — আগের মাস ওয়েবসাইটের একই পাসওয়ার্ড", gatePh: "পাসওয়ার্ড লিখুন", gateEnter: "ঢুকুন", gateEmpty: "পাসওয়ার্ড লিখুন", gateWrong: "ভুল পাসওয়ার্ড", gateNetFail: "সার্ভারের সাথে যোগাযোগ ব্যর্থ", gateWait: "⏳ {n} সেকেন্ড অপেক্ষা করুন", gateTooMany: "অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে",
-    versionFooter: "Admission Tracker Web v17 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    netOffline: "অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে", tipTitle: "💡 আজকের টিপস", planTodayLeft: "আজ বাকি {n}টি", prayerTitle: "আজকের নামাজ", prayerFajr: "ফজর", prayerZuhr: "যোহর", prayerAsr: "আসর", prayerMaghrib: "মাগরিব", prayerIsha: "ইশা", prayerMosque: "মসজিদে", prayerHome: "বাসায়", prayerMissed: "পড়িনি", prayerToday: "আজ", prayerRemaining: "বাকি {n}টি", prayerStreakNow: "🔥 বর্তমান স্ট্রিক: {n} দিন", prayerStreakBest: "সর্বোচ্চ স্ট্রিক: {n} দিন", prayerStatsTitle: "🕌 নামাজের হিসাব", prayerTotalPrayed: "মোট পড়েছি", prayerMosqueShare: "মসজিদে পড়ার হার", prayerWeekTitle: "শেষ ৭ দিন", prayerNoData: "এখনো কোনো নামাজের হিসাব নেই — হোম থেকে আজকের নামাজ মার্ক করুন।",  planFinishedShort: "প্ল্যান সম্পন্ন ✓", todayPlanTitle: "আজকের পড়া", tomorrowPlanTitle: "পরবর্তী দিনের পড়া", planStartsOn: "প্ল্যান শুরু হবে: {d}", planLocked: "🔒 আগের দিন শেষ হলে এই দিনের পড়া রিভিল হবে", planNextDay: "পরবর্তী দিন", planPastHint: "👆 আগের দিনের কার্ডে ট্যাপ করলে ওই দিনের পড়া দেখা যাবে", gateSub: "ঢুকতে পাসওয়ার্ড দিন — আগের মাস ওয়েবসাইটের একই পাসওয়ার্ড", gatePh: "পাসওয়ার্ড লিখুন", gateEnter: "ঢুকুন", gateEmpty: "পাসওয়ার্ড লিখুন", gateWrong: "ভুল পাসওয়ার্ড", gateNetFail: "সার্ভারের সাথে যোগাযোগ ব্যর্থ", gateWait: "⏳ {n} সেকেন্ড অপেক্ষা করুন", gateTooMany: "অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে",
+    versionFooter: "Admission Tracker Web v18 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
@@ -197,8 +197,8 @@ const I18N = {
     deleteSubjectConfirm: "Deleting \"{s}\" also deletes its topics, tasks and logs. Sure?",
     allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
     focusDoneNext: "Focus done! {n}-minute break running 🍵",
-    netOffline: "Offline — data is saved in your browser", tipTitle: "💡 Daily Tip", planTodayLeft: "{n} left today", planFinishedShort: "Plan complete ✓", todayPlanTitle: "Today's Study", tomorrowPlanTitle: "Next Day's Study", planStartsOn: "Plan starts on {d}", planLocked: "🔒 This day reveals when the previous day is finished", planNextDay: "Next day", planPastHint: "👆 Tap a past day card to view it", gateSub: "Enter your password — same as the old মাস website", gatePh: "Enter password", gateEnter: "Enter", gateEmpty: "Enter password", gateWrong: "Wrong password", gateNetFail: "Could not reach the server", gateWait: "⏳ Wait {n} seconds", gateTooMany: "Too many wrong attempts",
-    versionFooter: "Admission Tracker Web v17 · Data stays in this browser",
+    netOffline: "Offline — data is saved in your browser", tipTitle: "💡 Daily Tip", planTodayLeft: "{n} left today", prayerTitle: "Today's Prayers", prayerFajr: "Fajr", prayerZuhr: "Zuhr", prayerAsr: "Asr", prayerMaghrib: "Maghrib", prayerIsha: "Isha", prayerMosque: "Mosque", prayerHome: "Home", prayerMissed: "Missed", prayerToday: "Today", prayerRemaining: "{n} left", prayerStreakNow: "🔥 Current streak: {n} days", prayerStreakBest: "Best streak: {n} days", prayerStatsTitle: "🕌 Prayer Record", prayerTotalPrayed: "Total prayed", prayerMosqueShare: "Prayed in mosque", prayerWeekTitle: "Last 7 days", prayerNoData: "No prayer record yet — mark today's prayers from Home.",  planFinishedShort: "Plan complete ✓", todayPlanTitle: "Today's Study", tomorrowPlanTitle: "Next Day's Study", planStartsOn: "Plan starts on {d}", planLocked: "🔒 This day reveals when the previous day is finished", planNextDay: "Next day", planPastHint: "👆 Tap a past day card to view it", gateSub: "Enter your password — same as the old মাস website", gatePh: "Enter password", gateEnter: "Enter", gateEmpty: "Enter password", gateWrong: "Wrong password", gateNetFail: "Could not reach the server", gateWait: "⏳ Wait {n} seconds", gateTooMany: "Too many wrong attempts",
+    versionFooter: "Admission Tracker Web v18 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -305,14 +305,14 @@ function seedState() {
   return {
     v: 1,
     profile: { displayName: "শিক্ষার্থী", targetExam: "BUET", dailyTargetMinutes: 360, language: "bn", themeMode: "dark" },
-    subjects: [], topics: [], tasks: [], sessions: [], manual: [], exams: [], mocks: [], reviews: [], routine: {},
+    subjects: [], topics: [], tasks: [], sessions: [], manual: [], exams: [], mocks: [], reviews: [], routine: {}, prayers: {},
   };
 }
 function emptyState() {
   return {
     v: 1,
     profile: { displayName: "শিক্ষার্থী", targetExam: "BUET", dailyTargetMinutes: 360, language: "bn", themeMode: "dark" },
-    subjects: [], topics: [], tasks: [], sessions: [], manual: [], exams: [], mocks: [], reviews: [], routine: {}, examScheduleV1: 1, examScheduleV2: 1, examScheduleV3: 1,
+    subjects: [], topics: [], tasks: [], sessions: [], manual: [], exams: [], mocks: [], reviews: [], routine: {}, prayers: {}, examScheduleV1: 1, examScheduleV2: 1, examScheduleV3: 1,
   };
 }
 function save() {
@@ -332,6 +332,7 @@ function normalizeState(p) {
     sessions: arr(p.sessions), manual: arr(p.manual), exams: arr(p.exams),
     mocks: arr(p.mocks), reviews: arr(p.reviews),
     routine: (p.routine && typeof p.routine === "object") ? p.routine : {},
+    prayers: (p.prayers && typeof p.prayers === "object") ? p.prayers : {},
   };
   if (p.examScheduleV1) out.examScheduleV1 = 1;
   if (p.examScheduleV2) out.examScheduleV2 = 1;
@@ -1393,10 +1394,72 @@ function renderTodayPlan() {
 
 /* ---------------- render all ---------------- */
 function refreshMetrics() { M = computeMetrics(); }
+/* ---------------- namaz (prayer) tracker ---------------- */
+const PRAYERS = ["fajr", "zuhr", "asr", "maghrib", "isha"];
+const PRAYER_ICON = { mosque: "\uD83D\uDD4C", home: "\uD83C\uDFE0", missed: "\u2717" };
+let prayerDate = todayKey();
+function prayerDay(k) { return (S.prayers && S.prayers[k]) || {}; }
+function prayerDayComplete(k) { const d = prayerDay(k); return PRAYERS.every((p) => d[p] === "mosque" || d[p] === "home"); }
+function prayerStats() {
+  const all = S.prayers || {};
+  let mosque = 0, home = 0, missed = 0;
+  Object.keys(all).forEach((k) => { const d = all[k] || {}; PRAYERS.forEach((p) => { if (d[p] === "mosque") mosque++; else if (d[p] === "home") home++; else if (d[p] === "missed") missed++; }); });
+  let streak = 0, cursor = todayKey();
+  if (!prayerDayComplete(cursor)) cursor = addDaysKey(cursor, -1);
+  while (prayerDayComplete(cursor)) { streak++; cursor = addDaysKey(cursor, -1); }
+  let best = 0, run = 0, prev = null;
+  Object.keys(all).sort().forEach((k) => { if (prayerDayComplete(k)) { run = (prev && daysBetween(prev, k) === 1) ? run + 1 : 1; if (run > best) best = run; } else run = 0; prev = k; });
+  const done = mosque + home;
+  return { mosque, home, missed, done, streak, best, pct: done ? Math.round(mosque / done * 100) : 0 };
+}
+const BN_MONTHS = ["\u099c\u09be\u09a8\u09c1\u09af\u09bc\u09be\u09b0\u09bf", "\u09ab\u09c7\u09ac\u09cd\u09b0\u09c1\u09af\u09bc\u09be\u09b0\u09bf", "\u09ae\u09be\u09b0\u09cd\u099a", "\u098f\u09aa\u09cd\u09b0\u09bf\u09b2", "\u09ae\u09c7", "\u099c\u09c1\u09a8", "\u099c\u09c1\u09b2\u09be\u09b6", "\u0986\u0997\u09b8\u09cd\u099f", "\u09b8\u09c7\u09aa\u09cd\u099f\u09c7\u09ae\u09cd\u09ac\u09b0", "\u0985\u0995\u09cd\u099f\u09cb\u09ac\u09b0", "\u09a8\u09ad\u09c7\u09ae\u09cd\u09ac\u09b0", "\u09a1\u09bf\u09b8\u09c7\u09ae\u09cd\u09ac\u09b0"];
+const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function prayerDateLabel(k) {
+  if (k === todayKey()) return t("prayerToday");
+  const p = k.split("-").map(Number);
+  return S.profile.language === "en" ? (EN_MONTHS[p[1] - 1] + " " + num(p[2])) : (num(p[2]) + " " + BN_MONTHS[p[1] - 1]);
+}
+function prayerKeyName(s) { return "prayer" + s.charAt(0).toUpperCase() + s.slice(1); }
+function renderPrayers() {
+  if (!S.prayers || typeof S.prayers !== "object") S.prayers = {};
+  const tk = todayKey();
+  if (prayerDate > tk) prayerDate = tk;
+  const day = prayerDay(prayerDate);
+  $("#prayerDateLabel").textContent = prayerDateLabel(prayerDate);
+  $("#prayerTodayBtn").hidden = prayerDate === tk;
+  $("#prayerNextBtn").disabled = prayerDate >= tk;
+  $("#prayerRows").innerHTML = PRAYERS.map((p) => {
+    const v = day[p] || "";
+    return '<div class="prayer-row"><span class="prayer-name">' + esc(t(prayerKeyName(p))) + '</span><span class="seg prayer-seg">' + ["mosque", "home", "missed"].map((sv) => '<button type="button" data-prayer="' + p + '" data-val="' + sv + '" class="' + (v === sv ? "on " + sv : "") + '">' + PRAYER_ICON[sv] + " " + esc(t(prayerKeyName(sv))) + "</button>").join("") + "</span></div>";
+  }).join("");
+  const c = { mosque: 0, home: 0, missed: 0, left: 0 };
+  PRAYERS.forEach((p) => { const v = day[p]; if (v === "mosque") c.mosque++; else if (v === "home") c.home++; else if (v === "missed") c.missed++; else c.left++; });
+  const st = prayerStats();
+  $("#prayerFoot").innerHTML = "\uD83D\uDD4C " + esc(t("prayerMosque")) + " " + num(c.mosque) + " \u00B7 \uD83C\uDFE0 " + esc(t("prayerHome")) + " " + num(c.home) + " \u00B7 \u2717 " + esc(t("prayerMissed")) + " " + num(c.missed) + " \u00B7 " + esc(t("prayerRemaining", { n: num(c.left) })) + (st.streak ? '<span class="prayer-streak">' + esc(t("prayerStreakNow", { n: num(st.streak) })) + "</span>" : "");
+}
+function renderPrayerStats() {
+  const el = $("#prayerStatsBody"); if (!el) return;
+  const st = prayerStats();
+  if (!st.done && !st.missed) { el.innerHTML = '<p class="muted small">' + esc(t("prayerNoData")) + "</p>"; return; }
+  const tk = todayKey();
+  let week = "";
+  for (let i = 6; i >= 0; i--) {
+    const k = addDaysKey(tk, -i), d = prayerDay(k);
+    const dots = PRAYERS.map((p) => d[p] ? '<span class="prayer-dot ' + d[p] + '" title="' + esc(t(prayerKeyName(p))) + '">' + PRAYER_ICON[d[p]] + "</span>" : '<span class="prayer-dot empty">\u00B7</span>').join("");
+    week += '<div class="prayer-week-row"><span class="prayer-week-date">' + esc(prayerDateLabel(k)) + '</span><span class="prayer-week-dots">' + dots + "</span></div>";
+  }
+  el.innerHTML = '<div class="prayer-stat-grid">' +
+    "<div><span>" + esc(t("prayerTotalPrayed")) + "</span><b>" + num(st.done) + "</b></div>" +
+    "<div><span>\uD83D\uDD4C " + esc(t("prayerMosque")) + "</span><b>" + num(st.mosque) + "</b></div>" +
+    "<div><span>\uD83C\uDFE0 " + esc(t("prayerHome")) + "</span><b>" + num(st.home) + "</b></div>" +
+    "<div><span>\u2717 " + esc(t("prayerMissed")) + "</span><b>" + num(st.missed) + "</b></div></div>" +
+    '<p class="muted small" style="margin:8px 0 2px">' + esc(t("prayerMosqueShare")) + ": <b>" + num(st.pct) + "%</b> \u00B7 " + esc(t("prayerStreakNow", { n: num(st.streak) })) + " \u00B7 " + esc(t("prayerStreakBest", { n: num(st.best) })) + '</p><p class="small" style="margin:10px 0 6px"><b>' + esc(t("prayerWeekTitle")) + "</b></p>" + week;
+}
+
 function renderAll() {
   refreshMetrics();
   applyI18n(); fillAllSelects();
-  renderDashboard(); renderTasks(); renderSyllabus(); renderRoutine(); renderReports(); renderProfile(); renderRecentLogs(); renderTopicTimeToday(); renderPlan(); renderTodayPlan(); renderTip();
+  renderDashboard(); renderPrayers(); renderPrayerStats(); renderTasks(); renderSyllabus(); renderRoutine(); renderReports(); renderProfile(); renderRecentLogs(); renderTopicTimeToday(); renderPlan(); renderTodayPlan(); renderTip();
   updateTimerUI();
 }
 
@@ -1482,6 +1545,10 @@ function buildCsv() {
       const acc = (m.correctCount + m.wrongCount) > 0 ? ((m.correctCount / (m.correctCount + m.wrongCount)) * 100).toFixed(1) : "0.0";
       lines.push(`Mock,${m.dateKey},"${(m.title || "").replace(/"/g, "'")}",${m.obtainedMarks},${m.totalMarks},${acc},"${(m.mistakeNotes || "").replace(/"/g, "'")}"`);
     });
+  }
+  if (S.prayers && Object.keys(S.prayers).length) {
+    lines.push("", "Namaz,Date,Waqt,Status");
+    Object.keys(S.prayers).sort().forEach((k) => { PRAYERS.forEach((p) => { const v = (S.prayers[k] || {})[p]; if (v) lines.push("Namaz," + k + "," + p + "," + v.toUpperCase()); }); });
   }
   lines.push("", "Routine,Code,Part,Subject,Status,DoneDate,Topic");
   ROUTINE_LESSONS.forEach((l) => {
@@ -1811,6 +1878,18 @@ function bindEvents() {
     const ov = $("#clockOverlay");
     if (ov && !ov.hidden && document.visibilityState === "visible") requestClockWakeLock();
   });
+  $("#prayerRows").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-prayer]"); if (!b) return;
+    if (!S.prayers || typeof S.prayers !== "object") S.prayers = {};
+    const pk = b.dataset.prayer, val = b.dataset.val;
+    const day = (S.prayers[prayerDate] = S.prayers[prayerDate] || {});
+    day[pk] = day[pk] === val ? "" : val;
+    if (PRAYERS.every((x) => !day[x])) delete S.prayers[prayerDate];
+    save(); renderPrayers(); renderPrayerStats();
+  });
+  $("#prayerPrevBtn").addEventListener("click", () => { prayerDate = addDaysKey(prayerDate, -1); renderPrayers(); });
+  $("#prayerNextBtn").addEventListener("click", () => { const tk2 = todayKey(); if (prayerDate < tk2) { prayerDate = addDaysKey(prayerDate, 1); renderPrayers(); } });
+  $("#prayerTodayBtn").addEventListener("click", () => { prayerDate = todayKey(); renderPrayers(); });
   $("#routineFilters").addEventListener("click", (e) => {
     const f = e.target.closest("[data-rt-filter]"); const p = e.target.closest("[data-rt-pending]");
     if (f) { routineFilter = f.dataset.rtFilter; renderRoutine(); }

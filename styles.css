@@ -490,3 +490,27 @@ input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px color-mix(in s
 .gate-box button:disabled { opacity: .6; cursor: default; }
 .gate-msg { min-height: 18px; color: #dc2626; font-size: 13px; margin: 8px 0 0; }
 @media print { .gate-overlay { display: none !important; } }
+
+/* ---- prayer tracker (Web v18) ---- */
+.prayer-head{align-items:center}
+.prayer-nav{display:inline-flex;align-items:center;gap:6px}
+.prayer-date-label{font-weight:700;font-size:13.5px;min-width:76px;text-align:center}
+.prayer-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line2)}
+.prayer-row:first-child{border-top:none}
+.prayer-name{font-weight:700;font-size:15px}
+.prayer-seg{margin-left:auto}
+.prayer-seg button.on.mosque{background:var(--accent-solid);color:#fff}
+.prayer-seg button.on.home{background:var(--green);color:#fff}
+.prayer-seg button.on.missed{background:var(--red);color:#fff}
+.prayer-foot{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.prayer-streak{color:var(--amber);font-weight:700}
+.prayer-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
+.prayer-stat-grid>div{background:var(--surface2);border:1px solid var(--line2);border-radius:12px;padding:10px 6px;text-align:center}
+.prayer-stat-grid span{display:block;font-size:11.5px;color:var(--muted)}
+.prayer-stat-grid b{font-size:19px}
+.prayer-week-row{display:flex;align-items:center;gap:10px;padding:4px 0}
+.prayer-week-date{min-width:88px;font-size:12.5px;color:var(--muted)}
+.prayer-week-dots{display:inline-flex;gap:4px;font-size:13px}
+.prayer-dot{min-width:20px;text-align:center}
+.prayer-dot.empty{color:var(--muted)}
+@media (max-width:480px){.prayer-seg button{padding:6px 8px;font-size:12px}.prayer-name{font-size:14px}.prayer-stat-grid{grid-template-columns:repeat(2,1fr)}}

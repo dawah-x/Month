@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=11" />
+  <link rel="stylesheet" href="./styles.css?v=12" />
 </head>
 <body>
   <div class="gate-overlay" id="gateOverlay" hidden>
@@ -58,6 +58,20 @@
       <div class="card today-plan-card" id="todayPlanCard">
         <div class="card-head"><h2>☀️ <span id="todayPlanTitleText" data-i18n="todayPlanTitle">আজকের পড়া</span></h2><span class="pill prog" id="todayPlanBadge"></span></div>
         <div id="todayPlanBody"></div>
+      </div>
+
+      <div class="card" id="prayerCard">
+        <div class="card-head prayer-head">
+          <h2>🕌 <span data-i18n="prayerTitle">আজকের নামাজ</span></h2>
+          <span class="prayer-nav">
+            <button type="button" class="mini-btn" id="prayerPrevBtn" aria-label="previous day">‹</button>
+            <span id="prayerDateLabel" class="prayer-date-label">আজ</span>
+            <button type="button" class="mini-btn" id="prayerNextBtn" aria-label="next day">›</button>
+            <button type="button" class="mini-btn" id="prayerTodayBtn" hidden data-i18n="prayerToday">আজ</button>
+          </span>
+        </div>
+        <div id="prayerRows"></div>
+        <div id="prayerFoot" class="muted small prayer-foot"></div>
       </div>
 
       <div class="hero-card">
@@ -305,6 +319,10 @@
           <div class="stat card"><span class="stat-label" data-i18n="monthlyTotalLabel">মাসিক মোট (৩০ দিন)</span><b class="stat-value" id="repMonthTotal">0h</b></div>
         </div>
         <div class="card">
+          <div class="card-head"><h2 data-i18n="prayerStatsTitle">🕌 নামাজের হিসাব</h2></div>
+          <div id="prayerStatsBody"></div>
+        </div>
+        <div class="card">
           <div class="card-head"><h2 data-i18n="last14DaysLabel">শেষ ১৪ দিনের পড়া</h2></div>
           <div class="week-chart small-bars" id="last14Chart"></div>
           <div class="week-labels" id="last14Labels"></div>
@@ -496,6 +514,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="./app.js?v=17"></script>
+  <script src="./app.js?v=18"></script>
 </body>
 </html>
