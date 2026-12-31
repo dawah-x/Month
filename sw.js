@@ -1,6 +1,6 @@
-const CACHE = "admission-v18";
+const CACHE = "admission-v19";
 const SHELL = [
-  "./", "./index.html", "./styles.css?v=11", "./app.js?v=17", "./manifest.json",
+  "./", "./index.html", "./styles.css?v=12", "./app.js?v=18", "./manifest.json",
   "./icon-192.png", "./icon-512.png", "./assets/hero.webp", "./assets/mark.webp",
   "./assets/fonts/hind-siliguri.ttf", "./assets/fonts/plus-jakarta-sans.ttf", "./assets/fonts/jetbrains-mono.ttf",
 ];
