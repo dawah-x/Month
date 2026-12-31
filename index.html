@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=13" />
+  <link rel="stylesheet" href="./styles.css?v=14" />
 </head>
 <body>
   <div class="gate-overlay" id="gateOverlay" hidden>
@@ -37,6 +37,7 @@
       <span class="today-chip net-badge" id="netBadge" hidden>📴 <span data-i18n="netOffline">অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে</span></span>
       <span class="today-chip" id="todayChip">—</span>
       <span class="today-chip" id="streakChipTop">🔥 0</span>
+      <button class="icon-btn" id="btnPalette" type="button" aria-label="Search (Ctrl+K)" title="Ctrl+K">🔍</button>
       <button class="icon-btn" id="btnLock" type="button" title="🔒 লক করুন" aria-label="Lock">🔒</button>
       <button class="icon-btn" id="btnClock" type="button" aria-label="Flip clock" title="🕐 Flip Clock">🕐</button>
       <button class="icon-btn" id="btnTheme" type="button" aria-label="Theme">🌙</button>
@@ -73,6 +74,10 @@
         </div>
         <div id="prayerRows"></div>
         <div id="prayerFoot" class="muted small prayer-foot"></div>
+        <div class="prayer-quick">
+          <button type="button" class="mini-btn" id="prayerAllMosque">🕌 <span data-i18n="prayerAllMosque">সব মসজিদে</span></button>
+          <button type="button" class="mini-btn" id="prayerAllHome">🏠 <span data-i18n="prayerAllHome">সব বাসায়</span></button>
+        </div>
         <div style="margin-top:8px"><button type="button" class="mini-btn" id="prayerOpenMonth" data-i18n="namazViewMonth">পুরো মাসের হিসাব দেখুন →</button></div>
       </div>
 
@@ -125,6 +130,12 @@
           <b class="stat-value" id="statConsistency">0/7</b>
           <span class="stat-sub" id="statStreakSub">—</span>
         </div>
+      </div>
+
+      <div class="card week-goal-card">
+        <div class="card-head"><h2>🎯 <span data-i18n="weekGoalTitle">সাপ্তাহিক লক্ষ্য</span></h2><span class="pill prog" id="weekGoalPct">০%</span></div>
+        <div class="week-goal-bar"><div id="weekGoalFill"></div></div>
+        <p class="muted small" id="weekGoalText"></p>
       </div>
 
       <div class="card routine-home-card">
@@ -330,6 +341,11 @@
           <div class="week-labels" id="last14Labels"></div>
         </div>
         <div class="card">
+          <div class="card-head"><h2 data-i18n="heatTitle">গত ১২ সপ্তাহের পড়াশোনা</h2></div>
+          <div id="heatBody"></div>
+          <div class="heat-legend muted small"><span data-i18n="heatLess">কম</span><i class="heat-cell heat-0"></i><i class="heat-cell heat-1"></i><i class="heat-cell heat-2"></i><i class="heat-cell heat-3"></i><i class="heat-cell heat-4"></i><span data-i18n="heatMore">বেশি</span></div>
+        </div>
+        <div class="card">
           <div class="card-head"><h2 data-i18n="targetVsActualLabel">বিষয় অনুযায়ী লক্ষ্য বনাম বাস্তব (৭ দিন)</h2></div>
           <div id="targetBars"></div>
         </div>
@@ -459,6 +475,7 @@
               <div class="seg" id="setTheme">
                 <button type="button" data-val="dark">🌙 <span data-i18n="themeDark">ডার্ক</span></button>
                 <button type="button" data-val="light">☀️ <span data-i18n="themeLight">লাইট</span></button>
+                <button type="button" data-val="auto">🌓 <span data-i18n="themeAuto">অটো</span></button>
               </div>
             </div>
             <button class="btn primary" type="submit">💾 <span data-i18n="save">সেভ করুন</span></button>
@@ -508,6 +525,7 @@
         <div class="btn-row">
           <button class="btn" type="button" id="btnCsv">⬇️ Admission Study Tracker Report (CSV)</button>
           <button class="btn" type="button" id="btnJson">⬇️ <span data-i18n="exportJson">JSON ব্যাকআপ</span></button>
+          <button class="btn" type="button" id="btnInstallPWA" hidden>📲 <span data-i18n="installApp">অ্যাপ ইনস্টল করুন</span></button>
           <label class="btn" for="importFile">⬆️ <span data-i18n="importJson">JSON ইমপোর্ট</span></label>
           <input id="importFile" type="file" accept=".json,application/json" hidden />
           <button class="btn" type="button" id="btnResetDemo">↺ <span data-i18n="resetDemo">ডেমো ডেটা রিসেট</span></button>
@@ -534,6 +552,13 @@
     </div>
   </div>
 
+  <div class="palette-overlay" id="paletteOverlay" hidden>
+    <div class="palette-box card">
+      <input id="paletteInput" class="pal-input" type="text" data-i18n-ph="palettePh" placeholder="খুঁজুন — সেকশন, লেসন, টাস্ক, পরীক্ষা…" autocomplete="off" />
+      <div id="paletteList"></div>
+    </div>
+  </div>
+
   <div class="sheet-backdrop" id="sheetBackdrop" hidden>
     <div class="sheet" role="dialog" aria-modal="true">
       <div class="sheet-head"><h3 id="sheetTitle"></h3><button class="icon-btn" type="button" id="sheetClose" aria-label="Close">✕</button></div>
@@ -543,6 +568,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="./app.js?v=20"></script>
+  <script src="./app.js?v=21"></script>
 </body>
 </html>
