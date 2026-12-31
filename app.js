@@ -75,7 +75,7 @@ const I18N = {
     noReviewsYet: "এখনো কোনো রিভিউ নেই।", noExamsYet: "কোনো পরীক্ষা যোগ হয়নি।",
     phaseFocus: "ফোকাস", phaseBreak: "বিরতি", pausedLabel: "থামানো আছে", readyLabel: "প্রস্তুত",
     cyclesDone: "সম্পন্ন সাইকেল: {n}", timerTooShort: "কমপক্ষে ৩০ সেকেন্ড পড়ুন, তারপর সেভ করুন।",
-    savedSession: "সেশন সেভ হয়েছে ✓", savedManual: "ম্যানুয়াল লগ যোগ হয়েছে ✓", savedTask: "টাস্ক যোগ হয়েছে ✓",
+    savedSession: "সেশন সেভ হয়েছে ✓", savedManual: "ম্যানুয়াল লগ যোগ হয়েছে ✓", manualBadRange: "শুরু-শেষ সময় বা মিনিট ঠিক করুন", savedTask: "টাস্ক যোগ হয়েছে ✓",
     savedTopic: "টপিক যোগ হয়েছে ✓", savedExam: "পরীক্ষা যোগ হয়েছে ✓", savedMock: "মক টেস্ট যোগ হয়েছে ✓",
     savedSubject: "বিষয় যোগ হয়েছে ✓", savedReview: "রিভিউ সেভ হয়েছে ✓", savedSettings: "সেটিংস সেভ হয়েছে ✓",
     deleted: "মুছে ফেলা হয়েছে", starterLoaded: "স্টার্টার সিলেবাস লোড হয়েছে 📚", dataReset: "ডেমো ডেটা রিসেট হয়েছে",
@@ -102,7 +102,7 @@ const I18N = {
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
     netOffline: "অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে", tipTitle: "💡 আজকের টিপস", planTodayLeft: "আজ বাকি {n}টি", prayerTitle: "আজকের নামাজ", prayerFajr: "ফজর", prayerZuhr: "যোহর", prayerAsr: "আসর", prayerMaghrib: "মাগরিব", prayerIsha: "ইশা", prayerMosque: "মসজিদে", prayerHome: "বাসায়", prayerMissed: "পড়িনি", prayerToday: "আজ", prayerJumuah: "জুম্মা", palettePh: "খুঁজুন — সেকশন, লেসন, টাস্ক, পরীক্ষা…", paletteEmpty: "কিছু পাওয়া যায়নি", installApp: "অ্যাপ ইনস্টল করুন", themeAuto: "অটো", weekGoalTitle: "সাপ্তাহিক লক্ষ্য", weekGoalOf: "{a} / {b} মিনিট", heatTitle: "গত ১২ সপ্তাহের পড়াশোনা", heatLess: "কম", heatMore: "বেশি", prayerAllMosque: "সব মসজিদে", prayerAllHome: "সব বাসায়",  prayerRemaining: "বাকি {n}টি", prayerStreakNow: "🔥 বর্তমান স্ট্রিক: {n} দিন", prayerStreakBest: "সর্বোচ্চ স্ট্রিক: {n} দিন", prayerStatsTitle: "🕌 নামাজের হিসাব", prayerTotalPrayed: "মোট পড়েছি", prayerMosqueShare: "মসজিদে পড়ার হার", prayerWeekTitle: "শেষ ৭ দিন", namazMonthTitle: "🕌 নামাজের মাসিক হিসাব", namazThisMonth: "এই মাস", namazFullDays: "সব ওয়াক্ত পড়া দিন", namazViewMonth: "পুরো মাসের হিসাব দেখুন →", namazTapDay: "যেকোনো দিনে ট্যাপ করে ওই দিনের নামাজ ঠিক করুন",  prayerNoData: "এখনো কোনো নামাজের হিসাব নেই — হোম থেকে আজকের নামাজ মার্ক করুন।",  planFinishedShort: "প্ল্যান সম্পন্ন ✓", todayPlanTitle: "আজকের পড়া", tomorrowPlanTitle: "পরবর্তী দিনের পড়া", planStartsOn: "প্ল্যান শুরু হবে: {d}", planLocked: "🔒 আগের দিন শেষ হলে এই দিনের পড়া রিভিল হবে", planNextDay: "পরবর্তী দিন", planPastHint: "👆 আগের দিনের কার্ডে ট্যাপ করলে ওই দিনের পড়া দেখা যাবে", gateSub: "ঢুকতে পাসওয়ার্ড দিন — আগের মাস ওয়েবসাইটের একই পাসওয়ার্ড", gatePh: "পাসওয়ার্ড লিখুন", gateEnter: "ঢুকুন", gateEmpty: "পাসওয়ার্ড লিখুন", gateWrong: "ভুল পাসওয়ার্ড", gateNetFail: "সার্ভারের সাথে যোগাযোগ ব্যর্থ", gateWait: "⏳ {n} সেকেন্ড অপেক্ষা করুন", gateTooMany: "অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে",
-    versionFooter: "Admission Tracker Web v21 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    versionFooter: "Admission Tracker Web v22 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
@@ -171,7 +171,7 @@ const I18N = {
     noReviewsYet: "No reviews yet.", noExamsYet: "No exams added.",
     phaseFocus: "Focus", phaseBreak: "Break", pausedLabel: "Paused", readyLabel: "Ready",
     cyclesDone: "Cycles done: {n}", timerTooShort: "Study at least 30 seconds before saving.",
-    savedSession: "Session saved ✓", savedManual: "Manual log added ✓", savedTask: "Task added ✓",
+    savedSession: "Session saved ✓", savedManual: "Manual log added ✓", manualBadRange: "Check the start/end time or minutes", savedTask: "Task added ✓",
     savedTopic: "Topic added ✓", savedExam: "Exam added ✓", savedMock: "Mock test added ✓",
     savedSubject: "Subject added ✓", savedReview: "Review saved ✓", savedSettings: "Settings saved ✓",
     deleted: "Deleted", starterLoaded: "Starter syllabus loaded 📚", dataReset: "Demo data reset",
@@ -198,7 +198,7 @@ const I18N = {
     allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
     focusDoneNext: "Focus done! {n}-minute break running 🍵",
     netOffline: "Offline — data is saved in your browser", tipTitle: "💡 Daily Tip", planTodayLeft: "{n} left today", prayerTitle: "Today's Prayers", prayerFajr: "Fajr", prayerZuhr: "Zuhr", prayerAsr: "Asr", prayerMaghrib: "Maghrib", prayerIsha: "Isha", prayerMosque: "Mosque", prayerHome: "Home", prayerMissed: "Missed", prayerToday: "Today", prayerJumuah: "Jumu'ah", palettePh: "Search sections, lessons, tasks, exams…", paletteEmpty: "No results found", installApp: "Install app", themeAuto: "Auto", weekGoalTitle: "Weekly goal", weekGoalOf: "{a} / {b} minutes", heatTitle: "Last 12 weeks of study", heatLess: "Less", heatMore: "More", prayerAllMosque: "All at mosque", prayerAllHome: "All at home",  prayerRemaining: "{n} left", prayerStreakNow: "🔥 Current streak: {n} days", prayerStreakBest: "Best streak: {n} days", prayerStatsTitle: "🕌 Prayer Record", prayerTotalPrayed: "Total prayed", prayerMosqueShare: "Prayed in mosque", prayerWeekTitle: "Last 7 days", namazMonthTitle: "🕌 Monthly Prayer Record", namazThisMonth: "This month", namazFullDays: "Full days (all 5 prayed)", namazViewMonth: "View full month →", namazTapDay: "Tap any day to edit that day's prayers",  prayerNoData: "No prayer record yet — mark today's prayers from Home.",  planFinishedShort: "Plan complete ✓", todayPlanTitle: "Today's Study", tomorrowPlanTitle: "Next Day's Study", planStartsOn: "Plan starts on {d}", planLocked: "🔒 This day reveals when the previous day is finished", planNextDay: "Next day", planPastHint: "👆 Tap a past day card to view it", gateSub: "Enter your password — same as the old মাস website", gatePh: "Enter password", gateEnter: "Enter", gateEmpty: "Enter password", gateWrong: "Wrong password", gateNetFail: "Could not reach the server", gateWait: "⏳ Wait {n} seconds", gateTooMany: "Too many wrong attempts",
-    versionFooter: "Admission Tracker Web v21 · Data stays in this browser",
+    versionFooter: "Admission Tracker Web v22 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -352,7 +352,7 @@ const CLOUD_META_KEY = "at_cloud_meta_v2";
 let cloudApplying = false;
 let cloudPushTimer = null;
 function cloudMeta() {
-  try { const m = JSON.parse(localStorage.getItem(CLOUD_META_KEY) || "{}"); return { apiBase: m.apiBase || "", updatedAt: m.updatedAt || "", localUpdatedAt: m.localUpdatedAt || "" }; } catch (e) { return { apiBase: "", updatedAt: "", localUpdatedAt: "" }; }
+  try { const m = JSON.parse(localStorage.getItem(CLOUD_META_KEY) || "{}"); return { apiBase: m.apiBase || "", updatedAt: m.updatedAt || "", localUpdatedAt: m.localUpdatedAt || "", promptOff: !!m.promptOff }; } catch (e) { return { apiBase: "", updatedAt: "", localUpdatedAt: "", promptOff: false }; }
 }
 function saveCloudMeta(m) { try { localStorage.setItem(CLOUD_META_KEY, JSON.stringify(m)); } catch (e) {} }
 const CLOUD_DEFAULT_API = "https://month.ead123628.workers.dev";
@@ -420,7 +420,7 @@ function scheduleCloudPush() {
   }, 700);
 }
 function maybePromptCloudLogin() {
-  if (!cloudApiBase() || cloudToken() || !$("#gateOverlay").hidden) return;
+  if (!cloudApiBase() || cloudToken() || cloudMeta().promptOff || !$("#gateOverlay").hidden) return;
   openSheet(t("cloudLoginTitle"), `<p class="muted small" style="margin-bottom:12px">${esc(t("cloudLoginSheetDesc"))}</p>
     <form id="cloudLoginForm" class="form-grid col">
       <label class="field grow"><span>${esc(t("cloudPassField"))}</span><input type="password" id="cl_sheetPass" autocomplete="current-password" /></label>
@@ -429,7 +429,7 @@ function maybePromptCloudLogin() {
         <button class="btn primary" type="submit">☁️ ${esc(t("cloudLogin"))}</button>
       </div>
     </form>`);
-  const skip = $("#cl_sheetSkip"); if (skip) skip.addEventListener("click", () => closeSheet());
+  const skip = $("#cl_sheetSkip"); if (skip) skip.addEventListener("click", () => { const m = cloudMeta(); m.promptOff = true; saveCloudMeta(m); closeSheet(); });
   const form = $("#cloudLoginForm");
   if (form) {
     form.addEventListener("submit", async (e) => {
@@ -438,6 +438,7 @@ function maybePromptCloudLogin() {
       try {
         const tok = await cloudLoginReq(cloudApiBase(), pw);
         try { sessionStorage.setItem("at_token", tok); } catch (err) {}
+        { const m = cloudMeta(); m.promptOff = false; saveCloudMeta(m); }
         closeSheet();
         const r = await cloudPull();
         if (!r.hasState) await cloudPushNow();
@@ -903,7 +904,7 @@ function defaultTimer() {
 function timerTargetSec() {
   if (timer.mode === "STOPWATCH") return Infinity;
   if (timer.mode === "COUNTDOWN") return Math.max(60, (Number($("#cdMinutes").value) || 60) * 60);
-  return (timer.phase === "break" ? timer.breakMin : timer.focusMin) * 60;
+  return Math.max(60, (timer.phase === "break" ? timer.breakMin : timer.focusMin) * 60);
 }
 function timerElapsed() {
   if (!timer) return 0;
@@ -2034,6 +2035,7 @@ function bindEvents() {
     } catch (e) {}
   });
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { const po = $("#paletteOverlay"); if (po && !po.hidden) { closePalette(); return; } }
     const ov = $("#clockOverlay");
     if (e.key === "Escape" && ov && !ov.hidden) { closeClock(); return; }
     const bd = $("#sheetBackdrop");
@@ -2188,10 +2190,12 @@ function bindEvents() {
     save(); renderAll(); toast(t("savedTopic"));
   });
   // timer controls
-  $("#timerModes").addEventListener("click", (e) => {
+  $("#timerModes").addEventListener("click", async (e) => {
     const b = e.target.closest("button[data-mode]"); if (!b) return;
+    const nm = b.dataset.mode;
+    if (nm !== timer.mode && timerElapsed() >= 30 && !(await openConfirm(t("discardTimerWarn")))) { updateTimerUI(); return; }
     $$("#timerModes button").forEach((x) => x.classList.toggle("on", x === b));
-    timer.mode = b.dataset.mode; timer.accumSec = 0; timer.running = false; timer.startedAt = 0; timer.phase = "focus";
+    timer.mode = nm; timer.accumSec = 0; timer.running = false; timer.startedAt = 0; timer.phase = "focus";
     saveTimerDraft(); updateTimerUI(); startTicking();
   });
   $("#timerSubject").addEventListener("change", fillTopicSelect);
@@ -2213,8 +2217,8 @@ function bindEvents() {
     const _st = $("#m_start") ? $("#m_start").value : "";
     const _en = $("#m_end") ? $("#m_end").value : "";
     let mins = Math.max(0, Number($("#m_minutes").value) || 0);
-    if (!mins && _st && _en) { const _p = _st.split(":"), _q = _en.split(":"); mins = ((+_q[0]) * 60 + (+_q[1])) - ((+_p[0]) * 60 + (+_p[1])); }
-    if (!(mins > 0)) return;
+    if (!mins && _st && _en) { const _p = _st.split(":"), _q = _en.split(":"); mins = ((+_q[0]) * 60 + (+_q[1])) - ((+_p[0]) * 60 + (+_p[1])); if (mins < 0) mins += 1440; }
+    if (!(mins > 0)) { toast(t("manualBadRange")); return; }
     const _topId = $("#m_topic") ? $("#m_topic").value || "" : "";
     S.manual.push({ id: uid("man"), subjectId: $("#m_subject").value || "", topicId: _topId, durationMinutes: mins, dateKey: $("#m_date").value || todayKey(), sourceLabel: "Self Study", note: $("#m_note").value.trim(), startTime: _st || "", endTime: _en || "", createdAtMillis: Date.now() });
     if (_topId) { const _tp = S.topics.find((x) => x.id === _topId); if (_tp && _tp.status === "NOT_STARTED") _tp.status = "IN_PROGRESS"; }
@@ -2310,7 +2314,7 @@ function bindEvents() {
   if (palInp) {
     palInp.addEventListener("input", () => { palActive = 0; renderPalList(); });
     palInp.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") { e.preventDefault(); closePalette(); }
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closePalette(); }
       else if (e.key === "ArrowDown") { e.preventDefault(); palActive++; renderPalList(); }
       else if (e.key === "ArrowUp") { e.preventDefault(); palActive = Math.max(0, palActive - 1); renderPalList(); }
       else if (e.key === "Enter") { e.preventDefault(); runPalItem(palActive); }
@@ -2341,7 +2345,7 @@ function bindEvents() {
     const base = $("#cl_api").value.trim().replace(/\/+$/, "") || cloudApiBase();
     const pw = $("#cl_pass").value;
     if (!base || !pw) { toast(t("cloudLoginBad")); return; }
-    const m = cloudMeta(); m.apiBase = base; saveCloudMeta(m);
+    const m = cloudMeta(); m.apiBase = base; m.promptOff = false; saveCloudMeta(m);
     try {
       const tok = await cloudLoginReq(base, pw);
       try { sessionStorage.setItem("at_token", tok); } catch (e) {}
@@ -2355,6 +2359,7 @@ function bindEvents() {
   });
   $("#cl_logout").addEventListener("click", () => {
     try { sessionStorage.removeItem("at_token"); } catch (e) {}
+    { const m = cloudMeta(); m.promptOff = true; saveCloudMeta(m); }
     renderProfile();
     toast(t("cloudLogout"));
   });
@@ -2367,7 +2372,7 @@ function bindEvents() {
         const ns = normalizeState(p); if (!ns) throw new Error("bad"); S = ns; save(); M = computeMetrics(); applyTheme(S.profile.themeMode || "dark"); renderAll(); renderAiWelcome(); toast(t("importOk"));
       } catch (err) { toast(t("importBad")); }
       e.target.value = "";
-    });
+    }).catch(() => { toast(t("importBad")); e.target.value = ""; });
   });
   $("#btnResetDemo").addEventListener("click", async () => {
     if (await openConfirm(t("confirmReset"))) {
