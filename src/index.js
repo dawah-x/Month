@@ -51,6 +51,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS mocks (id TEXT PRIMARY KEY, exam_id TEXT, subject_id TEXT, title TEXT, date_key TEXT, total_marks REAL, obtained_marks REAL, total_questions INTEGER, correct_count INTEGER, wrong_count INTEGER, mistake_notes TEXT, created_at INTEGER)",
   "CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, date_key TEXT UNIQUE, mood_rating INTEGER, goal_met INTEGER, completed_chapter_note TEXT, pending_summary TEXT, tomorrow_top_goal TEXT, created_at INTEGER)",
   "CREATE TABLE IF NOT EXISTS routine_marks (id TEXT PRIMARY KEY, date_key TEXT)",
+  "CREATE TABLE IF NOT EXISTS prayer_marks (date_key TEXT NOT NULL, waqt TEXT NOT NULL, status TEXT NOT NULL, PRIMARY KEY (date_key, waqt))",
 ];
 let schemaPromise = null;
 function ensureSchema(env) {
@@ -79,6 +80,7 @@ async function getState(env) {
     env.DB.prepare("SELECT * FROM mocks"),
     env.DB.prepare("SELECT * FROM reviews"),
     env.DB.prepare("SELECT * FROM routine_marks"),
+    env.DB.prepare("SELECT * FROM prayer_marks"),
   ]);
   const meta = {};
   (res[0].results || []).forEach((r) => { meta[r.key] = r.value; });
@@ -87,6 +89,8 @@ async function getState(env) {
   try { profile = JSON.parse(meta.profile); } catch (e) { profile = {}; }
   const routine = {};
   (res[9].results || []).forEach((r) => { routine[r.id] = { dateKey: r.date_key }; });
+  const prayers = {};
+  (res[10].results || []).forEach((r) => { (prayers[r.date_key] = prayers[r.date_key] || {})[r.waqt] = r.status; });
   const state = {
     v: 1,
     profile,
@@ -99,6 +103,7 @@ async function getState(env) {
     mocks: (res[7].results || []).map((r) => ({ id: r.id, examId: r.exam_id || "", subjectId: r.subject_id || "", title: r.title || "", dateKey: r.date_key || "", totalMarks: num0(r.total_marks), obtainedMarks: num0(r.obtained_marks), totalQuestions: num0(r.total_questions), correctCount: num0(r.correct_count), wrongCount: num0(r.wrong_count), mistakeNotes: r.mistake_notes || "", createdAtMillis: num0(r.created_at) })),
     reviews: (res[8].results || []).map((r) => ({ id: r.id, dateKey: r.date_key || "", moodRating: num0(r.mood_rating), goalMet: !!r.goal_met, completedChapterNote: r.completed_chapter_note || "", pendingSummary: r.pending_summary || "", tomorrowTopGoal: r.tomorrow_top_goal || "", createdAtMillis: num0(r.created_at) })),
     routine,
+    prayers,
   };
   if (meta.exam_schedule_v1) state.examScheduleV1 = 1;
   if (meta.exam_schedule_v2) state.examScheduleV2 = 1;
@@ -118,6 +123,7 @@ async function putState(env, state) {
     env.DB.prepare("DELETE FROM mocks"),
     env.DB.prepare("DELETE FROM reviews"),
     env.DB.prepare("DELETE FROM routine_marks"),
+    env.DB.prepare("DELETE FROM prayer_marks"),
     env.DB.prepare("INSERT INTO meta (key, value) VALUES ('profile', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(state.profile || {})),
     env.DB.prepare("INSERT INTO meta (key, value) VALUES ('updated_at', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(updatedAt),
   ];
@@ -147,6 +153,13 @@ async function putState(env, state) {
   Object.keys(state.routine || {}).forEach((id) => {
     const rec = state.routine[id];
     stmts.push(env.DB.prepare("INSERT INTO routine_marks (id, date_key) VALUES (?, ?)").bind(id, (rec && rec.dateKey) || ""));
+  });
+  Object.keys(state.prayers || {}).forEach((dk) => {
+    const day = state.prayers[dk] || {};
+    ["fajr", "zuhr", "asr", "maghrib", "isha"].forEach((w) => {
+      const v = day[w];
+      if (v === "mosque" || v === "home" || v === "missed") stmts.push(env.DB.prepare("INSERT INTO prayer_marks (date_key, waqt, status) VALUES (?, ?, ?)").bind(dk, w, v));
+    });
   });
   await env.DB.batch(stmts);
   return updatedAt;

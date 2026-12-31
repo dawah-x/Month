@@ -58,6 +58,13 @@ CREATE TABLE IF NOT EXISTS reviews (
   tomorrow_top_goal TEXT, created_at INTEGER
 );
 
+CREATE TABLE IF NOT EXISTS prayer_marks (
+  date_key TEXT NOT NULL,
+  waqt TEXT NOT NULL,
+  status TEXT NOT NULL,
+  PRIMARY KEY (date_key, waqt)
+);
+
 CREATE TABLE IF NOT EXISTS routine_marks (
   id TEXT PRIMARY KEY, date_key TEXT
 );

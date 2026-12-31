@@ -10,7 +10,7 @@
 |---|---|
 | `src/index.js` | Worker API (লগইন + ডেটা GET/PUT) |
 | `wrangler.toml` | Worker + D1 বাইন্ডিং কনফিগ |
-| `migrations/0001_admission_tracker.sql` | নতুন ডাটাবেস টেবিল (subjects, tasks, sessions, exams, mocks, reviews, routine_marks…) |
+| `migrations/0001_admission_tracker.sql` | নতুন ডাটাবেস টেবিল (subjects, tasks, sessions, exams, mocks, reviews, routine_marks, prayer_marks — নামাজের হিসাব…)  |
 | `drop-old-month-tables.sql` | **পুরনো "মাস" অ্যাপের সব টেবিল মুছে ফেলার SQL** (পুরনো `monthly` ডাটাবেসের জন্য) |
 
 নতুন টেবিলগুলো Worker নিজে থেকেও প্রথম ব্যবহারে তৈরি করে নেয়, তাই মাইগ্রেশন চালানো ঐচ্ছিক — তবু ধাপ ৩ অনুযায়ী চালিয়ে নিলে ভালো।
