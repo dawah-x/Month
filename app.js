@@ -101,8 +101,8 @@ const I18N = {
     deleteSubjectConfirm: "\"{s}\" বিষয়টি মুছলে এর সব টপিক, টাস্ক ও লগও মুছে যাবে। নিশ্চিত?",
     allSubjects: "সব বিষয়", timerAutoSaved: "সময় শেষ! সেশন অটো-সেভ হয়েছে ✓", breakDone: "বিরতি শেষ — পরের ফোকাস শুরু করতে ▶️ চাপুন।",
     focusDoneNext: "ফোকাস শেষ! এখন {n} মিনিটের বিরতি চলছে 🍵",
-    netOffline: "অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে", tipTitle: "💡 আজকের টিপস", planTodayLeft: "আজ বাকি {n}টি", prayerTitle: "আজকের নামাজ", prayerFajr: "ফজর", prayerZuhr: "যোহর", prayerAsr: "আসর", prayerMaghrib: "মাগরিব", prayerIsha: "ইশা", prayerMosque: "মসজিদে", prayerHome: "বাসায়", prayerMissed: "পড়িনি", prayerToday: "আজ", prayerJumuah: "জুম্মা", prayerRemaining: "বাকি {n}টি", prayerStreakNow: "🔥 বর্তমান স্ট্রিক: {n} দিন", prayerStreakBest: "সর্বোচ্চ স্ট্রিক: {n} দিন", prayerStatsTitle: "🕌 নামাজের হিসাব", prayerTotalPrayed: "মোট পড়েছি", prayerMosqueShare: "মসজিদে পড়ার হার", prayerWeekTitle: "শেষ ৭ দিন", namazMonthTitle: "🕌 নামাজের মাসিক হিসাব", namazThisMonth: "এই মাস", namazFullDays: "সব ওয়াক্ত পড়া দিন", namazViewMonth: "পুরো মাসের হিসাব দেখুন →", namazTapDay: "যেকোনো দিনে ট্যাপ করে ওই দিনের নামাজ ঠিক করুন",  prayerNoData: "এখনো কোনো নামাজের হিসাব নেই — হোম থেকে আজকের নামাজ মার্ক করুন।",  planFinishedShort: "প্ল্যান সম্পন্ন ✓", todayPlanTitle: "আজকের পড়া", tomorrowPlanTitle: "পরবর্তী দিনের পড়া", planStartsOn: "প্ল্যান শুরু হবে: {d}", planLocked: "🔒 আগের দিন শেষ হলে এই দিনের পড়া রিভিল হবে", planNextDay: "পরবর্তী দিন", planPastHint: "👆 আগের দিনের কার্ডে ট্যাপ করলে ওই দিনের পড়া দেখা যাবে", gateSub: "ঢুকতে পাসওয়ার্ড দিন — আগের মাস ওয়েবসাইটের একই পাসওয়ার্ড", gatePh: "পাসওয়ার্ড লিখুন", gateEnter: "ঢুকুন", gateEmpty: "পাসওয়ার্ড লিখুন", gateWrong: "ভুল পাসওয়ার্ড", gateNetFail: "সার্ভারের সাথে যোগাযোগ ব্যর্থ", gateWait: "⏳ {n} সেকেন্ড অপেক্ষা করুন", gateTooMany: "অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে",
-    versionFooter: "Admission Tracker Web v20 · ডেটা এই ব্রাউজারে সেভ থাকে",
+    netOffline: "অফলাইন — ডেটা ব্রাউজারেই সেভ হচ্ছে", tipTitle: "💡 আজকের টিপস", planTodayLeft: "আজ বাকি {n}টি", prayerTitle: "আজকের নামাজ", prayerFajr: "ফজর", prayerZuhr: "যোহর", prayerAsr: "আসর", prayerMaghrib: "মাগরিব", prayerIsha: "ইশা", prayerMosque: "মসজিদে", prayerHome: "বাসায়", prayerMissed: "পড়িনি", prayerToday: "আজ", prayerJumuah: "জুম্মা", palettePh: "খুঁজুন — সেকশন, লেসন, টাস্ক, পরীক্ষা…", paletteEmpty: "কিছু পাওয়া যায়নি", installApp: "অ্যাপ ইনস্টল করুন", themeAuto: "অটো", weekGoalTitle: "সাপ্তাহিক লক্ষ্য", weekGoalOf: "{a} / {b} মিনিট", heatTitle: "গত ১২ সপ্তাহের পড়াশোনা", heatLess: "কম", heatMore: "বেশি", prayerAllMosque: "সব মসজিদে", prayerAllHome: "সব বাসায়",  prayerRemaining: "বাকি {n}টি", prayerStreakNow: "🔥 বর্তমান স্ট্রিক: {n} দিন", prayerStreakBest: "সর্বোচ্চ স্ট্রিক: {n} দিন", prayerStatsTitle: "🕌 নামাজের হিসাব", prayerTotalPrayed: "মোট পড়েছি", prayerMosqueShare: "মসজিদে পড়ার হার", prayerWeekTitle: "শেষ ৭ দিন", namazMonthTitle: "🕌 নামাজের মাসিক হিসাব", namazThisMonth: "এই মাস", namazFullDays: "সব ওয়াক্ত পড়া দিন", namazViewMonth: "পুরো মাসের হিসাব দেখুন →", namazTapDay: "যেকোনো দিনে ট্যাপ করে ওই দিনের নামাজ ঠিক করুন",  prayerNoData: "এখনো কোনো নামাজের হিসাব নেই — হোম থেকে আজকের নামাজ মার্ক করুন।",  planFinishedShort: "প্ল্যান সম্পন্ন ✓", todayPlanTitle: "আজকের পড়া", tomorrowPlanTitle: "পরবর্তী দিনের পড়া", planStartsOn: "প্ল্যান শুরু হবে: {d}", planLocked: "🔒 আগের দিন শেষ হলে এই দিনের পড়া রিভিল হবে", planNextDay: "পরবর্তী দিন", planPastHint: "👆 আগের দিনের কার্ডে ট্যাপ করলে ওই দিনের পড়া দেখা যাবে", gateSub: "ঢুকতে পাসওয়ার্ড দিন — আগের মাস ওয়েবসাইটের একই পাসওয়ার্ড", gatePh: "পাসওয়ার্ড লিখুন", gateEnter: "ঢুকুন", gateEmpty: "পাসওয়ার্ড লিখুন", gateWrong: "ভুল পাসওয়ার্ড", gateNetFail: "সার্ভারের সাথে যোগাযোগ ব্যর্থ", gateWait: "⏳ {n} সেকেন্ড অপেক্ষা করুন", gateTooMany: "অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে",
+    versionFooter: "Admission Tracker Web v21 · ডেটা এই ব্রাউজারে সেভ থাকে",
   },
   en: {
     appTitle: "Admission Tracker", appSubtitle: "Admission Prep Dashboard",
@@ -197,8 +197,8 @@ const I18N = {
     deleteSubjectConfirm: "Deleting \"{s}\" also deletes its topics, tasks and logs. Sure?",
     allSubjects: "All subjects", timerAutoSaved: "Time's up! Session auto-saved ✓", breakDone: "Break over — press ▶️ to start the next focus.",
     focusDoneNext: "Focus done! {n}-minute break running 🍵",
-    netOffline: "Offline — data is saved in your browser", tipTitle: "💡 Daily Tip", planTodayLeft: "{n} left today", prayerTitle: "Today's Prayers", prayerFajr: "Fajr", prayerZuhr: "Zuhr", prayerAsr: "Asr", prayerMaghrib: "Maghrib", prayerIsha: "Isha", prayerMosque: "Mosque", prayerHome: "Home", prayerMissed: "Missed", prayerToday: "Today", prayerJumuah: "Jumu'ah", prayerRemaining: "{n} left", prayerStreakNow: "🔥 Current streak: {n} days", prayerStreakBest: "Best streak: {n} days", prayerStatsTitle: "🕌 Prayer Record", prayerTotalPrayed: "Total prayed", prayerMosqueShare: "Prayed in mosque", prayerWeekTitle: "Last 7 days", namazMonthTitle: "🕌 Monthly Prayer Record", namazThisMonth: "This month", namazFullDays: "Full days (all 5 prayed)", namazViewMonth: "View full month →", namazTapDay: "Tap any day to edit that day's prayers",  prayerNoData: "No prayer record yet — mark today's prayers from Home.",  planFinishedShort: "Plan complete ✓", todayPlanTitle: "Today's Study", tomorrowPlanTitle: "Next Day's Study", planStartsOn: "Plan starts on {d}", planLocked: "🔒 This day reveals when the previous day is finished", planNextDay: "Next day", planPastHint: "👆 Tap a past day card to view it", gateSub: "Enter your password — same as the old মাস website", gatePh: "Enter password", gateEnter: "Enter", gateEmpty: "Enter password", gateWrong: "Wrong password", gateNetFail: "Could not reach the server", gateWait: "⏳ Wait {n} seconds", gateTooMany: "Too many wrong attempts",
-    versionFooter: "Admission Tracker Web v20 · Data stays in this browser",
+    netOffline: "Offline — data is saved in your browser", tipTitle: "💡 Daily Tip", planTodayLeft: "{n} left today", prayerTitle: "Today's Prayers", prayerFajr: "Fajr", prayerZuhr: "Zuhr", prayerAsr: "Asr", prayerMaghrib: "Maghrib", prayerIsha: "Isha", prayerMosque: "Mosque", prayerHome: "Home", prayerMissed: "Missed", prayerToday: "Today", prayerJumuah: "Jumu'ah", palettePh: "Search sections, lessons, tasks, exams…", paletteEmpty: "No results found", installApp: "Install app", themeAuto: "Auto", weekGoalTitle: "Weekly goal", weekGoalOf: "{a} / {b} minutes", heatTitle: "Last 12 weeks of study", heatLess: "Less", heatMore: "More", prayerAllMosque: "All at mosque", prayerAllHome: "All at home",  prayerRemaining: "{n} left", prayerStreakNow: "🔥 Current streak: {n} days", prayerStreakBest: "Best streak: {n} days", prayerStatsTitle: "🕌 Prayer Record", prayerTotalPrayed: "Total prayed", prayerMosqueShare: "Prayed in mosque", prayerWeekTitle: "Last 7 days", namazMonthTitle: "🕌 Monthly Prayer Record", namazThisMonth: "This month", namazFullDays: "Full days (all 5 prayed)", namazViewMonth: "View full month →", namazTapDay: "Tap any day to edit that day's prayers",  prayerNoData: "No prayer record yet — mark today's prayers from Home.",  planFinishedShort: "Plan complete ✓", todayPlanTitle: "Today's Study", tomorrowPlanTitle: "Next Day's Study", planStartsOn: "Plan starts on {d}", planLocked: "🔒 This day reveals when the previous day is finished", planNextDay: "Next day", planPastHint: "👆 Tap a past day card to view it", gateSub: "Enter your password — same as the old মাস website", gatePh: "Enter password", gateEnter: "Enter", gateEmpty: "Enter password", gateWrong: "Wrong password", gateNetFail: "Could not reach the server", gateWait: "⏳ Wait {n} seconds", gateTooMany: "Too many wrong attempts",
+    versionFooter: "Admission Tracker Web v21 · Data stays in this browser",
   },
 };
 let S = null; // app state
@@ -636,12 +636,15 @@ function applyI18n() {
   document.title = isBn() ? "Admission Tracker — এডমিশন ট্র্যাকার" : "Admission Tracker";
 }
 function applyTheme(mode) {
+  if (mode !== "light" && mode !== "auto") mode = "dark";
   S.profile.themeMode = mode;
-  document.documentElement.dataset.theme = mode === "light" ? "light" : "dark";
-  { const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", mode === "light" ? "#F4F6FB" : "#0B1120"); }
-  $("#btnTheme").textContent = mode === "light" ? "☀️" : "🌙";
-  setSeg("setTheme", mode === "light" ? "light" : "dark");
+  const eff = mode === "auto" ? ((window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark") : mode;
+  document.documentElement.dataset.theme = eff;
+  { const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", eff === "light" ? "#F4F6FB" : "#0B1120"); }
+  $("#btnTheme").textContent = eff === "light" ? "☀️" : "🌙";
+  setSeg("setTheme", mode);
 }
+try { const __mq = window.matchMedia("(prefers-color-scheme: light)"); const __mqFn = () => { if (S.profile && S.profile.themeMode === "auto") applyTheme("auto"); }; if (__mq.addEventListener) __mq.addEventListener("change", __mqFn); else if (__mq.addListener) __mq.addListener(__mqFn); } catch (e) {}
 function segVal(id) { const el = document.getElementById(id); const on = el && el.querySelector("button.on"); return on ? on.dataset.val : ""; }
 function setSeg(id, val) { const el = document.getElementById(id); if (!el) return; $$("button", el).forEach((b) => b.classList.toggle("on", b.dataset.val === val)); }
 function wireSeg(id, onChange) {
@@ -698,6 +701,8 @@ function renderDashboard() {
   $("#todayChip").textContent = dateLong(tk);
   $("#heroExamChip").textContent = "🎯 " + (M.nextExam ? M.nextExam.name + " · " + (daysBetween(tk, M.nextExam.examDate) === 0 ? t("examToday") : t("daysLeft", { n: num(daysBetween(tk, M.nextExam.examDate)) })) : (S.profile.targetExam || "—"));
   document.title = M.nextExam ? ("🎓 " + M.nextExam.name + " · " + (daysBetween(tk, M.nextExam.examDate) === 0 ? t("examToday") : t("daysLeft", { n: num(daysBetween(tk, M.nextExam.examDate)) }))) : "Admission Tracker";
+  try { const __dl = M.nextExam ? daysBetween(tk, M.nextExam.examDate) : 999; const hc = document.querySelector(".hero-card"); if (hc) hc.classList.toggle("urgent", __dl >= 0 && __dl <= 7); } catch (e) {}
+  try { const wg = $("#weekGoalFill"); if (wg) { const goal = (Number(S.profile.dailyTargetMinutes) || 360) * 7; const mins = Math.round(M.weekly || 0); const pct = Math.min(100, Math.round(goal ? mins / goal * 100 : 0)); wg.style.width = pct + "%"; wg.classList.toggle("done", pct >= 100); $("#weekGoalPct").textContent = num(pct) + "%"; $("#weekGoalText").textContent = t("weekGoalOf", { a: num(mins), b: num(goal) }); } } catch (e) {}
   $("#heroStreakChip").textContent = "🔥 " + num(M.streak) + (isBn() ? " দিনের স্ট্রিক" : "-day streak");
   const _sc = $("#streakChipTop"); if (_sc) _sc.textContent = "🔥 " + num(M.streak);
   $("#readinessScore").textContent = num(M.readiness);
@@ -948,6 +953,27 @@ function updateTimerUI() {
   $("#cdWrap").hidden = timer.mode !== "COUNTDOWN";
   $("#pomoWrap").hidden = timer.mode !== "POMODORO";
 }
+let audioCtx = null;
+function ensureAudio() {
+  try {
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  } catch (e) {}
+}
+function timerBeep() {
+  try {
+    ensureAudio(); if (!audioCtx) return;
+    const t0 = audioCtx.currentTime;
+    [0, 0.25].forEach((off) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.12, t0 + off);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + off + 0.18);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t0 + off); o.stop(t0 + off + 0.2);
+    });
+  } catch (e) {}
+}
 function startTicking() {
   if (timerInt) clearInterval(timerInt);
   timerInt = setInterval(() => {
@@ -959,6 +985,7 @@ function startTicking() {
   }, 250);
 }
 function onTimerComplete() {
+  timerBeep();
   const wasBreak = timer.mode === "POMODORO" && timer.phase === "break";
   timer.accumSec = timerTargetSec(); timer.running = false; timer.startedAt = 0;
   if (timer.mode === "POMODORO" && !wasBreak) {
@@ -990,6 +1017,7 @@ function saveSession(auto) {
   return true;
 }
 function timerMainToggle() {
+  ensureAudio();
   if (!timer) return;
   timer.subjectId = $("#timerSubject").value || timer.subjectId || "";
   timer.topicId = $("#timerTopic").value || "";
@@ -1194,7 +1222,7 @@ function renderProfile() {
   $("#setName").value = S.profile.displayName || "";
   $("#setExam").value = S.profile.targetExam || "BUET";
   $("#setTargetH").value = (Number(S.profile.dailyTargetMinutes) || 360) / 60;
-  setSeg("setLang", lang()); setSeg("setTheme", S.profile.themeMode === "light" ? "light" : "dark");
+  setSeg("setLang", lang()); setSeg("setTheme", (S.profile.themeMode === "light" || S.profile.themeMode === "auto") ? S.profile.themeMode : "dark");
   // subjects manage
   $("#subjManageList").innerHTML = S.subjects.length ? S.subjects.map((s) => `
     <div class="row-item"><span class="dot" style="background:${esc(s.colorHex)}"></span>
@@ -1465,11 +1493,12 @@ let namazMonth = todayKey().slice(0, 7);
 let namazSelDate = todayKey();
 function shiftMonth(ym, n) { const p = ym.split("-").map(Number); const d = new Date(p[0], p[1] - 1 + n, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
 function namazMonthLabel(ym) { const p = ym.split("-").map(Number); return S.profile.language === "en" ? (EN_MONTHS[p[1] - 1] + " " + num(p[0])) : (BN_MONTHS[p[1] - 1] + " " + num(p[0])); }
-function applyPrayerMark(dateKey, pk, val) {
+function applyPrayerMark(dateKey, pk, val, forceSet) {
   if (!S.prayers || typeof S.prayers !== "object") S.prayers = {};
   const day = (S.prayers[dateKey] = S.prayers[dateKey] || {});
-  day[pk] = day[pk] === val ? "" : val;
+  day[pk] = forceSet ? val : (day[pk] === val ? "" : val);
   if (PRAYERS.every((x) => !day[x])) delete S.prayers[dateKey];
+  try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
   save(); renderPrayers(); renderPrayerStats();
 }
 function renderNamazMonth() {
@@ -1521,7 +1550,7 @@ function renderNamazDayEditor() {
 function renderAll() {
   refreshMetrics();
   applyI18n(); fillAllSelects();
-  renderDashboard(); renderPrayers(); renderPrayerStats(); renderNamazMonth(); renderTasks(); renderSyllabus(); renderRoutine(); renderReports(); renderProfile(); renderRecentLogs(); renderTopicTimeToday(); renderPlan(); renderTodayPlan(); renderTip();
+  renderDashboard(); renderPrayers(); renderPrayerStats(); renderNamazMonth(); renderTasks(); renderSyllabus(); renderRoutine(); renderReports(); renderHeatmap(); renderProfile(); renderRecentLogs(); renderTopicTimeToday(); renderPlan(); renderTodayPlan(); renderTip();
   updateTimerUI();
 }
 
@@ -1646,6 +1675,79 @@ function mockFormHtml(m0) {
     <label class="field"><span>${esc(t("wrongField"))}</span><input name="wrongCount" type="number" min="0" value="${(m0 || {}).wrongCount != null ? (m0 || {}).wrongCount : 0}" /></label>
     <label class="field grow"><span>${esc(t("mistakesField"))}</span><textarea name="mistakeNotes" rows="2">${esc((m0 || {}).mistakeNotes || "")}</textarea></label>
     <button class="btn primary" type="submit">${(m0 || {}).id ? "💾 " + esc(t("save")) : "➕ " + esc(t("add"))}</button></form>`;
+}
+
+/* ---------------- command palette + pwa install ---------------- */
+let palItems = [], palActive = 0, palDeferredInstall = null;
+function palAllItems() {
+  const items = [
+    { icon: "\uD83C\uDFE0", label: t("navHome"), sub: "", run: () => showView("home") },
+    { icon: "\uD83D\uDCC5", label: t("navRoutine"), sub: "", run: () => showView("routine") },
+    { icon: "\uD83D\uDDD3\uFE0F", label: t("navPlanner"), sub: "", run: () => showView("planner") },
+    { icon: "\u23F1\uFE0F", label: t("navFocus"), sub: "", run: () => showView("focus") },
+    { icon: "\uD83D\uDCCA", label: t("navReports"), sub: "", run: () => showView("reports") },
+    { icon: "\uD83D\uDD4C", label: t("navNamaz"), sub: "", run: () => showView("namaz") },
+    { icon: "\uD83D\uDC64", label: t("navProfile"), sub: "", run: () => showView("profile") },
+  ];
+  const lang = S.profile.language;
+  ROUTINE_LESSONS.forEach((l) => {
+    const rs = routineSubject(l.subjectId) || {};
+    items.push({ icon: "\uD83D\uDCD6", label: l.code + " · " + l.topic, sub: rs[lang] || rs.en || "", run: () => { const inp = $("#routineSearch"); routineQuery = l.code.toLowerCase(); if (inp) inp.value = l.code; routineFilter = "all"; showView("routine"); renderRoutine(); } });
+  });
+  (S.tasks || []).filter((x) => x.status !== "COMPLETED").forEach((x) => items.push({ icon: "\u2705", label: x.title, sub: x.scheduledDate || "", run: () => showView("planner") }));
+  (S.exams || []).filter((x) => x.examDate >= todayKey()).sort((a, b) => a.examDate.localeCompare(b.examDate)).slice(0, 6).forEach((x) => items.push({ icon: "🎓", label: x.name, sub: x.examDate, run: () => { showView("reports"); const b = document.querySelector('.subtab[data-rtab="admission"]'); if (b) b.click(); } }));
+  (S.subjects || []).forEach((s) => items.push({ icon: "\uD83E\uDDE9", label: subjectName(s), sub: "", run: () => { showView("planner"); const b = document.querySelector('.subtab[data-ptab="syllabus"]'); if (b) b.click(); } }));
+  return items;
+}
+function palFiltered(q) {
+  const query = (q || "").trim().toLowerCase();
+  if (!query) return palItems.slice(0, 7);
+  const toks = query.split(/\s+/).filter(Boolean);
+  return palItems.filter((it) => { const hay = (it.label + " " + it.sub).toLowerCase(); return toks.every((tk2) => hay.includes(tk2)); }).slice(0, 12);
+}
+function renderPalList() {
+  const list = $("#paletteList"); if (!list) return;
+  const q = ($("#paletteInput") || {}).value || "";
+  const items = palFiltered(q);
+  if (palActive >= items.length) palActive = Math.max(0, items.length - 1);
+  list.innerHTML = items.length ? items.map((it, i) => '<button type="button" class="pal-item' + (i === palActive ? " on" : "") + '" data-pal-idx="' + i + '"><span>' + esc(it.icon) + "</span><span>" + esc(it.label) + '</span><span class="pal-sub">' + esc(it.sub) + "</span></button>").join("") : '<p class="muted small" style="padding:10px 12px">' + esc(t("paletteEmpty")) + "</p>";
+  list._items = items;
+  const act = list.querySelector(".pal-item.on");
+  if (act && act.scrollIntoView) { try { act.scrollIntoView({ block: "nearest" }); } catch (e) {} }
+}
+function openPalette() {
+  const ov = $("#paletteOverlay"); if (!ov) return;
+  palItems = palAllItems(); palActive = 0;
+  const inp = $("#paletteInput"); if (inp) inp.value = "";
+  ov.hidden = false; renderPalList();
+  setTimeout(() => { try { if (inp) inp.focus(); } catch (e) {} }, 30);
+}
+function closePalette() { const ov = $("#paletteOverlay"); if (ov) ov.hidden = true; }
+function runPalItem(i) {
+  const list = $("#paletteList"); const items = (list && list._items) || [];
+  const it = items[i]; if (!it) return;
+  closePalette(); try { it.run(); } catch (e) {}
+}
+
+/* ---------------- study heatmap (last 12 weeks) ---------------- */
+function renderHeatmap() {
+  const el = $("#heatBody"); if (!el) return;
+  const mins = {};
+  (S.sessions || []).forEach((s) => { mins[s.dateKey] = (mins[s.dateKey] || 0) + (s.durationSeconds || 0) / 60; });
+  (S.manual || []).forEach((m) => { mins[m.dateKey] = (mins[m.dateKey] || 0) + (m.durationMinutes || 0); });
+  const tk = todayKey();
+  const startD = new Date(parseKey(tk));
+  startD.setDate(startD.getDate() - ((startD.getDay() + 1) % 7) - 11 * 7);
+  let cells = "";
+  for (let i = 0; i < 84; i++) {
+    const d = new Date(startD); d.setDate(d.getDate() + i);
+    const k = keyOf(d);
+    if (k > tk) { cells += '<i class="heat-cell heat-future"></i>'; continue; }
+    const mm = mins[k] || 0;
+    const lvl = mm <= 0 ? 0 : mm < 30 ? 1 : mm < 90 ? 2 : mm < 180 ? 3 : 4;
+    cells += '<i class="heat-cell heat-' + lvl + (k === tk ? " heat-today" : "") + '" title="' + esc(k) + " · " + num(Math.round(mm)) + " " + esc(t("minutesField")) + '"></i>';
+  }
+  el.innerHTML = '<div class="heat-grid">' + cells + "</div>";
 }
 
 /* ---------------- events ---------------- */
@@ -2196,6 +2298,32 @@ function bindEvents() {
     const b = e.target.closest("button[data-val]"); if (!b) return;
     $$("#s_color button").forEach((x) => x.classList.toggle("on", x === b));
   });
+  // command palette + pwa install + prayer quick-fill
+  $("#btnPalette").addEventListener("click", openPalette);
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
+      const go = $("#gateOverlay"); if (go && !go.hidden) return;
+      e.preventDefault(); openPalette();
+    }
+  });
+  const palInp = $("#paletteInput");
+  if (palInp) {
+    palInp.addEventListener("input", () => { palActive = 0; renderPalList(); });
+    palInp.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { e.preventDefault(); closePalette(); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); palActive++; renderPalList(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); palActive = Math.max(0, palActive - 1); renderPalList(); }
+      else if (e.key === "Enter") { e.preventDefault(); runPalItem(palActive); }
+    });
+  }
+  const palListEl = $("#paletteList");
+  if (palListEl) palListEl.addEventListener("click", (e) => { const b = e.target.closest("[data-pal-idx]"); if (b) runPalItem(Number(b.dataset.palIdx)); });
+  const palOvEl = $("#paletteOverlay");
+  if (palOvEl) palOvEl.addEventListener("click", (e) => { if (e.target === palOvEl) closePalette(); });
+  window.addEventListener("beforeinstallprompt", (e) => { try { e.preventDefault(); palDeferredInstall = e; const b = $("#btnInstallPWA"); if (b) b.hidden = false; } catch (err) {} });
+  $("#btnInstallPWA").addEventListener("click", async () => { const ip = palDeferredInstall; if (!ip) return; try { ip.prompt(); await ip.userChoice; } catch (err) {} palDeferredInstall = null; const b = $("#btnInstallPWA"); if (b) b.hidden = true; });
+  $("#prayerAllMosque").addEventListener("click", () => { PRAYERS.forEach((p) => applyPrayerMark(prayerDate, p, "mosque", true)); });
+  $("#prayerAllHome").addEventListener("click", () => { PRAYERS.forEach((p) => applyPrayerMark(prayerDate, p, "home", true)); });
   // theme header button
   $("#btnTheme").addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
