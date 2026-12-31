@@ -14,7 +14,7 @@ const CORS = {
 function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), {
     status,
-    headers: { ...CORS, "Content-Type": "application/json" },
+    headers: { ...CORS, "Content-Type": "application/json", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" },
   });
 }
 async function sha256hex(str) {
@@ -68,6 +68,20 @@ function ensureSchema(env) {
 }
 
 const num0 = (x) => Number(x) || 0;
+const dedupeBy = (arr, keyFn) => {
+  const m = new Map();
+  (Array.isArray(arr) ? arr : []).forEach((x) => {
+    if (!x || typeof x !== "object") return;
+    const k = keyFn(x);
+    if (k == null || k === "") return;
+    m.set(String(k), x);
+  });
+  return [...m.values()];
+};
+const loginFails = new Map();
+function loginKey(req) {
+  return req.headers.get("CF-Connecting-IP") || (req.headers.get("X-Forwarded-For") || "").split(",")[0].trim() || "unknown";
+}
 async function getState(env) {
   const res = await env.DB.batch([
     env.DB.prepare("SELECT key, value FROM meta"),
@@ -142,14 +156,14 @@ async function putState(env, state) {
   } else {
     stmts.push(env.DB.prepare("DELETE FROM meta WHERE key = 'exam_schedule_v3'"));
   }
-  (state.subjects || []).forEach((s) => stmts.push(env.DB.prepare("INSERT INTO subjects (id, name, name_bn, color_hex, target_hours_weekly) VALUES (?, ?, ?, ?, ?)").bind(s.id, s.name || "", s.nameBn || "", s.colorHex || "#6366F1", num0(s.targetHoursWeekly))));
-  (state.topics || []).forEach((t) => stmts.push(env.DB.prepare("INSERT INTO topics (id, subject_id, chapter_name, title, status, revision_count, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(t.id, t.subjectId || "", t.chapterName || "", t.title || "", t.status || "NOT_STARTED", num0(t.revisionCount), t.notes || "", num0(t.createdAtMillis))));
-  (state.tasks || []).forEach((t) => stmts.push(env.DB.prepare("INSERT INTO tasks (id, title, subject_id, topic_id, priority, status, planned_minutes, scheduled_date, deadline_date, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(t.id, t.title || "", t.subjectId || "", t.topicId || "", t.priority || "MEDIUM", t.status || "PENDING", num0(t.plannedMinutes), t.scheduledDate || "", t.deadlineDate || "", num0(t.createdAtMillis))));
-  (state.sessions || []).forEach((s) => stmts.push(env.DB.prepare("INSERT INTO sessions (id, subject_id, topic_id, mode, duration_seconds, date_key, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(s.id, s.subjectId || "", s.topicId || "", s.mode || "STOPWATCH", num0(s.durationSeconds), s.dateKey || "", s.status || "COMPLETED", num0(s.createdAtMillis))));
-  (state.manual || []).forEach((m) => stmts.push(env.DB.prepare("INSERT INTO manual_logs (id, subject_id, topic_id, duration_minutes, date_key, source_label, note, start_time, end_time, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(m.id, m.subjectId || "", m.topicId || "", num0(m.durationMinutes), m.dateKey || "", m.sourceLabel || "Self Study", m.note || "", m.startTime || "", m.endTime || "", num0(m.createdAtMillis))));
-  (state.exams || []).forEach((e) => stmts.push(env.DB.prepare("INSERT INTO exams (id, name, category, exam_date, target_score, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(e.id, e.name || "", e.category || "OTHER", e.examDate || "", num0(e.targetScore), e.notes || "", num0(e.createdAtMillis))));
-  (state.mocks || []).forEach((m) => stmts.push(env.DB.prepare("INSERT INTO mocks (id, exam_id, subject_id, title, date_key, total_marks, obtained_marks, total_questions, correct_count, wrong_count, mistake_notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(m.id, m.examId || "", m.subjectId || "", m.title || "", m.dateKey || "", num0(m.totalMarks), num0(m.obtainedMarks), num0(m.totalQuestions), num0(m.correctCount), num0(m.wrongCount), m.mistakeNotes || "", num0(m.createdAtMillis))));
-  (state.reviews || []).forEach((r) => stmts.push(env.DB.prepare("INSERT INTO reviews (id, date_key, mood_rating, goal_met, completed_chapter_note, pending_summary, tomorrow_top_goal, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(r.id, r.dateKey || "", num0(r.moodRating), r.goalMet ? 1 : 0, r.completedChapterNote || "", r.pendingSummary || "", r.tomorrowTopGoal || "", num0(r.createdAtMillis))));
+  dedupeBy(state.subjects, (x) => x.id).forEach((s) => stmts.push(env.DB.prepare("INSERT INTO subjects (id, name, name_bn, color_hex, target_hours_weekly) VALUES (?, ?, ?, ?, ?)").bind(s.id, s.name || "", s.nameBn || "", s.colorHex || "#6366F1", num0(s.targetHoursWeekly))));
+  dedupeBy(state.topics, (x) => x.id).forEach((t) => stmts.push(env.DB.prepare("INSERT INTO topics (id, subject_id, chapter_name, title, status, revision_count, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(t.id, t.subjectId || "", t.chapterName || "", t.title || "", t.status || "NOT_STARTED", num0(t.revisionCount), t.notes || "", num0(t.createdAtMillis))));
+  dedupeBy(state.tasks, (x) => x.id).forEach((t) => stmts.push(env.DB.prepare("INSERT INTO tasks (id, title, subject_id, topic_id, priority, status, planned_minutes, scheduled_date, deadline_date, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(t.id, t.title || "", t.subjectId || "", t.topicId || "", t.priority || "MEDIUM", t.status || "PENDING", num0(t.plannedMinutes), t.scheduledDate || "", t.deadlineDate || "", num0(t.createdAtMillis))));
+  dedupeBy(state.sessions, (x) => x.id).forEach((s) => stmts.push(env.DB.prepare("INSERT INTO sessions (id, subject_id, topic_id, mode, duration_seconds, date_key, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(s.id, s.subjectId || "", s.topicId || "", s.mode || "STOPWATCH", num0(s.durationSeconds), s.dateKey || "", s.status || "COMPLETED", num0(s.createdAtMillis))));
+  dedupeBy(state.manual, (x) => x.id).forEach((m) => stmts.push(env.DB.prepare("INSERT INTO manual_logs (id, subject_id, topic_id, duration_minutes, date_key, source_label, note, start_time, end_time, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(m.id, m.subjectId || "", m.topicId || "", num0(m.durationMinutes), m.dateKey || "", m.sourceLabel || "Self Study", m.note || "", m.startTime || "", m.endTime || "", num0(m.createdAtMillis))));
+  dedupeBy(state.exams, (x) => x.id).forEach((e) => stmts.push(env.DB.prepare("INSERT INTO exams (id, name, category, exam_date, target_score, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(e.id, e.name || "", e.category || "OTHER", e.examDate || "", num0(e.targetScore), e.notes || "", num0(e.createdAtMillis))));
+  dedupeBy(state.mocks, (x) => x.id).forEach((m) => stmts.push(env.DB.prepare("INSERT INTO mocks (id, exam_id, subject_id, title, date_key, total_marks, obtained_marks, total_questions, correct_count, wrong_count, mistake_notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(m.id, m.examId || "", m.subjectId || "", m.title || "", m.dateKey || "", num0(m.totalMarks), num0(m.obtainedMarks), num0(m.totalQuestions), num0(m.correctCount), num0(m.wrongCount), m.mistakeNotes || "", num0(m.createdAtMillis))));
+  dedupeBy(state.reviews, (x) => x.dateKey).forEach((r) => stmts.push(env.DB.prepare("INSERT INTO reviews (id, date_key, mood_rating, goal_met, completed_chapter_note, pending_summary, tomorrow_top_goal, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(r.id, r.dateKey || "", num0(r.moodRating), r.goalMet ? 1 : 0, r.completedChapterNote || "", r.pendingSummary || "", r.tomorrowTopGoal || "", num0(r.createdAtMillis))));
   Object.keys(state.routine || {}).forEach((id) => {
     const rec = state.routine[id];
     stmts.push(env.DB.prepare("INSERT INTO routine_marks (id, date_key) VALUES (?, ?)").bind(id, (rec && rec.dateKey) || ""));
@@ -170,14 +184,25 @@ export default {
     const url = new URL(req.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
     try {
-      if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+      if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...CORS, "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" } });
       if (path === "/api/health") return json({ ok: true });
       if (path === "/api/login") {
         if (req.method !== "POST") return json({ error: "method" }, 405);
         if (!expectedPassword(env)) return json({ error: "SITE_PASSWORD secret is not set on the server" }, 503);
+        const key = loginKey(req);
+        const now = Date.now();
+        let rec = loginFails.get(key);
+        if (rec && rec.until > now) return json({ error: "too many attempts — wait 30 seconds" }, 429);
+        if (rec && rec.until && rec.until <= now) rec = null;
+        if (loginFails.size > 2000) { for (const [k, v] of loginFails) { if (!v.until || v.until <= now) loginFails.delete(k); } }
         const body = await req.json().catch(() => ({}));
         const ok = ctEqual(await sha256hex(body.password ?? ""), await sha256hex(expectedPassword(env)));
-        if (!ok) return json({ error: "invalid password" }, 401);
+        if (!ok) {
+          const n = (rec ? rec.n : 0) + 1;
+          loginFails.set(key, { n, until: n >= 3 ? now + 30000 : 0 });
+          return json({ error: "invalid password" }, 401);
+        }
+        loginFails.delete(key);
         return json({ token: await expectedToken(env) });
       }
       if (path === "/api/logout") return json({ ok: true });

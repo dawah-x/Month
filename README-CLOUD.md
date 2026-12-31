@@ -30,6 +30,8 @@
 Workers & Pages → **Create** → **Worker** → নাম দিন **`admission-tracker-api`** → Create Worker → **Edit code** →
 `src/index.js` ফাইলের পুরো কোড কপি করে এখানে পেস্ট করুন (পুরনো কোড মুছে) → **Deploy**।
 
+> 🔄 **আপডেটের সময়:** Worker-এর নতুন ভার্সন এলে (যেমন v24-এর লগইন থ্রটলিং) একই Worker-এ **Edit code** → নতুন `src/index.js` পেস্ট → **Deploy** করলেই হবে; বাইন্ডিং/সিক্রেট অপরিবর্তিত থাকবে। সার্ভার-সাইড লগইন থ্রটলিং: এক IP থেকে ৩ বার ভুল পাসওয়ার্ড হলে ৩০ সেকেন্ড লক (429)।
+
 ### C) ডাটাবেস বাইন্ডিং + পাসওয়ার্ড
 ওই Worker-এর পেজে:
 1. **Settings → Bindings → Add binding → D1 database** → Variable name: **`DB`** → ডাটাবেস: `monthly` → Save
