@@ -19,6 +19,7 @@
   --shadow: 0 10px 28px rgba(15, 23, 42, .10);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 html, body { overflow-x: clip; }
 body {
@@ -553,6 +554,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .hero-card.urgent #heroExamChip{animation:chipPulse 1.1s ease-in-out infinite}
 @keyframes chipPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .prayer-quick{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.prayer-quick .mini-btn, #prayerOpenMonth, #prayerTodayBtn, #namazThisMonthBtn{width:auto;min-width:34px;height:34px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-size:13px;line-height:1}
+#prayerTodayBtn, #namazThisMonthBtn{padding:0 10px}
 .heat-grid{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:4px;margin-top:6px}
 .heat-cell{aspect-ratio:1;border-radius:3px;background:var(--surface2);border:1px solid var(--line2);display:block;min-width:0}
 .heat-1{background:#818cf8;border-color:#818cf8}
@@ -564,7 +567,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .heat-legend{display:flex;align-items:center;gap:5px;margin-top:8px}
 .heat-legend .heat-cell{width:11px;height:11px;aspect-ratio:auto}
 .palette-overlay{position:fixed;inset:0;background:rgba(2,6,23,.55);z-index:120;display:flex;justify-content:center;align-items:flex-start;padding:11vh 12px 12px}
-.palette-box{width:min(560px,94vw);padding:10px}
+.palette-overlay[hidden]{display:none !important}
+.palette-box{width:min(560px,94vw);padding:10px;max-height:78vh;display:flex;flex-direction:column}
+#paletteList{flex:1;min-height:0}
 .pal-input{width:100%;padding:11px 13px;font-size:16px;font-family:inherit;border-radius:11px;border:1px solid var(--line);background:var(--surface2);color:var(--ink)}
 #paletteList{margin-top:8px;max-height:46vh;overflow:auto}
 .pal-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;color:var(--ink);font-family:inherit;font-size:15px;padding:10px 12px;border-radius:10px;cursor:pointer}
